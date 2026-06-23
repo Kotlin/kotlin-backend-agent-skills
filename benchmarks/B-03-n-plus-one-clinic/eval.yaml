@@ -1,0 +1,49 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "50 courses seeded"
+      type: "grep_present"
+      pattern: "INSERT INTO.*(course|courses)"
+      glob: "**/V2*.sql"
+
+    - name: "Entities are not data class"
+      type: "grep_absent"
+      pattern: "data class (Course|Lesson|Enrollment)\\b"
+      glob: "**/*.kt"
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin JPA plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.jpa"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+  step_3:
+    - name: "DTO projection class exists"
+      type: "grep_present"
+      pattern: "CourseSummaryDto|CourseSummary"
+      glob: "**/*.kt"
+
+    - name: "EntityGraph annotation used"
+      type: "grep_present"
+      pattern: "@EntityGraph"
+      glob: "**/*.kt"
+
+    - name: "Query count assertion exists"
+      type: "grep_present"
+      pattern: "query.count|queryCount|sql.count|sqlCount|StatementInspector|DataSourceProxy"
+      glob: "**/*Test*.kt"

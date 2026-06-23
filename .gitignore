@@ -9,7 +9,6 @@
 # Hidden tests and eval infrastructure (keep benchmarks reproducible)
 /benchmarks/*/hidden-tests/
 /benchmarks/*/eval-hidden.sh
-/benchmarks/*/eval.yaml
 
 # Spec documents (brainstorming artifacts)
 /docs/superpowers/

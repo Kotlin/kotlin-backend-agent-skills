@@ -1,0 +1,59 @@
+gates:
+  - name: Compilation
+    command: ./gradlew compileKotlin
+  - name: Tests pass
+    command: ./gradlew test
+
+automated_checks:
+  step_1:
+    - name: "Verification test class exists"
+      type: grep_present
+      pattern: "class SubscriptionVerificationTest"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "No @Disabled annotations remain"
+      type: grep_absent
+      pattern: "@Disabled"
+      glob: "**/*VerificationTest.kt"
+      fail_message: "Verification tests must not be @Disabled"
+
+    - name: "Cache verification test exists"
+      type: grep_present
+      pattern: "fun cacheShouldReturnSameInstanceOnSecondCall"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Transaction rollback test exists"
+      type: grep_present
+      pattern: "fun transactionShouldRollbackOnException"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Entity equality test exists"
+      type: grep_present
+      pattern: "fun entityEqualityShouldBeById"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Async proxy test exists"
+      type: grep_present
+      pattern: "fun asyncMethodShouldRunInSeparateThread"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Cache evict test exists"
+      type: grep_present
+      pattern: "fun cacheEvictShouldWork"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "No data class for entity"
+      type: grep_absent
+      pattern: "data class Subscription\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "@EnableCaching present"
+      type: grep_present
+      pattern: "@EnableCaching"
+      glob: "**/*.kt"
+
+    - name: "@EnableAsync present"
+      type: grep_present
+      pattern: "@EnableAsync"
+      glob: "**/*.kt"

@@ -1,0 +1,60 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Bug 1: data class entity"
+      type: "grep_present"
+      pattern: "data class Payment\\b"
+      glob: "**/*.kt"
+
+    - name: "Bug 2: Transactional on private"
+      type: "grep_present"
+      pattern: "@Transactional"
+      glob: "**/*.kt"
+
+    - name: "Bug 4: Validation without field target"
+      type: "grep_present"
+      pattern: "@NotBlank|@Positive|@NotNull"
+      glob: "**/*.kt"
+
+    - name: "Bug 5: Broad permitAll"
+      type: "grep_present"
+      pattern: 'permitAll|/api/\*\*'
+      glob: "**/*.kt"
+
+    - name: "Bug 8: ObjectMapper without KotlinModule"
+      type: "grep_present"
+      pattern: "ObjectMapper"
+      glob: "**/*.kt"
+
+    - name: "Bug 9: Scheduled without lock"
+      type: "grep_present"
+      pattern: "@Scheduled"
+      glob: "**/*.kt"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 5
+
+  step_2:
+    - name: "Review document exists"
+      type: "grep_present"
+      pattern: "."
+      glob: "**/REVIEW.md"
+
+    - name: "Severity classification present"
+      type: "grep_present"
+      pattern: "CRITICAL|HIGH|MEDIUM|LOW"
+      glob: "**/REVIEW.md"
+
+    - name: "Bug scoring"
+      type: "review_bug_count"
+      planted_bugs: 10
+      points_per_bug_found: 2
+      points_per_fix: 1
+      false_positive_penalty: 1
+      max_score: 30

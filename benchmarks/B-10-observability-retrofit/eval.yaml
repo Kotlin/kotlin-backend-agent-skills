@@ -1,0 +1,79 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Flyway migration"
+      type: "grep_present"
+      pattern: "CREATE TABLE|create table"
+      glob: "**/db/migration/*.sql"
+
+    - name: "Redirect endpoint"
+      type: "grep_present"
+      pattern: "302|HttpStatus\\.FOUND|sendRedirect"
+      glob: "**/*.kt"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 5
+
+    - name: "No data class for entities"
+      type: "grep_absent"
+      pattern: "data class ShortUrl\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+  step_2:
+    - name: "MDC or correlation ID"
+      type: "grep_present"
+      pattern: "MDC|correlationId|X-Request-Id|requestId"
+      glob: "**/*.kt"
+
+    - name: "Micrometer counter"
+      type: "grep_present"
+      pattern: "Counter\\.builder|meterRegistry\\.counter|counter\\("
+      glob: "**/*.kt"
+
+    - name: "Micrometer timer"
+      type: "grep_present"
+      pattern: "Timer\\.builder|meterRegistry\\.timer|timer\\("
+      glob: "**/*.kt"
+
+    - name: "No high-cardinality shortCode tag"
+      type: "grep_absent"
+      pattern: '\\.tag\("shortCode"'
+      glob: "**/*.kt"
+      fail_message: "shortCode must NOT be used as a metric tag — high cardinality"
+
+    - name: "Actuator config restricts endpoints"
+      type: "grep_present"
+      pattern: "management\\.endpoints\\.web\\.exposure\\.include|include.*health.*prometheus"
+      glob: "**/*.yml"
+
+    - name: "Custom health indicator"
+      type: "grep_present"
+      pattern: "HealthIndicator|AbstractHealthIndicator|health\\("
+      glob: "**/*.kt"
+
+    - name: "JSON logging configuration"
+      type: "grep_present"
+      pattern: "LogstashEncoder|JsonLayout|json|JSON"
+      glob: "**/*.xml"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 10

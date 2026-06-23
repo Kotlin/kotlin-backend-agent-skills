@@ -1,0 +1,56 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "REQUIRES_NEW propagation used"
+      type: "grep_present"
+      pattern: "REQUIRES_NEW|Propagation\\.REQUIRES_NEW"
+      glob: "**/*.kt"
+
+    - name: "No self-invocation in batch"
+      type: "grep_absent"
+      pattern: "this\\.transfer\\("
+      glob: "**/*Service*.kt"
+      fail_message: "Self-invocation bypasses @Transactional proxy"
+
+    - name: "Optimistic locking annotation"
+      type: "grep_present"
+      pattern: "@Version"
+      glob: "**/*.kt"
+
+    - name: "No data class for entities"
+      type: "grep_absent"
+      pattern: "data class Account\\b|data class TransferLog\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin JPA plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.jpa"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+  step_2:
+    - name: "Regression test for failed log persistence"
+      type: "grep_present"
+      pattern: "FAILED.*log|log.*FAILED|TransferLog.*status.*FAILED"
+      glob: "**/*Test*.kt"
+
+    - name: "Regression test for batch independence"
+      type: "grep_present"
+      pattern: "batch.*independent|independent.*batch|transfer.*#1.*succeed|partial.*batch"
+      glob: "**/*Test*.kt"

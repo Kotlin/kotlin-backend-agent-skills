@@ -1,0 +1,59 @@
+gates:
+  - name: Compilation
+    command: ./gradlew compileKotlin
+  - name: Tests pass
+    command: ./gradlew test
+
+automated_checks:
+  step_1:
+    - name: "Verification test class exists"
+      type: grep_present
+      pattern: "class MigrationVerificationTest"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "No @Disabled annotations remain"
+      type: grep_absent
+      pattern: "@Disabled"
+      glob: "**/*VerificationTest.kt"
+      fail_message: "Verification tests must not be @Disabled"
+
+    - name: "Both columns exist test present"
+      type: grep_present
+      pattern: "fun bothColumnsShouldExistAfterMigration"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Backfill test present"
+      type: grep_present
+      pattern: "fun existingDataShouldBeBackfilled"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Dual write test present"
+      type: grep_present
+      pattern: "fun newRecordShouldWriteToBothColumns"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Old column readable test present"
+      type: grep_present
+      pattern: "fun oldColumnShouldStillBeReadable"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Index exists test present"
+      type: grep_present
+      pattern: "fun newColumnShouldHaveIndex"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "No direct column rename in migrations"
+      type: grep_absent
+      pattern: "RENAME"
+      glob: "**/db/migration/*.sql"
+      fail_message: "Direct column rename is unsafe — use add-column + backfill pattern"
+
+    - name: "display_name column added in migration"
+      type: grep_present
+      pattern: "display_name"
+      glob: "**/db/migration/*.sql"
+
+    - name: "Dual write to product_name in service"
+      type: grep_present
+      pattern: "product_name"
+      glob: "**/ProductService.kt"

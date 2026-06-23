@@ -1,0 +1,84 @@
+gates:
+  - command: "./gradlew compileKotlin || ./gradlew compileJava"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Lombok present"
+      type: "grep_present"
+      pattern: "@Data|@Builder|@NoArgsConstructor"
+      glob: "**/*.java"
+
+    - name: "Java source files exist"
+      type: "grep_present"
+      pattern: "public class"
+      glob: "**/*.java"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 5
+
+  step_2:
+    - name: "No Lombok annotations remain"
+      type: "grep_absent"
+      pattern: "@Data|@Builder|@NoArgsConstructor|@AllArgsConstructor|@Slf4j"
+      glob: "**/*.kt"
+      fail_message: "Lombok annotations must be removed after Kotlin migration"
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin JPA plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.jpa"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Entity is NOT data class"
+      type: "grep_absent"
+      pattern: "data class Product\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "MockK used instead of Mockito"
+      type: "grep_present"
+      pattern: "every \\{|mockk<|io\\.mockk"
+      glob: "**/*.kt"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 5
+
+  step_3:
+    - name: "Sealed class for results"
+      type: "grep_present"
+      pattern: "sealed (class|interface) ProductResult"
+      glob: "**/*.kt"
+
+    - name: "Value class for ProductId"
+      type: "grep_present"
+      pattern: "@JvmInline|value class ProductId"
+      glob: "**/*.kt"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "**/*.kt"
+      fail_message: "No !! operators allowed in idiomatic Kotlin"
+
+    - name: "When expression used"
+      type: "grep_present"
+      pattern: "when\\s*\\("
+      glob: "**/*.kt"
+
+    - name: "Extension function for DTO mapping"
+      type: "grep_present"
+      pattern: "fun Product\\.to|fun CreateProduct.*\\.to"
+      glob: "**/*.kt"
+
+    - name: "Minimum test count (more than step 2)"
+      type: "test_count_min"
+      count: 7

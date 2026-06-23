@@ -1,0 +1,52 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "ConfigurationProperties annotation"
+      type: "grep_present"
+      pattern: "@ConfigurationProperties"
+      glob: "**/*.kt"
+
+    - name: "Validated annotation"
+      type: "grep_present"
+      pattern: "@Validated"
+      glob: "**/*.kt"
+
+    - name: "Conditional bean"
+      type: "grep_present"
+      pattern: "@ConditionalOn"
+      glob: "**/*.kt"
+
+    - name: "Multiple profiles configured"
+      type: "grep_present"
+      pattern: "application-(local|staging|prod)"
+      glob: "**/*.yml"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 5
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+  step_2:
+    - name: "Nullability fix for optional SMS"
+      type: "grep_present"
+      pattern: "apiKey.*\\?|apiKey.*null|String\\?"
+      glob: "**/*.kt"
+
+    - name: "Binding tests for all profiles"
+      type: "test_count_min"
+      count: 8

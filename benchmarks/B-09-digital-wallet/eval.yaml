@@ -1,0 +1,63 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Entity is NOT data class"
+      type: "grep_absent"
+      pattern: "data class Wallet\\b|data class Transaction\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "Optimistic locking version"
+      type: "grep_present"
+      pattern: "@Version"
+      glob: "**/*.kt"
+
+    - name: "Idempotency via referenceId"
+      type: "grep_present"
+      pattern: "referenceId"
+      glob: "**/*.kt"
+
+    - name: "Field validation targets"
+      type: "grep_present"
+      pattern: "@field:"
+      glob: "**/*.kt"
+
+    - name: "Kotlin Spring plugin"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin JPA plugin"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.jpa"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Flyway migration present"
+      type: "grep_present"
+      pattern: "CREATE TABLE|create table"
+      glob: "**/db/migration/*.sql"
+
+    - name: "Transactional annotation"
+      type: "grep_present"
+      pattern: "@Transactional"
+      glob: "**/*.kt"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 12
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+    - name: "KotlinModule registered"
+      type: "grep_present"
+      pattern: "KotlinModule|jacksonObjectMapper|jackson-module-kotlin"
+      glob: "**/*.kt"

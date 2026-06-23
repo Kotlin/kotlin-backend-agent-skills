@@ -1,0 +1,57 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Timeout configuration"
+      type: "grep_present"
+      pattern: "timeout|connectTimeout|readTimeout|Duration"
+      glob: "**/*.kt"
+
+    - name: "Retry with backoff"
+      type: "grep_present"
+      pattern: "retry|Retry|backoff|BackOff|exponential"
+      glob: "**/*.kt"
+
+    - name: "Circuit breaker"
+      type: "grep_present"
+      pattern: "CircuitBreaker|circuitBreaker|circuit-breaker"
+      glob: "**/*.kt"
+
+    - name: "Jitter in retry"
+      type: "grep_present"
+      pattern: "jitter|randomized|Random"
+      glob: "**/*.kt"
+
+    - name: "WireMock in tests"
+      type: "grep_present"
+      pattern: "WireMock|wiremock|stubFor|wireMockServer"
+      glob: "**/*.kt"
+
+    - name: "Concurrent execution"
+      type: "grep_present"
+      pattern: "async|CompletableFuture|Deferred|coroutine|launch|await"
+      glob: "**/*.kt"
+
+    - name: "Per-supplier metrics"
+      type: "grep_present"
+      pattern: "supplier|meterRegistry|Counter|Timer"
+      glob: "**/*.kt"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 5
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"

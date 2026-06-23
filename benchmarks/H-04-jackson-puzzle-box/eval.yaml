@@ -1,0 +1,58 @@
+gates:
+  - name: Compilation
+    command: ./gradlew compileKotlin
+  - name: Tests pass
+    command: ./gradlew test
+
+automated_checks:
+  step_1:
+    - name: "Verification test class exists"
+      type: grep_present
+      pattern: "class JacksonVerificationTest"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "No @Disabled annotations remain"
+      type: grep_absent
+      pattern: "@Disabled"
+      glob: "**/*VerificationTest.kt"
+      fail_message: "Verification tests must not be @Disabled"
+
+    - name: "Kotlin data class deserialization test exists"
+      type: grep_present
+      pattern: "fun shouldDeserializeKotlinDataClass"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Sealed class deserialization test exists"
+      type: grep_present
+      pattern: "fun shouldDeserializeSealedClassSubtypes"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Instant ISO format test exists"
+      type: grep_present
+      pattern: "fun instantShouldSerializeAsIsoString"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Tri-state PATCH test exists"
+      type: grep_present
+      pattern: "fun patchShouldDistinguishAbsentFromNull"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "Enum deserialization test exists"
+      type: grep_present
+      pattern: "fun enumShouldDeserializeFromCustomValue"
+      glob: "**/*VerificationTest.kt"
+
+    - name: "KotlinModule registered"
+      type: grep_present
+      pattern: "KotlinModule\\|jackson-module-kotlin"
+      glob: "**/*.kt"
+
+    - name: "JsonTypeInfo annotation present"
+      type: grep_present
+      pattern: "@JsonTypeInfo"
+      glob: "**/*.kt"
+
+    - name: "JavaTimeModule registered"
+      type: grep_present
+      pattern: "JavaTimeModule"
+      glob: "**/*.kt"

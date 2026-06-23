@@ -1,0 +1,55 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "No data class for entities"
+      type: "grep_absent"
+      pattern: "data class Order\\b|data class OrderItem\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin JPA plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.jpa"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Field validation targets"
+      type: "grep_present"
+      pattern: "@field:"
+      glob: "**/*.kt"
+      fail_message: "Kotlin validation annotations must use @field: use-site target"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 8
+
+  step_2:
+    - name: "Sealed class for PaymentInfo"
+      type: "grep_present"
+      pattern: "sealed (class|interface) PaymentInfo"
+      glob: "**/*.kt"
+
+    - name: "JsonTypeInfo annotation"
+      type: "grep_present"
+      pattern: "@JsonTypeInfo"
+      glob: "**/*.kt"
+
+    - name: "ISO 8601 date config"
+      type: "grep_present"
+      pattern: "WRITE_DATES_AS_TIMESTAMPS|ISO_INSTANT|DateTimeFormat"
+      glob: "**/*.kt"

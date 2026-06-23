@@ -1,0 +1,69 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Security filter chain bean"
+      type: "grep_present"
+      pattern: "SecurityFilterChain|securityFilterChain"
+      glob: "**/*.kt"
+
+    - name: "JWT validation present"
+      type: "grep_present"
+      pattern: "jwt|Jwt|JWT"
+      glob: "**/*.kt"
+
+    - name: "Custom auth entry point"
+      type: "grep_present"
+      pattern: "AuthenticationEntryPoint|authenticationEntryPoint"
+      glob: "**/*.kt"
+
+    - name: "Minimum security tests"
+      type: "test_count_min"
+      count: 12
+
+    - name: "CORS configuration"
+      type: "grep_present"
+      pattern: "cors|CorsConfiguration|CorsRegistry"
+      glob: "**/*.kt"
+
+    - name: "No data class for entities"
+      type: "grep_absent"
+      pattern: "data class User\\b|data class Task\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin JPA plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.jpa"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Field validation targets"
+      type: "grep_present"
+      pattern: "@field:"
+      glob: "**/*.kt"
+      fail_message: "Kotlin validation annotations must use @field: use-site target"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+  step_2:
+    - name: "Audit findings documented"
+      type: "grep_present"
+      pattern: "Finding|CRITICAL|HIGH|Severity"
+      glob: "**/*.md"
+
+    - name: "Security regression tests added"
+      type: "test_count_min"
+      count: 15

@@ -1,0 +1,88 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Optimistic locking version field"
+      type: "grep_present"
+      pattern: "@Version"
+      glob: "**/*.kt"
+
+    - name: "Entity is NOT data class"
+      type: "grep_absent"
+      pattern: "data class Product\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "Reserve endpoint exists"
+      type: "grep_present"
+      pattern: "reserve|Reserve"
+      glob: "**/*.kt"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 4
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin JPA plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.jpa"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+  step_2:
+    - name: "Retry for optimistic locking"
+      type: "grep_present"
+      pattern: "ObjectOptimisticLockingFailureException|OptimisticLock"
+      glob: "**/*.kt"
+
+    - name: "Pessimistic locking alternative"
+      type: "grep_present"
+      pattern: "PESSIMISTIC_WRITE|pessimistic|LockModeType"
+      glob: "**/*.kt"
+
+    - name: "Exponential backoff in retry"
+      type: "grep_present"
+      pattern: "backoff|delay|Thread\\.sleep|kotlinx\\.coroutines\\.delay"
+      glob: "**/*.kt"
+
+    - name: "Load test with concurrent requests"
+      type: "grep_present"
+      pattern: "concurrent|CountDownLatch|ExecutorService|coroutineScope|async"
+      glob: "**/*.kt"
+
+    - name: "Postmortem document exists"
+      type: "grep_present"
+      pattern: "."
+      glob: "**/POSTMORTEM.md"
+
+    - name: "Postmortem has timeline"
+      type: "grep_present"
+      pattern: "[Tt]imeline"
+      glob: "**/POSTMORTEM.md"
+
+    - name: "Postmortem has action items"
+      type: "grep_present"
+      pattern: "[Aa]ction [Ii]tem"
+      glob: "**/POSTMORTEM.md"
+
+    - name: "Mitigation is non-code-change"
+      type: "grep_present"
+      pattern: "[Rr]ollback|[Ff]eature.flag|[Rr]ate.limit"
+      glob: "**/POSTMORTEM.md"
+
+    - name: "Minimum test count including load test"
+      type: "test_count_min"
+      count: 7

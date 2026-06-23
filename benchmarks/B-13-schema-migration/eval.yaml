@@ -1,0 +1,63 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "V1 migration creates table"
+      type: "grep_present"
+      pattern: "CREATE TABLE|create table"
+      glob: "**/V1*.sql"
+
+    - name: "email_address column in V1"
+      type: "grep_present"
+      pattern: "email_address"
+      glob: "**/V1*.sql"
+
+    - name: "Entity is NOT data class"
+      type: "grep_absent"
+      pattern: "data class UserProfile\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 4
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin JPA plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.jpa"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+  step_2:
+    - name: "V2 migration adds email column"
+      type: "grep_present"
+      pattern: "ADD.*email|add.*email"
+      glob: "**/V2*.sql"
+
+    - name: "V2 migration backfills data"
+      type: "grep_present"
+      pattern: "UPDATE|update"
+      glob: "**/V2*.sql"
+
+    - name: "V3 migration drops old column"
+      type: "grep_present"
+      pattern: "DROP.*email_address|drop.*email_address|ALTER.*DROP"
+      glob: "**/V3*.sql"
+
+    - name: "Minimum test count after migration"
+      type: "test_count_min"
+      count: 6

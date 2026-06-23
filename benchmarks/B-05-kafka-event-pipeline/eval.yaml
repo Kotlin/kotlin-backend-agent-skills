@@ -1,0 +1,59 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Kafka listener present"
+      type: "grep_present"
+      pattern: "@KafkaListener"
+      glob: "**/*.kt"
+
+    - name: "Deduplication table"
+      type: "grep_present"
+      pattern: "processed_events|ProcessedEvent"
+      glob: "**/*.kt"
+
+    - name: "Outbox table"
+      type: "grep_present"
+      pattern: "outbox|Outbox"
+      glob: "**/*.kt"
+
+    - name: "DLQ configuration"
+      type: "grep_present"
+      pattern: "dlq|DLQ|DeadLetter|dead.letter"
+      glob: "**/*.kt"
+
+    - name: "Micrometer counter"
+      type: "grep_present"
+      pattern: "Counter|counter|meterRegistry"
+      glob: "**/*.kt"
+
+    - name: "Retry configuration"
+      type: "grep_present"
+      pattern: "retry|RetryTopic|backoff|BackOff"
+      glob: "**/*.kt"
+
+    - name: "No data class for entities"
+      type: "grep_absent"
+      pattern: "data class OrderProjection\\b"
+      glob: "**/*.kt"
+      fail_message: "JPA entities must not be data class"
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin JPA plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.jpa"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"

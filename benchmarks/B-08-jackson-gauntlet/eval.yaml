@@ -1,0 +1,52 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Sealed class for EventPayload"
+      type: "grep_present"
+      pattern: "sealed (class|interface) EventPayload"
+      glob: "**/*.kt"
+
+    - name: "Value class for EventId"
+      type: "grep_present"
+      pattern: "@JvmInline|value class EventId"
+      glob: "**/*.kt"
+
+    - name: "JsonTypeInfo for polymorphism"
+      type: "grep_present"
+      pattern: "@JsonTypeInfo"
+      glob: "**/*.kt"
+
+    - name: "KotlinModule registered"
+      type: "grep_present"
+      pattern: "KotlinModule|jacksonObjectMapper|jackson-module-kotlin"
+      glob: "**/*.kt"
+
+    - name: "Strict unknown properties"
+      type: "grep_present"
+      pattern: "FAIL_ON_UNKNOWN_PROPERTIES|DeserializationFeature"
+      glob: "**/*.kt"
+
+    - name: "ISO date format"
+      type: "grep_present"
+      pattern: "WRITE_DATES_AS_TIMESTAMPS|JavaTimeModule|DateTimeFormat"
+      glob: "**/*.kt"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 7
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"

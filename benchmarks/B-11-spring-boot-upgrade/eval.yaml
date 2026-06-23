@@ -1,0 +1,80 @@
+gates:
+  - command: "./gradlew compileKotlin"
+    name: "Compilation"
+  - command: "./gradlew test"
+    name: "Tests pass"
+
+automated_checks:
+  step_1:
+    - name: "Uses javax imports"
+      type: "grep_present"
+      pattern: "import javax\\.(persistence|validation)"
+      glob: "**/*.kt"
+
+    - name: "WebSecurityConfigurerAdapter present"
+      type: "grep_present"
+      pattern: "WebSecurityConfigurerAdapter"
+      glob: "**/*.kt"
+
+    - name: "Spring Boot 2.7"
+      type: "grep_present"
+      pattern: "2\\.7"
+      glob: "**/build.gradle.kts"
+
+    - name: "Minimum test count"
+      type: "test_count_min"
+      count: 5
+
+  step_2:
+    - name: "No javax imports remain"
+      type: "grep_absent"
+      pattern: "import javax\\.(persistence|validation|servlet)"
+      glob: "**/*.kt"
+      fail_message: "All javax imports must be migrated to jakarta"
+
+    - name: "Jakarta imports present"
+      type: "grep_present"
+      pattern: "import jakarta\\."
+      glob: "**/*.kt"
+
+    - name: "No WebSecurityConfigurerAdapter"
+      type: "grep_absent"
+      pattern: "WebSecurityConfigurerAdapter"
+      glob: "**/*.kt"
+      fail_message: "WebSecurityConfigurerAdapter removed in Spring Boot 3.x"
+
+    - name: "SecurityFilterChain bean"
+      type: "grep_present"
+      pattern: "SecurityFilterChain|securityFilterChain"
+      glob: "**/*.kt"
+
+    - name: "Spring Boot 3.2"
+      type: "grep_present"
+      pattern: "3\\.2"
+      glob: "**/build.gradle.kts"
+
+    - name: "Kotlin 1.9+"
+      type: "grep_present"
+      pattern: "1\\.9|2\\.0"
+      glob: "**/build.gradle.kts"
+
+    - name: "Migration checklist exists"
+      type: "grep_present"
+      pattern: "."
+      glob: "**/MIGRATION_CHECKLIST.md"
+
+    - name: "No legacy processing flag"
+      type: "grep_absent"
+      pattern: "use-legacy-processing"
+      glob: "**/*.properties"
+
+    - name: "No double-bang operators"
+      type: "grep_absent"
+      pattern: "!!"
+      glob: "src/main/**/*.kt"
+      fail_message: "Avoid !! operator — use safe calls or requireNotNull"
+
+    - name: "Kotlin Spring plugin present"
+      type: "grep_present"
+      pattern: 'kotlin\("plugin\.spring"\)'
+      glob: "**/build.gradle.kts"
