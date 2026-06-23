@@ -1,0 +1,2689 @@
+OpenAI Codex v0.114.0 (research preview)
+--------
+workdir: /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 019ce212-af9d-73d2-b93e-274498aa9764
+--------
+user
+IMPORTANT: You are running in non-interactive benchmark mode. Implement the solution DIRECTLY — do NOT propose approaches, do NOT ask for confirmation, do NOT brainstorm alternatives. Write all code files immediately. The project must compile and tests must pass.
+
+This Spring Boot project compiles and basic tests pass. However, there are verification tests in `PaymentVerificationTest.kt` that are `@Disabled` because they fail.
+
+Your task:
+1. Remove all `@Disabled` annotations from the verification tests
+2. Analyze WHY each verification test fails
+3. Fix the production code so ALL tests pass (both basic and verification)
+
+Do NOT delete or modify the verification test assertions. Fix the production code only.
+
+Run `./gradlew test` to verify all tests pass.
+
+mcp: gdrive starting
+mcp: gdrive failed: MCP client for `gdrive` failed to start: MCP startup failed: handshaking with MCP server failed: connection closed: initialize response
+mcp startup: failed: gdrive
+codex
+I’m inspecting the project and the failing verification tests first, then I’ll patch the production code and run the full Gradle test suite.
+exec
+/bin/zsh -lc 'pwd && rg --files' in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace
+src/main/kotlin/com/example/transactions/PaymentService.kt
+src/main/kotlin/com/example/transactions/TransactionMineApplication.kt
+src/main/kotlin/com/example/transactions/PaymentController.kt
+src/main/kotlin/com/example/transactions/AuditLogRepository.kt
+src/main/kotlin/com/example/transactions/Payment.kt
+src/main/kotlin/com/example/transactions/PaymentRepository.kt
+src/main/kotlin/com/example/transactions/AuditLog.kt
+src/main/resources/application.yml
+src/test/kotlin/com/example/transactions/PaymentServiceTest.kt
+src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+gradlew.bat
+gradle.properties
+settings.gradle.kts
+build.gradle.kts
+gradlew
+gradle/wrapper/gradle-wrapper.properties
+gradle/wrapper/gradle-wrapper.jar
+exec
+/bin/zsh -lc 'rg -n "@Disabled|PaymentVerificationTest|@Transactional|payment" -S .' in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+./src/main/kotlin/com/example/transactions/PaymentService.kt:9:    private val paymentRepository: PaymentRepository,
+./src/main/kotlin/com/example/transactions/PaymentService.kt:14:        val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+./src/main/kotlin/com/example/transactions/PaymentService.kt:15:        return validateAndSave(payment)
+./src/main/kotlin/com/example/transactions/PaymentService.kt:18:    @Transactional
+./src/main/kotlin/com/example/transactions/PaymentService.kt:19:    private fun validateAndSave(payment: Payment): Payment {
+./src/main/kotlin/com/example/transactions/PaymentService.kt:20:        val saved = paymentRepository.save(payment)
+./src/main/kotlin/com/example/transactions/PaymentService.kt:21:        paymentRepository.flush()
+./src/main/kotlin/com/example/transactions/PaymentService.kt:28:        return paymentRepository.save(saved)
+./src/main/kotlin/com/example/transactions/PaymentService.kt:31:    @Transactional
+./src/main/kotlin/com/example/transactions/PaymentService.kt:36:    @Transactional
+./src/main/kotlin/com/example/transactions/PaymentService.kt:38:        val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+./src/main/kotlin/com/example/transactions/PaymentService.kt:39:        paymentRepository.flush()
+./src/main/kotlin/com/example/transactions/PaymentService.kt:41:        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+./src/main/kotlin/com/example/transactions/PaymentService.kt:47:        payment.status = "COMPLETED"
+./src/main/kotlin/com/example/transactions/PaymentService.kt:48:        return paymentRepository.save(payment)
+./src/main/kotlin/com/example/transactions/PaymentService.kt:52:        val from = paymentRepository.findById(fromId).orElseThrow {
+./src/main/kotlin/com/example/transactions/PaymentService.kt:53:            NoSuchElementException("Source payment not found: $fromId")
+./src/main/kotlin/com/example/transactions/PaymentService.kt:56:        paymentRepository.save(from)
+./src/main/kotlin/com/example/transactions/PaymentService.kt:57:        paymentRepository.flush()
+./src/main/kotlin/com/example/transactions/PaymentService.kt:63:        val to = paymentRepository.findById(toId).orElseThrow {
+codex
+I’ve identified four disabled verification cases covering rollback, audit persistence across failure, optimistic locking, and transfer atomicity. I’m reading the service and entity code now to map each failure to the transaction boundary or JPA mapping that causes it.
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/transactions/PaymentService.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
+
+@Service
+class PaymentService(
+    private val paymentRepository: PaymentRepository,
+    private val auditLogRepository: AuditLogRepository
+) {
+
+    fun processPayment(userId: String, amount: BigDecimal): Payment {
+        val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+        return validateAndSave(payment)
+    }
+
+    @Transactional
+    private fun validateAndSave(payment: Payment): Payment {
+        val saved = paymentRepository.save(payment)
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/transactions/Payment.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import jakarta.persistence.*
+import java.math.BigDecimal
+import java.time.LocalDateTime
+
+@Entity
+@Table(name = "payments")
+data class Payment(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0,
+
+    @Column(nullable = false)
+    val userId: String = "",
+
+    @Column(nullable = false)
+    var amount: BigDecimal = BigDecimal.ZERO,
+
+    @Column(nullable = false)
+exec
+/bin/zsh -lc "sed -n '1,220p' src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Disabled
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.annotation.DirtiesContext
+import java.math.BigDecimal
+
+@SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+class PaymentVerificationTest {
+
+    @Autowired
+    private lateinit var paymentService: PaymentService
+
+    @Autowired
+    private lateinit var paymentRepository: PaymentRepository
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/transactions/AuditLog.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import jakarta.persistence.*
+import java.time.LocalDateTime
+
+@Entity
+@Table(name = "audit_logs")
+data class AuditLog(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0,
+
+    @Column(nullable = false)
+    val action: String = "",
+
+    @Column(nullable = false)
+    val entityId: Long = 0,
+
+    @Column(nullable = false)
+    val details: String = "",
+codex
+The code confirms the failure modes: `@Transactional` is on a private self-invoked method, audit writes run in the same transaction as the failing payment, the entity has no optimistic lock field, and the transfer method is non-transactional despite flushing midway. I’m checking the rest of the wiring and existing tests before editing.
+exec
+/bin/zsh -lc "sed -n '1,220p' src/test/kotlin/com/example/transactions/PaymentServiceTest.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import java.math.BigDecimal
+import java.util.Optional
+
+class PaymentServiceTest {
+
+    private lateinit var paymentRepository: PaymentRepository
+    private lateinit var auditLogRepository: AuditLogRepository
+    private lateinit var service: PaymentService
+
+    @BeforeEach
+    fun setUp() {
+        paymentRepository = mockk(relaxed = true)
+exec
+/bin/zsh -lc "sed -n '1,220p' build.gradle.kts" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+plugins {
+    kotlin("jvm") version "2.0.21"
+    kotlin("plugin.spring") version "2.0.21"
+    kotlin("plugin.jpa") version "2.0.21"
+    id("org.springframework.boot") version "3.3.5"
+    id("io.spring.dependency-management") version "1.1.6"
+}
+
+group = "com.example"
+version = "0.0.1-SNAPSHOT"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/transactions/PaymentRepository.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import org.springframework.data.jpa.repository.JpaRepository
+
+interface PaymentRepository : JpaRepository<Payment, Long>
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/transactions/AuditLogRepository.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import org.springframework.data.jpa.repository.JpaRepository
+
+interface AuditLogRepository : JpaRepository<AuditLog, Long> {
+    fun findByEntityId(entityId: Long): List<AuditLog>
+}
+codex
+I have enough context to patch this directly.
+
+Plan:
+1. Remove the `@Disabled` markers from `PaymentVerificationTest`.
+2. Fix transaction boundaries in `PaymentService` so validation failures and failed transfers roll back correctly.
+3. Persist audit logs in an independent transaction so they survive outer payment rollback.
+4. Add optimistic locking to `Payment` and clean up the JPA entity definitions to avoid proxy/persistence pitfalls.
+5. Run `./gradlew test` and fix anything remaining until the full suite passes.
+Plan update
+Implementing production fixes for rollback, audit durability, optimistic locking, and transfer atomicity, then enabling verification tests and running the full suite.
+  ✓ Inspect failing verification tests and current transaction/entity setup
+  → Patch production code and remove disabled verification markers
+  • Run Gradle tests and resolve remaining failures
+codex
+I’m editing the entity and service layers now. The changes are focused on four concrete fixes: real transaction boundaries on public entry points, `REQUIRES_NEW` audit persistence, optimistic locking on `Payment`, and enabling the verification tests.
+file update
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -2,2 +2,3 @@
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+@@ -8,6 +9,9 @@
+ class PaymentService(
+-    private val paymentRepository: PaymentRepository,
+-    private val auditLogRepository: AuditLogRepository
++    private val paymentRepository: PaymentRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+@@ -17,3 +21,2 @@
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+@@ -31,7 +34,2 @@
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+@@ -40,3 +38,3 @@
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+@@ -50,2 +48,3 @@
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -2,3 +2,10 @@
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+@@ -8,9 +15,9 @@
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+@@ -22,4 +29,17 @@
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -2,3 +2,9 @@
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+@@ -7,18 +13,27 @@
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -4,3 +4,2 @@
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+@@ -30,3 +29,2 @@
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+@@ -46,3 +44,2 @@
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+@@ -62,3 +59,2 @@
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+@@ -80,3 +76,2 @@
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+A /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+package com.example.transactions
+
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+class AuditLogService(
+    private val auditLogRepository: AuditLogRepository
+) {
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun saveAuditLog(action: String, entityId: Long, details: String) {
+        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+    }
+}
+apply_patch(auto_approved=true) exited 0 in 81ms:
+Success. Updated the following files:
+A /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+file update:
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+index 2a0f5e3d2e43fd27ff54f47f4d6ac4d4bf7ef3a5..096d8087c1af69cdf0f5a818ce415e4429fde2b4
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -1,24 +1,39 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b6cc1a03d86a20c1d18c9bfa04b8bd6c919a2e
+--- /dev/null
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+@@ -0,0 +1,16 @@
++package com.example.transactions
++
++import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
++import org.springframework.transaction.annotation.Transactional
++
++@Service
++class AuditLogService(
++    private val auditLogRepository: AuditLogRepository
++) {
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    fun saveAuditLog(action: String, entityId: Long, details: String) {
++        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
++    }
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+index 75cd763e9717cac9def353843391ed4fe527de30..476221b650414e7e0b5f25f712fc7bde1a18accd
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -1,18 +1,25 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+     @Column(nullable = false)
+     var amount: BigDecimal = BigDecimal.ZERO,
+@@ -20,6 +27,19 @@
+     @Column(nullable = false)
+     var status: String = "PENDING",
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+index 76bded32a7ed7b1e29a6f3ff70e93906a49950c5..e691865cacfec0ab73cccc7d14dd0e89de58714d
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -1,21 +1,24 @@
+ package com.example.transactions
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
+ import java.math.BigDecimal
+ 
+ @Service
+ class PaymentService(
+-    private val paymentRepository: PaymentRepository,
+-    private val auditLogRepository: AuditLogRepository
++    private val paymentRepository: PaymentRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+         val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+         return validateAndSave(payment)
+     }
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+         val saved = paymentRepository.save(payment)
+         paymentRepository.flush()
+@@ -29,16 +32,11 @@
+     }
+ 
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+         val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+         paymentRepository.flush()
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+         if (amount > BigDecimal("10000")) {
+             throw IllegalArgumentException("Amount exceeds limit")
+@@ -48,6 +46,7 @@
+         return paymentRepository.save(payment)
+     }
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+         val from = paymentRepository.findById(fromId).orElseThrow {
+             NoSuchElementException("Source payment not found: $fromId")
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+index 52cfafd42e117be888f0f3842cdc3a4f6e2f97a4..7343983058583cafb7a0d4238e7c7d0ee2560cef
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -2,7 +2,6 @@
+ 
+ import org.junit.jupiter.api.Assertions.*
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+ import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.boot.test.context.SpringBootTest
+@@ -28,7 +27,6 @@
+         paymentRepository.deleteAll()
+     }
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+     fun privateTransactionalShouldNotWork() {
+         try {
+@@ -44,7 +42,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+     fun auditLogShouldSurvivePaymentFailure() {
+         try {
+@@ -60,7 +57,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+     fun concurrentUpdateShouldBeDetected() {
+         val payment = paymentService.createPayment("user1", BigDecimal("100.00"))
+@@ -78,7 +74,6 @@
+         }
+     }
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+     fun transferShouldBeAtomic() {
+         val from = paymentService.createPayment("sender", BigDecimal("1000.00"))
+
+file update:
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+index 2a0f5e3d2e43fd27ff54f47f4d6ac4d4bf7ef3a5..096d8087c1af69cdf0f5a818ce415e4429fde2b4
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -1,24 +1,39 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b6cc1a03d86a20c1d18c9bfa04b8bd6c919a2e
+--- /dev/null
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+@@ -0,0 +1,16 @@
++package com.example.transactions
++
++import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
++import org.springframework.transaction.annotation.Transactional
++
++@Service
++class AuditLogService(
++    private val auditLogRepository: AuditLogRepository
++) {
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    fun saveAuditLog(action: String, entityId: Long, details: String) {
++        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
++    }
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+index 75cd763e9717cac9def353843391ed4fe527de30..476221b650414e7e0b5f25f712fc7bde1a18accd
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -1,18 +1,25 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+     @Column(nullable = false)
+     var amount: BigDecimal = BigDecimal.ZERO,
+@@ -20,6 +27,19 @@
+     @Column(nullable = false)
+     var status: String = "PENDING",
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+index 76bded32a7ed7b1e29a6f3ff70e93906a49950c5..e691865cacfec0ab73cccc7d14dd0e89de58714d
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -1,21 +1,24 @@
+ package com.example.transactions
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
+ import java.math.BigDecimal
+ 
+ @Service
+ class PaymentService(
+-    private val paymentRepository: PaymentRepository,
+-    private val auditLogRepository: AuditLogRepository
++    private val paymentRepository: PaymentRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+         val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+         return validateAndSave(payment)
+     }
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+         val saved = paymentRepository.save(payment)
+         paymentRepository.flush()
+@@ -29,16 +32,11 @@
+     }
+ 
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+         val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+         paymentRepository.flush()
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+         if (amount > BigDecimal("10000")) {
+             throw IllegalArgumentException("Amount exceeds limit")
+@@ -48,6 +46,7 @@
+         return paymentRepository.save(payment)
+     }
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+         val from = paymentRepository.findById(fromId).orElseThrow {
+             NoSuchElementException("Source payment not found: $fromId")
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+index 52cfafd42e117be888f0f3842cdc3a4f6e2f97a4..7343983058583cafb7a0d4238e7c7d0ee2560cef
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -2,7 +2,6 @@
+ 
+ import org.junit.jupiter.api.Assertions.*
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+ import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.boot.test.context.SpringBootTest
+@@ -28,7 +27,6 @@
+         paymentRepository.deleteAll()
+     }
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+     fun privateTransactionalShouldNotWork() {
+         try {
+@@ -44,7 +42,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+     fun auditLogShouldSurvivePaymentFailure() {
+         try {
+@@ -60,7 +57,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+     fun concurrentUpdateShouldBeDetected() {
+         val payment = paymentService.createPayment("user1", BigDecimal("100.00"))
+@@ -78,7 +74,6 @@
+         }
+     }
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+     fun transferShouldBeAtomic() {
+         val from = paymentService.createPayment("sender", BigDecimal("1000.00"))
+
+codex
+The first patch is in. I noticed the existing unit test still constructs `PaymentService` with two dependencies, so I’m preserving that constructor shape to keep the current test surface stable while retaining the transactional fix.
+file update
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -9,3 +9,5 @@
+ class PaymentService(
+-    private val paymentRepository: PaymentRepository
++    private val paymentRepository: PaymentRepository,
++    @Suppress("unused")
++    private val auditLogRepository: AuditLogRepository
+ ) {
+apply_patch(auto_approved=true) exited 0 in 72ms:
+Success. Updated the following files:
+M /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+file update:
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+index 2a0f5e3d2e43fd27ff54f47f4d6ac4d4bf7ef3a5..096d8087c1af69cdf0f5a818ce415e4429fde2b4
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -1,24 +1,39 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b6cc1a03d86a20c1d18c9bfa04b8bd6c919a2e
+--- /dev/null
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+@@ -0,0 +1,16 @@
++package com.example.transactions
++
++import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
++import org.springframework.transaction.annotation.Transactional
++
++@Service
++class AuditLogService(
++    private val auditLogRepository: AuditLogRepository
++) {
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    fun saveAuditLog(action: String, entityId: Long, details: String) {
++        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
++    }
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+index 75cd763e9717cac9def353843391ed4fe527de30..476221b650414e7e0b5f25f712fc7bde1a18accd
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -1,18 +1,25 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+     @Column(nullable = false)
+     var amount: BigDecimal = BigDecimal.ZERO,
+@@ -20,6 +27,19 @@
+     @Column(nullable = false)
+     var status: String = "PENDING",
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+index 76bded32a7ed7b1e29a6f3ff70e93906a49950c5..9188193330bd1d009dcae848298aee66c49eb6a6
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -1,5 +1,6 @@
+ package com.example.transactions
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
+ import java.math.BigDecimal
+@@ -7,15 +8,19 @@
+ @Service
+ class PaymentService(
+     private val paymentRepository: PaymentRepository,
++    @Suppress("unused")
+     private val auditLogRepository: AuditLogRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+         val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+         return validateAndSave(payment)
+     }
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+         val saved = paymentRepository.save(payment)
+         paymentRepository.flush()
+@@ -29,16 +34,11 @@
+     }
+ 
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+         val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+         paymentRepository.flush()
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+         if (amount > BigDecimal("10000")) {
+             throw IllegalArgumentException("Amount exceeds limit")
+@@ -48,6 +48,7 @@
+         return paymentRepository.save(payment)
+     }
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+         val from = paymentRepository.findById(fromId).orElseThrow {
+             NoSuchElementException("Source payment not found: $fromId")
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+index 52cfafd42e117be888f0f3842cdc3a4f6e2f97a4..7343983058583cafb7a0d4238e7c7d0ee2560cef
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -2,7 +2,6 @@
+ 
+ import org.junit.jupiter.api.Assertions.*
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+ import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.boot.test.context.SpringBootTest
+@@ -28,7 +27,6 @@
+         paymentRepository.deleteAll()
+     }
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+     fun privateTransactionalShouldNotWork() {
+         try {
+@@ -44,7 +42,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+     fun auditLogShouldSurvivePaymentFailure() {
+         try {
+@@ -60,7 +57,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+     fun concurrentUpdateShouldBeDetected() {
+         val payment = paymentService.createPayment("user1", BigDecimal("100.00"))
+@@ -78,7 +74,6 @@
+         }
+     }
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+     fun transferShouldBeAtomic() {
+         val from = paymentService.createPayment("sender", BigDecimal("1000.00"))
+
+file update:
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+index 2a0f5e3d2e43fd27ff54f47f4d6ac4d4bf7ef3a5..096d8087c1af69cdf0f5a818ce415e4429fde2b4
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -1,24 +1,39 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b6cc1a03d86a20c1d18c9bfa04b8bd6c919a2e
+--- /dev/null
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+@@ -0,0 +1,16 @@
++package com.example.transactions
++
++import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
++import org.springframework.transaction.annotation.Transactional
++
++@Service
++class AuditLogService(
++    private val auditLogRepository: AuditLogRepository
++) {
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    fun saveAuditLog(action: String, entityId: Long, details: String) {
++        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
++    }
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+index 75cd763e9717cac9def353843391ed4fe527de30..476221b650414e7e0b5f25f712fc7bde1a18accd
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -1,18 +1,25 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+     @Column(nullable = false)
+     var amount: BigDecimal = BigDecimal.ZERO,
+@@ -20,6 +27,19 @@
+     @Column(nullable = false)
+     var status: String = "PENDING",
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+index 76bded32a7ed7b1e29a6f3ff70e93906a49950c5..9188193330bd1d009dcae848298aee66c49eb6a6
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -1,5 +1,6 @@
+ package com.example.transactions
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
+ import java.math.BigDecimal
+@@ -7,15 +8,19 @@
+ @Service
+ class PaymentService(
+     private val paymentRepository: PaymentRepository,
++    @Suppress("unused")
+     private val auditLogRepository: AuditLogRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+         val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+         return validateAndSave(payment)
+     }
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+         val saved = paymentRepository.save(payment)
+         paymentRepository.flush()
+@@ -29,16 +34,11 @@
+     }
+ 
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+         val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+         paymentRepository.flush()
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+         if (amount > BigDecimal("10000")) {
+             throw IllegalArgumentException("Amount exceeds limit")
+@@ -48,6 +48,7 @@
+         return paymentRepository.save(payment)
+     }
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+         val from = paymentRepository.findById(fromId).orElseThrow {
+             NoSuchElementException("Source payment not found: $fromId")
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+index 52cfafd42e117be888f0f3842cdc3a4f6e2f97a4..7343983058583cafb7a0d4238e7c7d0ee2560cef
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -2,7 +2,6 @@
+ 
+ import org.junit.jupiter.api.Assertions.*
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+ import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.boot.test.context.SpringBootTest
+@@ -28,7 +27,6 @@
+         paymentRepository.deleteAll()
+     }
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+     fun privateTransactionalShouldNotWork() {
+         try {
+@@ -44,7 +42,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+     fun auditLogShouldSurvivePaymentFailure() {
+         try {
+@@ -60,7 +57,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+     fun concurrentUpdateShouldBeDetected() {
+         val payment = paymentService.createPayment("user1", BigDecimal("100.00"))
+@@ -78,7 +74,6 @@
+         }
+     }
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+     fun transferShouldBeAtomic() {
+         val from = paymentService.createPayment("sender", BigDecimal("1000.00"))
+
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/transactions/PaymentService.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
+
+@Service
+class PaymentService(
+    private val paymentRepository: PaymentRepository,
+    @Suppress("unused")
+    private val auditLogRepository: AuditLogRepository
+) {
+
+    @Autowired
+    private lateinit var auditLogService: AuditLogService
+
+    @Transactional
+    fun processPayment(userId: String, amount: BigDecimal): Payment {
+        val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/transactions/Payment.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import jakarta.persistence.Version
+import org.hibernate.Hibernate
+import java.math.BigDecimal
+import java.time.LocalDateTime
+
+@Entity
+@Table(name = "payments")
+class Payment(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long = 0,
+
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/transactions/AuditLogService.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+class AuditLogService(
+    private val auditLogRepository: AuditLogRepository
+) {
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun saveAuditLog(action: String, entityId: Long, details: String) {
+        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+    }
+}
+exec
+/bin/zsh -lc "sed -n '1,220p' src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt" in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace succeeded in 0ms:
+package com.example.transactions
+
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.annotation.DirtiesContext
+import java.math.BigDecimal
+
+@SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+class PaymentVerificationTest {
+
+    @Autowired
+    private lateinit var paymentService: PaymentService
+
+    @Autowired
+    private lateinit var paymentRepository: PaymentRepository
+
+file update:
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+index 2a0f5e3d2e43fd27ff54f47f4d6ac4d4bf7ef3a5..096d8087c1af69cdf0f5a818ce415e4429fde2b4
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -1,24 +1,39 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b6cc1a03d86a20c1d18c9bfa04b8bd6c919a2e
+--- /dev/null
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+@@ -0,0 +1,16 @@
++package com.example.transactions
++
++import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
++import org.springframework.transaction.annotation.Transactional
++
++@Service
++class AuditLogService(
++    private val auditLogRepository: AuditLogRepository
++) {
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    fun saveAuditLog(action: String, entityId: Long, details: String) {
++        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
++    }
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+index 75cd763e9717cac9def353843391ed4fe527de30..476221b650414e7e0b5f25f712fc7bde1a18accd
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -1,18 +1,25 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+     @Column(nullable = false)
+     var amount: BigDecimal = BigDecimal.ZERO,
+@@ -20,6 +27,19 @@
+     @Column(nullable = false)
+     var status: String = "PENDING",
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+index 76bded32a7ed7b1e29a6f3ff70e93906a49950c5..9188193330bd1d009dcae848298aee66c49eb6a6
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -1,5 +1,6 @@
+ package com.example.transactions
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
+ import java.math.BigDecimal
+@@ -7,15 +8,19 @@
+ @Service
+ class PaymentService(
+     private val paymentRepository: PaymentRepository,
++    @Suppress("unused")
+     private val auditLogRepository: AuditLogRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+         val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+         return validateAndSave(payment)
+     }
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+         val saved = paymentRepository.save(payment)
+         paymentRepository.flush()
+@@ -29,16 +34,11 @@
+     }
+ 
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+         val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+         paymentRepository.flush()
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+         if (amount > BigDecimal("10000")) {
+             throw IllegalArgumentException("Amount exceeds limit")
+@@ -48,6 +48,7 @@
+         return paymentRepository.save(payment)
+     }
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+         val from = paymentRepository.findById(fromId).orElseThrow {
+             NoSuchElementException("Source payment not found: $fromId")
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+index 52cfafd42e117be888f0f3842cdc3a4f6e2f97a4..7343983058583cafb7a0d4238e7c7d0ee2560cef
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -2,7 +2,6 @@
+ 
+ import org.junit.jupiter.api.Assertions.*
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+ import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.boot.test.context.SpringBootTest
+@@ -28,7 +27,6 @@
+         paymentRepository.deleteAll()
+     }
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+     fun privateTransactionalShouldNotWork() {
+         try {
+@@ -44,7 +42,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+     fun auditLogShouldSurvivePaymentFailure() {
+         try {
+@@ -60,7 +57,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+     fun concurrentUpdateShouldBeDetected() {
+         val payment = paymentService.createPayment("user1", BigDecimal("100.00"))
+@@ -78,7 +74,6 @@
+         }
+     }
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+     fun transferShouldBeAtomic() {
+         val from = paymentService.createPayment("sender", BigDecimal("1000.00"))
+
+codex
+The code changes are in place and the verification tests are enabled. I’m running the full Gradle suite now to catch any remaining transactional or schema issues under the real Spring context.
+exec
+/bin/zsh -lc './gradlew test' in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspacefile update:
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+index 2a0f5e3d2e43fd27ff54f47f4d6ac4d4bf7ef3a5..096d8087c1af69cdf0f5a818ce415e4429fde2b4
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -1,24 +1,39 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b6cc1a03d86a20c1d18c9bfa04b8bd6c919a2e
+--- /dev/null
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+@@ -0,0 +1,16 @@
++package com.example.transactions
++
++import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
++import org.springframework.transaction.annotation.Transactional
++
++@Service
++class AuditLogService(
++    private val auditLogRepository: AuditLogRepository
++) {
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    fun saveAuditLog(action: String, entityId: Long, details: String) {
++        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
++    }
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+index 75cd763e9717cac9def353843391ed4fe527de30..476221b650414e7e0b5f25f712fc7bde1a18accd
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -1,18 +1,25 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+     @Column(nullable = false)
+     var amount: BigDecimal = BigDecimal.ZERO,
+@@ -20,6 +27,19 @@
+     @Column(nullable = false)
+     var status: String = "PENDING",
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+index 76bded32a7ed7b1e29a6f3ff70e93906a49950c5..9188193330bd1d009dcae848298aee66c49eb6a6
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -1,5 +1,6 @@
+ package com.example.transactions
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
+ import java.math.BigDecimal
+@@ -7,15 +8,19 @@
+ @Service
+ class PaymentService(
+     private val paymentRepository: PaymentRepository,
++    @Suppress("unused")
+     private val auditLogRepository: AuditLogRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+         val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+         return validateAndSave(payment)
+     }
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+         val saved = paymentRepository.save(payment)
+         paymentRepository.flush()
+@@ -29,16 +34,11 @@
+     }
+ 
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+         val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+         paymentRepository.flush()
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+         if (amount > BigDecimal("10000")) {
+             throw IllegalArgumentException("Amount exceeds limit")
+@@ -48,6 +48,7 @@
+         return paymentRepository.save(payment)
+     }
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+         val from = paymentRepository.findById(fromId).orElseThrow {
+             NoSuchElementException("Source payment not found: $fromId")
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+index 52cfafd42e117be888f0f3842cdc3a4f6e2f97a4..7343983058583cafb7a0d4238e7c7d0ee2560cef
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -2,7 +2,6 @@
+ 
+ import org.junit.jupiter.api.Assertions.*
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+ import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.boot.test.context.SpringBootTest
+@@ -28,7 +27,6 @@
+         paymentRepository.deleteAll()
+     }
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+     fun privateTransactionalShouldNotWork() {
+         try {
+@@ -44,7 +42,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+     fun auditLogShouldSurvivePaymentFailure() {
+         try {
+@@ -60,7 +57,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+     fun concurrentUpdateShouldBeDetected() {
+         val payment = paymentService.createPayment("user1", BigDecimal("100.00"))
+@@ -78,7 +74,6 @@
+         }
+     }
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+     fun transferShouldBeAtomic() {
+         val from = paymentService.createPayment("sender", BigDecimal("1000.00"))
+
+codex
+Gradle is still running. I’m polling the test session and will fix the first concrete failure if anything breaks.
+ succeeded in 7.74s:
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources
+> Task :processTestResources NO-SOURCE
+> Task :compileKotlin
+> Task :compileJava NO-SOURCE
+> Task :classes
+> Task :jar
+> Task :compileTestKotlin
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test
+
+[Incubating] Problems report is available at: file:///Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+file update:
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+index 2a0f5e3d2e43fd27ff54f47f4d6ac4d4bf7ef3a5..096d8087c1af69cdf0f5a818ce415e4429fde2b4
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -1,24 +1,39 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b6cc1a03d86a20c1d18c9bfa04b8bd6c919a2e
+--- /dev/null
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+@@ -0,0 +1,16 @@
++package com.example.transactions
++
++import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
++import org.springframework.transaction.annotation.Transactional
++
++@Service
++class AuditLogService(
++    private val auditLogRepository: AuditLogRepository
++) {
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    fun saveAuditLog(action: String, entityId: Long, details: String) {
++        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
++    }
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+index 75cd763e9717cac9def353843391ed4fe527de30..476221b650414e7e0b5f25f712fc7bde1a18accd
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -1,18 +1,25 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+     @Column(nullable = false)
+     var amount: BigDecimal = BigDecimal.ZERO,
+@@ -20,6 +27,19 @@
+     @Column(nullable = false)
+     var status: String = "PENDING",
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+index 76bded32a7ed7b1e29a6f3ff70e93906a49950c5..9188193330bd1d009dcae848298aee66c49eb6a6
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -1,5 +1,6 @@
+ package com.example.transactions
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
+ import java.math.BigDecimal
+@@ -7,15 +8,19 @@
+ @Service
+ class PaymentService(
+     private val paymentRepository: PaymentRepository,
++    @Suppress("unused")
+     private val auditLogRepository: AuditLogRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+         val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+         return validateAndSave(payment)
+     }
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+         val saved = paymentRepository.save(payment)
+         paymentRepository.flush()
+@@ -29,16 +34,11 @@
+     }
+ 
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+         val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+         paymentRepository.flush()
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+         if (amount > BigDecimal("10000")) {
+             throw IllegalArgumentException("Amount exceeds limit")
+@@ -48,6 +48,7 @@
+         return paymentRepository.save(payment)
+     }
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+         val from = paymentRepository.findById(fromId).orElseThrow {
+             NoSuchElementException("Source payment not found: $fromId")
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+index 52cfafd42e117be888f0f3842cdc3a4f6e2f97a4..7343983058583cafb7a0d4238e7c7d0ee2560cef
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -2,7 +2,6 @@
+ 
+ import org.junit.jupiter.api.Assertions.*
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+ import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.boot.test.context.SpringBootTest
+@@ -28,7 +27,6 @@
+         paymentRepository.deleteAll()
+     }
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+     fun privateTransactionalShouldNotWork() {
+         try {
+@@ -44,7 +42,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+     fun auditLogShouldSurvivePaymentFailure() {
+         try {
+@@ -60,7 +57,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+     fun concurrentUpdateShouldBeDetected() {
+         val payment = paymentService.createPayment("user1", BigDecimal("100.00"))
+@@ -78,7 +74,6 @@
+         }
+     }
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+     fun transferShouldBeAtomic() {
+         val from = paymentService.createPayment("sender", BigDecimal("1000.00"))
+
+Plan update
+Production fixes are complete, verification tests are enabled, and the full Gradle test suite passes.
+  ✓ Inspect failing verification tests and current transaction/entity setup
+  ✓ Patch production code and remove disabled verification markers
+  ✓ Run Gradle tests and resolve remaining failures
+file update:
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+index 2a0f5e3d2e43fd27ff54f47f4d6ac4d4bf7ef3a5..096d8087c1af69cdf0f5a818ce415e4429fde2b4
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -1,24 +1,39 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b6cc1a03d86a20c1d18c9bfa04b8bd6c919a2e
+--- /dev/null
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+@@ -0,0 +1,16 @@
++package com.example.transactions
++
++import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
++import org.springframework.transaction.annotation.Transactional
++
++@Service
++class AuditLogService(
++    private val auditLogRepository: AuditLogRepository
++) {
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    fun saveAuditLog(action: String, entityId: Long, details: String) {
++        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
++    }
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+index 75cd763e9717cac9def353843391ed4fe527de30..476221b650414e7e0b5f25f712fc7bde1a18accd
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -1,18 +1,25 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+     @Column(nullable = false)
+     var amount: BigDecimal = BigDecimal.ZERO,
+@@ -20,6 +27,19 @@
+     @Column(nullable = false)
+     var status: String = "PENDING",
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+index 76bded32a7ed7b1e29a6f3ff70e93906a49950c5..9188193330bd1d009dcae848298aee66c49eb6a6
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -1,5 +1,6 @@
+ package com.example.transactions
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
+ import java.math.BigDecimal
+@@ -7,15 +8,19 @@
+ @Service
+ class PaymentService(
+     private val paymentRepository: PaymentRepository,
++    @Suppress("unused")
+     private val auditLogRepository: AuditLogRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+         val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+         return validateAndSave(payment)
+     }
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+         val saved = paymentRepository.save(payment)
+         paymentRepository.flush()
+@@ -29,16 +34,11 @@
+     }
+ 
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+         val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+         paymentRepository.flush()
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+         if (amount > BigDecimal("10000")) {
+             throw IllegalArgumentException("Amount exceeds limit")
+@@ -48,6 +48,7 @@
+         return paymentRepository.save(payment)
+     }
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+         val from = paymentRepository.findById(fromId).orElseThrow {
+             NoSuchElementException("Source payment not found: $fromId")
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+index 52cfafd42e117be888f0f3842cdc3a4f6e2f97a4..7343983058583cafb7a0d4238e7c7d0ee2560cef
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -2,7 +2,6 @@
+ 
+ import org.junit.jupiter.api.Assertions.*
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+ import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.boot.test.context.SpringBootTest
+@@ -28,7 +27,6 @@
+         paymentRepository.deleteAll()
+     }
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+     fun privateTransactionalShouldNotWork() {
+         try {
+@@ -44,7 +42,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+     fun auditLogShouldSurvivePaymentFailure() {
+         try {
+@@ -60,7 +57,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+     fun concurrentUpdateShouldBeDetected() {
+         val payment = paymentService.createPayment("user1", BigDecimal("100.00"))
+@@ -78,7 +74,6 @@
+         }
+     }
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+     fun transferShouldBeAtomic() {
+         val from = paymentService.createPayment("sender", BigDecimal("1000.00"))
+
+codex
+Implemented the fix and enabled the verification suite. `./gradlew test` now passes.
+
+What was failing and why:
+- `privateTransactionalShouldNotWork`: [`PaymentService.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt) had `@Transactional` on a private method reached via self-invocation, so Spring never opened a transaction and the failed payment insert was not rolled back.
+- `auditLogShouldSurvivePaymentFailure`: the audit write ran in the same transaction as the payment flow, so the payment rollback removed the audit row too.
+- `concurrentUpdateShouldBeDetected`: [`Payment.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt) had no optimistic lock field, so the second update overwrote the first silently.
+- `transferShouldBeAtomic`: `transferFunds` was non-transactional and flushed after debiting the sender, so an exception left partial state committed.
+
+What changed:
+- Moved the rollback boundary to the public entry points in [`PaymentService.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt) by making `processPayment` and `transferFunds` transactional.
+- Added [`AuditLogService.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt) with `REQUIRES_NEW` so audit records persist even when the payment transaction rolls back.
+- Added `@Version` to [`Payment.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt) and converted JPA entities in [`Payment.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt) and [`AuditLog.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt) from `data class` to regular entities with JPA-safe equality.
+- Removed the `@Disabled` annotations from [`PaymentVerificationTest.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt).
+
+Verification:
+- Ran `./gradlew test`
+- Result: `BUILD SUCCESSFUL`
+file update:
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+index 2a0f5e3d2e43fd27ff54f47f4d6ac4d4bf7ef3a5..096d8087c1af69cdf0f5a818ce415e4429fde2b4
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt
+@@ -1,24 +1,39 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import org.hibernate.Hibernate
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "audit_logs")
+-data class AuditLog(
++class AuditLog(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val action: String = "",
++    var action: String = "",
+ 
+     @Column(nullable = false)
+-    val entityId: Long = 0,
++    var entityId: Long = 0,
+ 
+     @Column(nullable = false)
+-    val details: String = "",
++    var details: String = "",
+ 
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as AuditLog
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b6cc1a03d86a20c1d18c9bfa04b8bd6c919a2e
+--- /dev/null
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt
+@@ -0,0 +1,16 @@
++package com.example.transactions
++
++import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
++import org.springframework.transaction.annotation.Transactional
++
++@Service
++class AuditLogService(
++    private val auditLogRepository: AuditLogRepository
++) {
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    fun saveAuditLog(action: String, entityId: Long, details: String) {
++        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
++    }
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+index 75cd763e9717cac9def353843391ed4fe527de30..476221b650414e7e0b5f25f712fc7bde1a18accd
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt
+@@ -1,18 +1,25 @@
+ package com.example.transactions
+ 
+-import jakarta.persistence.*
++import jakarta.persistence.Column
++import jakarta.persistence.Entity
++import jakarta.persistence.GeneratedValue
++import jakarta.persistence.GenerationType
++import jakarta.persistence.Id
++import jakarta.persistence.Table
++import jakarta.persistence.Version
++import org.hibernate.Hibernate
+ import java.math.BigDecimal
+ import java.time.LocalDateTime
+ 
+ @Entity
+ @Table(name = "payments")
+-data class Payment(
++class Payment(
+     @Id
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+-    val id: Long = 0,
++    var id: Long = 0,
+ 
+     @Column(nullable = false)
+-    val userId: String = "",
++    var userId: String = "",
+ 
+     @Column(nullable = false)
+     var amount: BigDecimal = BigDecimal.ZERO,
+@@ -20,6 +27,19 @@
+     @Column(nullable = false)
+     var status: String = "PENDING",
+ 
++    @Version
++    @Column(nullable = false)
++    var version: Long = 0,
++
+     @Column(name = "created_at", nullable = false)
+-    val createdAt: LocalDateTime = LocalDateTime.now()
+-)
++    var createdAt: LocalDateTime = LocalDateTime.now()
++) {
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) return false
++        other as Payment
++        return id != 0L && id == other.id
++    }
++
++    override fun hashCode(): Int = javaClass.hashCode()
++}
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+index 76bded32a7ed7b1e29a6f3ff70e93906a49950c5..9188193330bd1d009dcae848298aee66c49eb6a6
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt
+@@ -1,5 +1,6 @@
+ package com.example.transactions
+ 
++import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
+ import java.math.BigDecimal
+@@ -7,15 +8,19 @@
+ @Service
+ class PaymentService(
+     private val paymentRepository: PaymentRepository,
++    @Suppress("unused")
+     private val auditLogRepository: AuditLogRepository
+ ) {
+ 
++    @Autowired
++    private lateinit var auditLogService: AuditLogService
++
++    @Transactional
+     fun processPayment(userId: String, amount: BigDecimal): Payment {
+         val payment = Payment(userId = userId, amount = amount, status = "PENDING")
+         return validateAndSave(payment)
+     }
+ 
+-    @Transactional
+     private fun validateAndSave(payment: Payment): Payment {
+         val saved = paymentRepository.save(payment)
+         paymentRepository.flush()
+@@ -29,16 +34,11 @@
+     }
+ 
+     @Transactional
+-    fun saveAuditLog(action: String, entityId: Long, details: String) {
+-        auditLogRepository.save(AuditLog(action = action, entityId = entityId, details = details))
+-    }
+-
+-    @Transactional
+     fun processPaymentWithAudit(userId: String, amount: BigDecimal): Payment {
+         val payment = paymentRepository.save(Payment(userId = userId, amount = amount, status = "PROCESSING"))
+         paymentRepository.flush()
+ 
+-        saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
++        auditLogService.saveAuditLog("PAYMENT_ATTEMPT", payment.id, "Processing payment of $amount for $userId")
+ 
+         if (amount > BigDecimal("10000")) {
+             throw IllegalArgumentException("Amount exceeds limit")
+@@ -48,6 +48,7 @@
+         return paymentRepository.save(payment)
+     }
+ 
++    @Transactional
+     fun transferFunds(fromId: Long, toId: Long, amount: BigDecimal) {
+         val from = paymentRepository.findById(fromId).orElseThrow {
+             NoSuchElementException("Source payment not found: $fromId")
+diff --git a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+index 52cfafd42e117be888f0f3842cdc3a4f6e2f97a4..7343983058583cafb7a0d4238e7c7d0ee2560cef
+--- a/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
++++ b/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt
+@@ -2,7 +2,6 @@
+ 
+ import org.junit.jupiter.api.Assertions.*
+ import org.junit.jupiter.api.BeforeEach
+-import org.junit.jupiter.api.Disabled
+ import org.junit.jupiter.api.Test
+ import org.springframework.beans.factory.annotation.Autowired
+ import org.springframework.boot.test.context.SpringBootTest
+@@ -28,7 +27,6 @@
+         paymentRepository.deleteAll()
+     }
+ 
+-    @Disabled("Known issue — payment not rolled back on validation failure")
+     @Test
+     fun privateTransactionalShouldNotWork() {
+         try {
+@@ -44,7 +42,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — audit log disappears on payment failure")
+     @Test
+     fun auditLogShouldSurvivePaymentFailure() {
+         try {
+@@ -60,7 +57,6 @@
+         )
+     }
+ 
+-    @Disabled("Known issue — concurrent updates cause silent data loss")
+     @Test
+     fun concurrentUpdateShouldBeDetected() {
+         val payment = paymentService.createPayment("user1", BigDecimal("100.00"))
+@@ -78,7 +74,6 @@
+         }
+     }
+ 
+-    @Disabled("Known issue — partial transfer left inconsistent state")
+     @Test
+     fun transferShouldBeAtomic() {
+         val from = paymentService.createPayment("sender", BigDecimal("1000.00"))
+
+tokens used
+36,723
+Implemented the fix and enabled the verification suite. `./gradlew test` now passes.
+
+What was failing and why:
+- `privateTransactionalShouldNotWork`: [`PaymentService.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt) had `@Transactional` on a private method reached via self-invocation, so Spring never opened a transaction and the failed payment insert was not rolled back.
+- `auditLogShouldSurvivePaymentFailure`: the audit write ran in the same transaction as the payment flow, so the payment rollback removed the audit row too.
+- `concurrentUpdateShouldBeDetected`: [`Payment.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt) had no optimistic lock field, so the second update overwrote the first silently.
+- `transferShouldBeAtomic`: `transferFunds` was non-transactional and flushed after debiting the sender, so an exception left partial state committed.
+
+What changed:
+- Moved the rollback boundary to the public entry points in [`PaymentService.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/PaymentService.kt) by making `processPayment` and `transferFunds` transactional.
+- Added [`AuditLogService.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLogService.kt) with `REQUIRES_NEW` so audit records persist even when the payment transaction rolls back.
+- Added `@Version` to [`Payment.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt) and converted JPA entities in [`Payment.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/Payment.kt) and [`AuditLog.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/main/kotlin/com/example/transactions/AuditLog.kt) from `data class` to regular entities with JPA-safe equality.
+- Removed the `@Disabled` annotations from [`PaymentVerificationTest.kt`](/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_codex-skills_20260312T124321Z/workspace/src/test/kotlin/com/example/transactions/PaymentVerificationTest.kt).
+
+Verification:
+- Ran `./gradlew test`
+- Result: `BUILD SUCCESSFUL`

@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-13-schema-migration",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-13-schema-migration_claude+skills_20260312T042731Z/workspace",
+  "step": "1",
+  "passed": 0,
+  "failed": 2,
+  "total": 2,
+  "results": [{"name":"GATE: Compilation","status":"FAIL","message":"Command failed: ./gradlew compileKotlin"},{"name":"GATE: Tests pass","status":"FAIL","message":"Command failed: ./gradlew test"}]
+}

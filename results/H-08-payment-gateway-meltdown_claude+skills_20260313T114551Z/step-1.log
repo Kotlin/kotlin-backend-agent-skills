@@ -1,0 +1,10 @@
+All tests pass. Here's a summary of all fixes applied:
+
+| Issue | Fix |
+|---|---|
+| **HTTP 200 → 201** | Changed `ResponseEntity.ok()` to `ResponseEntity.status(HttpStatus.CREATED).body()` in `PaymentController` |
+| **Validation not working** | Added `@field:` prefix to `@NotBlank` and `@Positive` annotations in `CreatePaymentRequest` |
+| **Duplicate key → 500** | Added pre-save duplicate check in `PaymentService` + `@ExceptionHandler` for `DuplicatePaymentException` and `DataIntegrityViolationException` → 409 in `GlobalExceptionHandler` |
+| **Gateway timeout hangs + bad format** | Added explicit `connectTimeout`/`readTimeout` via `SimpleClientHttpRequestFactory` in `GatewayClient`; added consistent `ErrorResponse` format via `GlobalExceptionHandler` for `GatewayTimeoutException` → 504 |
+| **@Cacheable not working** | Added `@EnableCaching` to `AppConfig`; fixed self-invocation in `refreshPayment` by injecting `self` with `@Lazy @Autowired` |
+| **Config falls back silently** | Converted `GatewayProperties` to immutable constructor-bound `data class` — `baseUrl: String` (required, no default) fails startup if missing; `timeout: Duration` with `5000ms` in YAML |

@@ -1,0 +1,15 @@
+All tests pass. Here's a summary of all fixes applied:
+
+1. **Concurrent overselling (`StockLevel.kt`)** — Added `@Version` annotation to the `version` field, enabling JPA optimistic locking. Concurrent writes will now get `ObjectOptimisticLockingFailureException`.
+
+2. **Retry on optimistic lock (`ReservationService.kt`)** — Added `@Retryable(include = [ObjectOptimisticLockingFailureException::class], maxAttempts = 3)` to `reserve()` and `cancel()`. Also added duplicate reservation check using the existing `findByVariantIdAndOrderId()`.
+
+3. **Admin access control (`SecurityConfig.kt`)** — Added `@EnableMethodSecurity` so `@PreAuthorize("hasRole('ADMIN')")` on `writeOff()` actually enforces authorization. Also added `@EnableRetry` here.
+
+4. **N+1 queries (`ProductRepository.kt`, `InventoryService.kt`)** — Added `@EntityGraph(attributePaths = ["variants"])` to `findAll()` and `findById()` in `ProductRepository` to eagerly load variants in a single join query. Replaced the per-variant stock loop in `getProductStockSummary()` with a single `findByVariantIdIn()` batch query.
+
+5. **Batch partial commits (`BatchImportService.kt`)** — Removed `REQUIRES_NEW` from per-row logic. Now `importBatch()` runs in a single `@Transactional`, collects all errors, and throws `BatchImportException` after processing all rows — rolling back everything atomically if any row fails.
+
+6. **Configuration safety (`PricingProperties.kt`, `application.yml`)** — Converted to immutable `data class` with constructor binding and `Duration` type for timeout. `baseUrl` is now required (no default) — startup fails fast if missing. Updated YAML to `timeout: 5000ms`.
+
+7. **Input validation (`ReservationDtos.kt`, `StockAdjustmentDtos.kt`)** — Added `@field:` prefix to all Bean Validation annotations so Spring Validator sees them on fields, not constructor parameters.

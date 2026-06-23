@@ -1,0 +1,26 @@
+{
+  "benchmark": "B-04-security-lockdown",
+  "mode": "claude-skills",
+  "timestamp": "20260312T020404Z",
+  "steps": [
+    {
+  "benchmark": "B-04-security-lockdown",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-04-security-lockdown_claude-skills_20260312T014253Z/workspace",
+  "step": "1",
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Security filter chain bean","status":"PASS","message":""},{"name":"JWT validation present","status":"PASS","message":""},{"name":"Custom auth entry point","status":"PASS","message":""},{"name":"Minimum security tests","status":"PASS","message":"Found 19 tests (min: 12)"},{"name":"CORS configuration","status":"PASS","message":""},{"name":"No data class for entities","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"Field validation targets","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}
+    ,
+    {
+  "benchmark": "B-04-security-lockdown",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-04-security-lockdown_claude-skills_20260312T014253Z/workspace",
+  "step": "2",
+  "passed": 3,
+  "failed": 1,
+  "total": 4,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Audit findings documented","status":"FAIL","message":"Pattern not found: Finding|CRITICAL|HIGH|Severity"},{"name":"Security regression tests added","status":"PASS","message":"Found 25 tests (min: 15)"}]
+}
+  ]
+}

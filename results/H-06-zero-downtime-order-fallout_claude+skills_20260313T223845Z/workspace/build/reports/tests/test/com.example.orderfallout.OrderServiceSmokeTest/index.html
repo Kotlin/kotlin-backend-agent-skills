@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - com.example.orderfallout.OrderServiceSmokeTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">com.example.orderfallout.OrderServiceSmokeTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>OrderServiceSmokeTest</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">2</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.403s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results">
+<thead>
+<tr>
+<th>Child</th>
+<th hidden="">Name</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Skipped</th>
+<th>Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tr>
+<td class="success">
+<a href="createOrder-should-persist-lines-and-nullable-fields().html">createOrder should persist lines and nullable fields()</a>
+</td>
+<td class="path" hidden="">createOrder should persist lines and nullable fields()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.046s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="patchOrder-should-update-explicit-values().html">patchOrder should update explicit values()</a>
+</td>
+<td class="path" hidden="">patchOrder should update explicit values()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.010s</td>
+<td class="success">100%</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<pre id="root-0-test-stdout-com.example.orderfallout.OrderServiceSmokeTest">2026-03-13T23:53:59.640+01:00  INFO 5434 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.orderfallout.OrderServiceSmokeTest]: OrderServiceSmokeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-03-13T23:53:59.640+01:00  INFO 5434 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.orderfallout.OrderFalloutApplication for test class com.example.orderfallout.OrderServiceSmokeTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-03-13T23:53:59.649+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : Starting OrderServiceSmokeTest using Java 17.0.5 with PID 5434 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.3oXxo7/workspace)
+2026-03-13T23:53:59.649+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : No active profile set, falling back to 1 default profile: &quot;default&quot;
+2026-03-13T23:53:59.687+01:00  INFO 5434 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-13T23:53:59.690+01:00  INFO 5434 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 4 JPA repository interfaces.
+2026-03-13T23:53:59.715+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-03-13T23:53:59.715+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn15: url=jdbc:h2:mem:orderfallout user=SA
+2026-03-13T23:53:59.715+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-03-13T23:53:59.716+01:00  INFO 5434 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:orderfallout (H2 2.2)
+2026-03-13T23:53:59.716+01:00  WARN 5434 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-13T23:53:59.718+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.001s)
+2026-03-13T23:53:59.719+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema &quot;PUBLIC&quot;: 3
+2026-03-13T23:53:59.719+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema &quot;PUBLIC&quot; is up to date. No migration necessary.
+2026-03-13T23:53:59.725+01:00  INFO 5434 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-13T23:53:59.726+01:00  INFO 5434 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-13T23:53:59.729+01:00  INFO 5434 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-13T23:53:59.752+01:00  INFO 5434 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-13T23:53:59.753+01:00  INFO 5434 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T23:53:59.819+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : Started OrderServiceSmokeTest in 0.177 seconds (process running for 2.953)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-03-13T23:53:59.874+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : Starting OrderServiceSmokeTest using Java 17.0.5 with PID 5434 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.3oXxo7/workspace)
+2026-03-13T23:53:59.874+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : No active profile set, falling back to 1 default profile: &quot;default&quot;
+2026-03-13T23:53:59.908+01:00  INFO 5434 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-13T23:53:59.912+01:00  INFO 5434 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 4 JPA repository interfaces.
+2026-03-13T23:53:59.938+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-03-13T23:53:59.939+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection conn18: url=jdbc:h2:mem:orderfallout user=SA
+2026-03-13T23:53:59.939+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-03-13T23:53:59.940+01:00  INFO 5434 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:orderfallout (H2 2.2)
+2026-03-13T23:53:59.940+01:00  WARN 5434 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-13T23:53:59.942+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.001s)
+2026-03-13T23:53:59.943+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema &quot;PUBLIC&quot;: 3
+2026-03-13T23:53:59.943+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema &quot;PUBLIC&quot; is up to date. No migration necessary.
+2026-03-13T23:53:59.948+01:00  INFO 5434 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-13T23:53:59.949+01:00  INFO 5434 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-13T23:53:59.952+01:00  INFO 5434 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-13T23:53:59.977+01:00  INFO 5434 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-13T23:53:59.977+01:00  INFO 5434 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T23:54:00.030+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : Started OrderServiceSmokeTest in 0.163 seconds (process running for 3.164)
+</pre>
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-com.example.orderfallout.OrderServiceSmokeTest">Copy</button>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.4.0</a> at Mar 13, 2026, 11:54:00 PM</p>
+</div>
+</div>
+</body>
+</html>

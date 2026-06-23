@@ -1,0 +1,13 @@
+All 5 tests pass. Here's a summary of the fixes applied:
+
+**1. V2 migration** (`V2__rename_shipping_address.sql`): Instead of renaming `shipping_address` → `delivery_address` (which broke the legacy query), the migration now:
+- Adds `delivery_address` column (copying data from `shipping_address`)
+- Makes `shipping_address` nullable — preserving it for the legacy warehouse read while allowing new inserts that only set `delivery_address`
+
+**2. `OutboxService`**: Changed `publishOrderPatched` from `Propagation.REQUIRES_NEW` → `REQUIRED`. The outbox event now participates in the outer transaction, so it rolls back if the patch fails — failed patches no longer leak into the outbox feed.
+
+**3. `AuditService`**: Changed `recordFailure` to `Propagation.REQUIRES_NEW`. Failure audit records now commit in their own transaction, surviving the outer transaction rollback.
+
+**4. `OrderService.patchOrder`**: Reordered operations — validation now happens **before** outbox publish, and outbox is published **after** save. Validation failures never reach the outbox.
+
+**5. `OrderSummaryService.refreshSummary`**: Added `@CacheEvict` directly on `refreshSummary`. The previous implementation called `evictSummary` via `this`, bypassing the Spring proxy — the annotation never fired, leaving the cache stale after patches.

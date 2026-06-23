@@ -1,0 +1,24 @@
+All 46 tests pass (0 failures, 0 errors) across 6 test suites.
+
+Here's a summary of what was implemented:
+
+### Changes made:
+
+**New files:**
+- `jackson/Patch.kt` — sealed class with `Absent`, `Value(T?)` — represents 3 states; `PatchAbsentFilter` for `@JsonInclude`
+- `jackson/PatchSerializers.kt` — `PatchSerializer` (absent→skip, null→null, value→value) + `BigDecimalPatchDeserializer`
+- `dto/PaymentInfo.kt` — sealed class with `@JsonTypeInfo`/`@JsonSubTypes` discriminator `"type"` field
+- `dto/ReceiptResponse.kt` — `ReceiptResponse` + `ReceiptItemResponse` with lineTotal calculation
+- `db/migration/V2__add_discount_and_payment.sql` — adds `discount` to order_items, payment columns to orders
+- `test/.../jackson/PaymentInfoSerializationTest.kt` — 6 round-trip tests for CreditCard/BankTransfer
+- `test/.../jackson/PatchDeserializationTest.kt` — 7 tests covering absent/null/present states
+- `test/.../controller/ReceiptControllerTest.kt` — 8 tests for receipt endpoint + date format
+
+**Modified files:**
+- `OrderItem.kt` — added `discount: BigDecimal?`
+- `Order.kt` — added payment columns, updated `recalculateTotal()` to subtract discount
+- `CreateOrderRequest.kt` — added `discount: Patch<BigDecimal>` with Jackson annotations, `paymentInfo: PaymentInfo?`
+- `OrderResponse.kt` — added `discount` to `OrderItemResponse`, `paymentInfo` to `OrderResponse`
+- `OrderService.kt` — updated `createOrder()` to handle payment info and discount patch, added `getReceipt()`
+- `OrderController.kt` — added `GET /api/orders/{id}/receipt`
+- `OrderControllerTest.kt` — updated `sampleOrderResponse()` for new fields

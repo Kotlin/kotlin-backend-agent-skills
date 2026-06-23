@@ -1,0 +1,9 @@
+All tests pass. Here's a summary of what was fixed:
+
+**Fix 1 — `privateTransactionalShouldNotWork`**: Added `@Transactional` to `processPayment()` (the public method). The private `validateAndSave()` can't be proxied by Spring AOP, so the transaction must live on the public entry point.
+
+**Fix 2 — `auditLogShouldSurvivePaymentFailure`**: Created a new `AuditLogService` bean with `@Transactional(propagation = Propagation.REQUIRES_NEW)`. Self-invocation (`this.saveAuditLog(...)`) bypasses the proxy, so the audit save must happen through a separate bean's proxy boundary to get its own independent transaction that survives the outer rollback.
+
+**Fix 3 — `concurrentUpdateShouldBeDetected`**: Added `@Version var version: Long = 0` to the `Payment` entity. Without this, Hibernate has no way to detect concurrent modifications. With it, the second `saveAndFlush` throws `ObjectOptimisticLockingFailureException`.
+
+**Fix 4 — `transferShouldBeAtomic`**: Added `@Transactional` to `transferFunds()`. Without it, the debit was flushed and committed before the limit check, leaving inconsistent state on failure.

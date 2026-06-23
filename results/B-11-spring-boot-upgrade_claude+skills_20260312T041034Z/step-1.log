@@ -1,0 +1,23 @@
+All 18 tests pass (11 controller + 7 repository), zero failures. The project is complete:
+
+**Summary of what was created:**
+
+- `build.gradle.kts` — Spring Boot 2.7.18, Kotlin 1.8.22, Gradle 7.6.4
+- `gradle.properties` — pins JDK 17 for the build
+- `src/main/kotlin/com/example/legacy/`
+  - `LegacyTaskServiceApplication.kt` — Spring Boot entry point
+  - `entity/Task.kt` — JPA entity with `javax.persistence.*` imports (intentionally legacy)
+  - `dto/TaskDtos.kt` — DTOs using `javax.validation.*` with `@field:` targets
+  - `repository/TaskRepository.kt` — Spring Data JPA repository
+  - `service/TaskService.kt` — service layer with `@Transactional`
+  - `controller/TaskController.kt` — full CRUD REST endpoints
+  - `security/SecurityConfig.kt` — extends `WebSecurityConfigurerAdapter` (deprecated in 2.7, removed in 3.x)
+- `src/main/resources/application.properties` — `spring.config.use-legacy-processing=true`, explicit `H2Dialect`
+- `src/test/` — `@WebMvcTest` controller tests with `@WithMockUser` + `@DataJpaTest` repository tests
+
+**Intentional legacy patterns that will break on Spring Boot 3.x upgrade:**
+1. `javax.persistence.*` → needs `jakarta.persistence.*`
+2. `javax.validation.*` → needs `jakarta.validation.*`
+3. `WebSecurityConfigurerAdapter` → removed, needs `SecurityFilterChain` bean
+4. `spring.config.use-legacy-processing=true` → removed property
+5. Explicit `H2Dialect` → Hibernate 6 auto-detects dialect

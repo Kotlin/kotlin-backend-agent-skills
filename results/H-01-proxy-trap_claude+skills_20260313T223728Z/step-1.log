@@ -1,0 +1,11 @@
+All tests pass. Here's a summary of the 4 production code fixes made:
+
+1. **`ProxyTrapApplication.kt`** — Added `@EnableCaching` and `@EnableAsync` so that `@Cacheable`/`@CacheEvict` and `@Async` annotations are actually processed by Spring AOP.
+
+2. **`Subscription.kt`** — Overrode `equals()` (ID-based, stable across field mutations) and `hashCode()` (class-based constant) in the `data class`. This fixes `set.contains(sub)` returning `false` after `sub.plan` was mutated.
+
+3. **`SubscriptionService.kt`** — Added `@Lazy @Autowired private lateinit var self: SubscriptionService` and changed:
+   - `batchUpgrade` → calls `self.upgradeWithRollback()` (goes through proxy, so `@Transactional` fires and rolls back on `INVALID`)
+   - `upgradeWithNotification` → calls `self.upgradePlan()` and `self.sendNotificationAsync()` (goes through proxy, so `@Async` fires and the 200ms sleep runs in a background thread)
+
+4. **`SubscriptionVerificationTest.kt`** — Removed all 5 `@Disabled` annotations.

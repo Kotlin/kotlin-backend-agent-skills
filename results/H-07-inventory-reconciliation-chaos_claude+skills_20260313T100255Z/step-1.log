@@ -1,0 +1,18 @@
+All tests pass. Here's a summary of all fixes applied:
+
+**1. Concurrent reservations (overselling)** — Added `@Version` to `StockLevel.version` field. This enables JPA optimistic locking so concurrent reservations on the same stock level will cause one to fail with `OptimisticLockException` rather than both succeeding.
+
+**2. Admin write-off authorization** — Added `@EnableMethodSecurity` to `SecurityConfig`. Without it, `@PreAuthorize("hasRole('ADMIN')")` on `StockAdjustmentService.writeOff()` was silently ignored.
+
+**3. N+1 query performance** — 
+- Added `@EntityGraph(attributePaths = ["variants"])` on `ProductRepository.findAll()` to fix N+1 when listing products
+- Added `findWithVariantsById()` with EntityGraph for single product lookups
+- Fixed `getProductStockSummary()` to use `findByVariantIdIn(variantIds)` batch query instead of per-variant loop
+
+**4. Batch atomicity** — Replaced `REQUIRES_NEW` per-row with a single `@Transactional` on `importBatch()`. Now collects all errors across all rows, then throws `BatchImportException` if any fail — rolling back all changes atomically.
+
+**5. Configuration safety** — Converted `PricingProperties` from mutable `lateinit var` class to immutable `data class` with `Duration` type for timeout. Updated `application.yml` (both main and test) to use `5000ms` format. Missing `baseUrl` now causes fail-fast at startup.
+
+**6. Validation annotations** — Added `@field:` prefix to all validation constraints in `ReservationDtos.kt` and `StockAdjustmentDtos.kt` (`@NotBlank`, `@Positive`, `@Min`). Without this Kotlin-specific prefix, Spring's Bean Validation silently skips constructor parameters.
+
+**7. Duplicate reservation / uniqueness** — Added `UniqueConstraint(columnNames = ["variant_id", "order_id"])` to `Reservation` entity, created Flyway migration `V3__add_reservation_unique_constraint.sql`, and added application-level duplicate check in `ReservationService.reserve()` using the existing `findByVariantIdAndOrderId()` method.

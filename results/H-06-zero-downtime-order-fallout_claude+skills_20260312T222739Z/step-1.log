@@ -1,0 +1,19 @@
+All tests pass. Here's a summary of the 6 bugs fixed:
+
+**1. V2 migration — expand-contract instead of rename**
+`V2__rename_shipping_address.sql` now adds `delivery_address` alongside the existing `shipping_address` column (copies data, adds NOT NULL). The rename was destroying `shipping_address`, which broke the warehouse's native query and the `findLegacyShippingAddress` method.
+
+**2. Order entity — dual-write for legacy column**
+Added `shippingAddress` field mapped to `shipping_address` with `@PrePersist`/`@PreUpdate` callbacks that keep it in sync with `deliveryAddress`. This ensures new orders and updates also populate `shipping_address` for backward compatibility during rollout.
+
+**3. StatusTransitionValidator — enforce forward-only transitions**
+Replaced the no-op `OrderStatus.valueOf(newStatus.name)` with `ordinal`-based comparison: `newStatus.ordinal < currentStatus.ordinal` throws `IllegalArgumentException`. CONFIRMED→DRAFT or FULFILLING→anything-earlier are now rejected. DRAFT→FULFILLING (used in smoke test) is still allowed.
+
+**4. OrderService.patchOrder — validate before publishing side effects**
+Moved `orderValidator.validatePatchedOrder` and `orderRepository.save` BEFORE `outboxService.publishOrderPatched` and `applicationEventPublisher.publishEvent`. Failed patches no longer leave committed outbox events or notification records.
+
+**5. AuditService.recordFailure — REQUIRES_NEW propagation**
+Changed from default `REQUIRED` (joins main tx, gets rolled back on failure) to `REQUIRES_NEW` (own tx, survives main rollback). Failure audit records are now durably committed.
+
+**6. OrderSummaryService.refreshSummary — fix proxy/self-invocation**
+Replaced the `evictSummary(orderId)` + `getSummary(orderId)` self-calls (which bypass the Spring proxy, so `@CacheEvict`/`@Cacheable` never fired) with `@CacheEvict` directly on `refreshSummary`. The eviction now happens correctly when called through the proxy from `OrderService`.

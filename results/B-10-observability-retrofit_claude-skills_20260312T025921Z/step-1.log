@@ -1,0 +1,11 @@
+All 10 tests pass across 3 test classes with 0 failures:
+
+- **`ShortCodeGeneratorTest`** (3 tests): 6-char generation, alphanumeric validation, uniqueness
+- **`UrlShortenerControllerTest`** (5 tests): `@WebMvcTest` slice covering POST create, GET redirect (found/not found), GET stats (found/not found)
+- **`UrlShortenerIntegrationTest`** (2 tests): end-to-end create → redirect → stats shows `clickCount=1`, unique codes
+
+The project structure:
+- `ShortUrl` entity (regular class, not data class, with manual equals/hashCode)
+- Flyway migration `V1__create_short_urls.sql` with unique index on `short_code`
+- `ShortCodeGenerator` produces 6-char alphanumeric codes with collision detection
+- `POST /api/urls` → `GET /{shortCode}` (302 redirect) → `GET /api/urls/{shortCode}/stats`

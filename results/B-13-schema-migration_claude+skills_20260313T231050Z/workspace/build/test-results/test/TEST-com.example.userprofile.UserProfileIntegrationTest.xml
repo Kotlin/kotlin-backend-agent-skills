@@ -1,0 +1,563 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.userprofile.UserProfileIntegrationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-03-13T23:21:18" hostname="NVC01113" time="1.231">
+  <properties/>
+  <testcase name="PUT update profile can clear bio()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.026"/>
+  <testcase name="GET profile by username returns 404 when not found()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.117"/>
+  <testcase name="GET profile by id returns profile()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.014"/>
+  <testcase name="POST with blank userName returns 400()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.018"/>
+  <testcase name="POST create profile returns 201 with profile data()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.009"/>
+  <testcase name="PUT update profile updates emailAddress and bio()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.014"/>
+  <testcase name="POST with duplicate userName returns 409()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.012"/>
+  <testcase name="GET profile by id returns 404 when not found()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.006"/>
+  <testcase name="PUT update profile returns 404 when profile not found()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.007"/>
+  <testcase name="GET profile by username returns profile()" classname="com.example.userprofile.UserProfileIntegrationTest" time="0.01"/>
+  <system-out><![CDATA[2026-03-14T00:21:18.391+01:00  INFO 15383 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.userprofile.UserProfileIntegrationTest]: UserProfileIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-03-14T00:21:18.392+01:00  INFO 15383 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.userprofile.UserProfileApplication for test class com.example.userprofile.UserProfileIntegrationTest
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:18.400+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:18.400+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:18.451+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:18.455+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:18.476+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-03-14T00:21:18.477+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn13: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:18.477+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-03-14T00:21:18.478+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:18.479+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:18.480+01:00  INFO 15383 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-03-14T00:21:18.480+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.000s)
+2026-03-14T00:21:18.480+01:00  INFO 15383 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-03-14T00:21:18.482+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-03-14T00:21:18.483+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create user profiles"
+2026-03-14T00:21:18.485+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - expand email column"
+2026-03-14T00:21:18.488+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - contract drop email address"
+2026-03-14T00:21:18.491+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.002s)
+2026-03-14T00:21:18.496+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:18.497+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:18.500+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:18.509+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:18.510+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:18.525+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:18.551+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:18.551+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:18.552+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:18.554+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.161 seconds (process running for 2.777)
+Hibernate: 
+    select
+        up1_0.id 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.user_name=? 
+    fetch
+        first ? rows only
+Hibernate: 
+    insert 
+    into
+        user_profiles
+        (bio, created_at, email, user_name, id) 
+    values
+        (?, ?, ?, ?, default)
+Hibernate: 
+    select
+        up1_0.id,
+        up1_0.bio,
+        up1_0.created_at,
+        up1_0.email,
+        up1_0.user_name 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.id=?
+Hibernate: 
+    update
+        user_profiles 
+    set
+        bio=?,
+        email=?,
+        user_name=? 
+    where
+        id=?
+2026-03-14T00:21:18.580+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:18.581+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-03-14T00:21:18.581+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:18.588+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:18.588+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:18.624+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:18.628+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:18.647+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-03-14T00:21:18.647+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection conn15: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:18.647+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-03-14T00:21:18.648+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:18.648+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:18.650+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.001s)
+2026-03-14T00:21:18.651+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-14T00:21:18.651+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-14T00:21:18.658+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:18.659+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:18.661+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:18.672+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:18.672+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:18.687+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:18.711+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:18.711+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:18.711+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:18.714+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.132 seconds (process running for 2.937)
+Hibernate: 
+    select
+        up1_0.id,
+        up1_0.bio,
+        up1_0.created_at,
+        up1_0.email,
+        up1_0.user_name 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.user_name=?
+2026-03-14T00:21:18.803+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:18.803+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown initiated...
+2026-03-14T00:21:18.830+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown completed.
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:18.838+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:18.838+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:18.870+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:18.874+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:18.890+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Starting...
+2026-03-14T00:21:18.891+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-5 - Added connection conn19: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:18.891+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Start completed.
+2026-03-14T00:21:18.891+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:18.892+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:18.893+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.000s)
+2026-03-14T00:21:18.894+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-14T00:21:18.894+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-14T00:21:18.900+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:18.901+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:18.903+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:18.912+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:18.913+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:18.926+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:18.947+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:18.947+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:18.947+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:18.951+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.12 seconds (process running for 3.174)
+Hibernate: 
+    select
+        up1_0.id 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.user_name=? 
+    fetch
+        first ? rows only
+Hibernate: 
+    insert 
+    into
+        user_profiles
+        (bio, created_at, email, user_name, id) 
+    values
+        (?, ?, ?, ?, default)
+Hibernate: 
+    select
+        up1_0.id,
+        up1_0.bio,
+        up1_0.created_at,
+        up1_0.email,
+        up1_0.user_name 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.id=?
+2026-03-14T00:21:18.965+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:18.965+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown initiated...
+2026-03-14T00:21:18.966+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown completed.
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:18.972+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:18.973+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:19.006+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:19.009+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:19.027+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Starting...
+2026-03-14T00:21:19.027+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-6 - Added connection conn21: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:19.027+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Start completed.
+2026-03-14T00:21:19.028+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:19.028+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:19.030+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.000s)
+2026-03-14T00:21:19.031+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-14T00:21:19.031+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-14T00:21:19.035+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:19.036+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:19.038+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:19.047+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:19.048+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.059+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:19.082+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:19.082+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:19.082+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:19.084+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.118 seconds (process running for 3.307)
+2026-03-14T00:21:19.102+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.102+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Shutdown initiated...
+2026-03-14T00:21:19.103+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Shutdown completed.
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:19.109+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:19.109+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:19.144+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:19.149+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 4 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:19.165+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Starting...
+2026-03-14T00:21:19.166+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-7 - Added connection conn23: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:19.166+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Start completed.
+2026-03-14T00:21:19.166+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:19.167+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:19.168+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.000s)
+2026-03-14T00:21:19.169+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-14T00:21:19.169+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-14T00:21:19.173+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:19.173+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:19.176+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:19.185+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:19.185+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.198+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:19.218+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:19.218+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:19.218+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:19.220+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.117 seconds (process running for 3.443)
+Hibernate: 
+    select
+        up1_0.id 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.user_name=? 
+    fetch
+        first ? rows only
+Hibernate: 
+    insert 
+    into
+        user_profiles
+        (bio, created_at, email, user_name, id) 
+    values
+        (?, ?, ?, ?, default)
+2026-03-14T00:21:19.229+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.229+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Shutdown initiated...
+2026-03-14T00:21:19.230+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Shutdown completed.
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:19.238+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:19.238+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:19.268+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:19.271+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:19.287+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Starting...
+2026-03-14T00:21:19.287+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-8 - Added connection conn25: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:19.288+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Start completed.
+2026-03-14T00:21:19.288+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:19.288+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:19.290+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.001s)
+2026-03-14T00:21:19.291+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-14T00:21:19.291+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-14T00:21:19.295+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:19.296+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:19.298+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:19.307+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:19.307+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.319+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:19.337+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:19.337+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:19.337+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:19.339+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.109 seconds (process running for 3.563)
+Hibernate: 
+    select
+        up1_0.id 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.user_name=? 
+    fetch
+        first ? rows only
+Hibernate: 
+    insert 
+    into
+        user_profiles
+        (bio, created_at, email, user_name, id) 
+    values
+        (?, ?, ?, ?, default)
+Hibernate: 
+    select
+        up1_0.id,
+        up1_0.bio,
+        up1_0.created_at,
+        up1_0.email,
+        up1_0.user_name 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.id=?
+Hibernate: 
+    update
+        user_profiles 
+    set
+        bio=?,
+        email=?,
+        user_name=? 
+    where
+        id=?
+2026-03-14T00:21:19.353+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.353+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Shutdown initiated...
+2026-03-14T00:21:19.354+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Shutdown completed.
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:19.359+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:19.359+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:19.388+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:19.391+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:19.405+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Starting...
+2026-03-14T00:21:19.405+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-9 - Added connection conn27: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:19.405+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Start completed.
+2026-03-14T00:21:19.406+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:19.406+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:19.407+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.000s)
+2026-03-14T00:21:19.408+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-14T00:21:19.408+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-14T00:21:19.413+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:19.413+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:19.415+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:19.423+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:19.424+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.435+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:19.454+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:19.455+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:19.455+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:19.456+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.102 seconds (process running for 3.68)
+Hibernate: 
+    select
+        up1_0.id 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.user_name=? 
+    fetch
+        first ? rows only
+Hibernate: 
+    insert 
+    into
+        user_profiles
+        (bio, created_at, email, user_name, id) 
+    values
+        (?, ?, ?, ?, default)
+Hibernate: 
+    select
+        up1_0.id 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.user_name=? 
+    fetch
+        first ? rows only
+2026-03-14T00:21:19.469+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.469+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Shutdown initiated...
+2026-03-14T00:21:19.469+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Shutdown completed.
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:19.474+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:19.474+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:19.506+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:19.509+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:19.524+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-10 - Starting...
+2026-03-14T00:21:19.525+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-10 - Added connection conn29: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:19.525+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-10 - Start completed.
+2026-03-14T00:21:19.525+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:19.526+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:19.527+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.000s)
+2026-03-14T00:21:19.527+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-14T00:21:19.528+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-14T00:21:19.531+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:19.532+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:19.534+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:19.542+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:19.542+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.552+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:19.568+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:19.568+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:19.568+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:19.569+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.099 seconds (process running for 3.793)
+Hibernate: 
+    select
+        up1_0.id,
+        up1_0.bio,
+        up1_0.created_at,
+        up1_0.email,
+        up1_0.user_name 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.id=?
+2026-03-14T00:21:19.576+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.576+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-10 - Shutdown initiated...
+2026-03-14T00:21:19.576+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-10 - Shutdown completed.
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:19.582+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:19.582+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:19.612+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:19.615+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:19.632+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-11 - Starting...
+2026-03-14T00:21:19.633+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-11 - Added connection conn31: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:19.633+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-11 - Start completed.
+2026-03-14T00:21:19.633+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:19.634+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:19.635+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.000s)
+2026-03-14T00:21:19.636+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-14T00:21:19.636+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-14T00:21:19.640+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:19.640+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:19.643+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:19.652+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:19.653+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.662+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:19.678+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:19.678+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:19.678+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:19.680+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.103 seconds (process running for 3.903)
+Hibernate: 
+    select
+        up1_0.id,
+        up1_0.bio,
+        up1_0.created_at,
+        up1_0.email,
+        up1_0.user_name 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.id=?
+2026-03-14T00:21:19.686+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.687+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-11 - Shutdown initiated...
+2026-03-14T00:21:19.687+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-11 - Shutdown completed.
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-14T00:21:19.692+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Starting UserProfileIntegrationTest using Java 17.0.5 with PID 15383 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.wE3sUZ/workspace)
+2026-03-14T00:21:19.692+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : No active profile set, falling back to 1 default profile: "default"
+2026-03-14T00:21:19.718+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14T00:21:19.721+01:00  INFO 15383 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 1 JPA repository interface.
+2026-03-14T00:21:19.733+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-12 - Starting...
+2026-03-14T00:21:19.734+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-12 - Added connection conn33: url=jdbc:h2:mem:testdb user=SA
+2026-03-14T00:21:19.734+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-12 - Start completed.
+2026-03-14T00:21:19.734+01:00  INFO 15383 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-14T00:21:19.735+01:00  WARN 15383 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-14T00:21:19.736+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.000s)
+2026-03-14T00:21:19.736+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-14T00:21:19.736+01:00  INFO 15383 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-14T00:21:19.739+01:00  INFO 15383 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14T00:21:19.740+01:00  INFO 15383 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-14T00:21:19.742+01:00  INFO 15383 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14T00:21:19.749+01:00  INFO 15383 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14T00:21:19.750+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.758+01:00  WARN 15383 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14T00:21:19.774+01:00  INFO 15383 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-14T00:21:19.774+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-14T00:21:19.774+01:00  INFO 15383 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-14T00:21:19.776+01:00  INFO 15383 --- [    Test worker] c.e.u.UserProfileIntegrationTest         : Started UserProfileIntegrationTest in 0.089 seconds (process running for 3.999)
+Hibernate: 
+    select
+        up1_0.id 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.user_name=? 
+    fetch
+        first ? rows only
+Hibernate: 
+    insert 
+    into
+        user_profiles
+        (bio, created_at, email, user_name, id) 
+    values
+        (?, ?, ?, ?, default)
+Hibernate: 
+    select
+        up1_0.id,
+        up1_0.bio,
+        up1_0.created_at,
+        up1_0.email,
+        up1_0.user_name 
+    from
+        user_profiles up1_0 
+    where
+        up1_0.user_name=?
+2026-03-14T00:21:19.786+01:00  INFO 15383 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14T00:21:19.786+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-12 - Shutdown initiated...
+2026-03-14T00:21:19.786+01:00  INFO 15383 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-12 - Shutdown completed.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

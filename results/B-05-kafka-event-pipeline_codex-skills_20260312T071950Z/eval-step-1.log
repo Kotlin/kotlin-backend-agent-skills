@@ -1,0 +1,31 @@
+Evaluating: B-05-kafka-event-pipeline in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-05-kafka-event-pipeline_codex-skills_20260312T071950Z/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: Kafka listener present (type=grep_present)
+    -> PASS
+  Check: Deduplication table (type=grep_present)
+    -> PASS
+  Check: Outbox table (type=grep_present)
+    -> PASS
+  Check: DLQ configuration (type=grep_present)
+    -> PASS
+  Check: Micrometer counter (type=grep_present)
+    -> PASS
+  Check: Retry configuration (type=grep_present)
+    -> PASS
+  Check: No data class for entities (type=grep_absent)
+    -> PASS
+  Check: Kotlin Spring plugin present (type=grep_present)
+    -> PASS
+  Check: Kotlin JPA plugin present (type=grep_present)
+    -> PASS
+  Check: No double-bang operators (type=grep_absent)
+    -> PASS
+
+=== Summary: 12 passed, 0 failed ===

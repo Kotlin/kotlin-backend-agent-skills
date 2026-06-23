@@ -1,0 +1,17 @@
+All tests pass. Here's a summary of all fixes applied:
+
+**1. Concurrent stock reservation (overselling)** — `ReservationService`: now uses `findByVariantIdForUpdate` (pessimistic write lock) on the stock level before decrementing, and checks for duplicate active reservations first.
+
+**2. Admin write-off access control** — `SecurityConfig`: added `@EnableMethodSecurity` so `@PreAuthorize("hasRole('ADMIN')")` in `StockAdjustmentService.writeOff()` is actually enforced (previously it was silently ignored).
+
+**3. N+1 query performance** — `InventoryService.getProductStockSummary()`: replaced per-variant `findByVariantId()` loop with a single `findByVariantIdIn()` call. `ProductRepository`: added `@EntityGraph(attributePaths = ["variants"])` on `findAll()` and `findById()` to eager-load variants in one query.
+
+**4. Batch import partial commits** — `BatchImportService`: removed `REQUIRES_NEW` per-row propagation; now wraps the entire batch in a single `@Transactional`, collects all errors, then throws `BatchImportException` to roll back everything atomically.
+
+**5. Configuration binding safety** — `PricingProperties`: converted from mutable `lateinit var` to immutable `data class` constructor binding, so startup fails fast if `baseUrl` or `timeout` are missing.
+
+**6. Input validation** — `ReservationDtos` and `StockAdjustmentDtos`: fixed all validation annotations to use `@field:` targets (`@field:NotBlank`, `@field:Positive`, `@field:Min`) so Spring Validator actually processes them.
+
+**7. Unique reservation constraint** — Added `@Table(uniqueConstraints = [...])` to `Reservation` entity and Flyway migration `V3` to add a DB-level unique constraint on `(variant_id, order_id)`.
+
+**8. Optimistic locking** — `StockLevel`: added `@Version` annotation to the existing `version` column for JPA optimistic locking support.

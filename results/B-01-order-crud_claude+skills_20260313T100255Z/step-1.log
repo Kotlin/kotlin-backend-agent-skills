@@ -1,0 +1,21 @@
+All 28 tests pass (12 controller + 7 repository + 9 service), zero failures.
+
+Here's what was built:
+
+**Project structure:**
+- `build.gradle.kts` — Spring Boot 3.3, Kotlin 1.9.24, `plugin.spring` + `plugin.jpa`, H2 (test), PostgreSQL (runtime), Flyway, MockK + SpringMockK
+- `V1__create_orders_tables.sql` — creates `orders` and `order_items` with constraints and indexes
+
+**Entities:**
+- `Order` — regular class (not `data class`) with ID-based `equals`/`hashCode`, computed `totalAmount`, `@PreUpdate` for `updatedAt`
+- `OrderItem` — with `@ManyToOne` back-reference to `Order`
+
+**API:**
+- `POST /api/orders` → 201 with `@field:` validation annotations
+- `GET /api/orders/{id}` → 404 via `OrderNotFoundException`
+- `GET /api/orders?status=&page=&size=` → paginated
+- `PATCH /api/orders/{id}/cancel` → 409 if status is SHIPPED/DELIVERED/CANCELLED
+
+**Error handling:** `GlobalExceptionHandler` with unified `{"status", "error", "message", "details"}` format
+
+**Tests:** 28 tests across 3 layers — unit (MockK), `@WebMvcTest` (SpringMockK), `@DataJpaTest` (H2)

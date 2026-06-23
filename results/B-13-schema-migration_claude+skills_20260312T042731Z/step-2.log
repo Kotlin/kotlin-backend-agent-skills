@@ -1,0 +1,29 @@
+All 14 tests pass. Here's a summary of everything delivered:
+
+---
+
+## Deliverables
+
+### 1. V2 Migration — `V2__expand_add_email_column.sql`
+- Adds `email` column, backfills from `email_address`, enforces `NOT NULL`
+- Drops the original `email_address` column and re-adds it as `GENERATED ALWAYS AS (email)` — so any old app instance reading `email_address` continues to receive the correct value automatically
+- Includes SQL comments showing the equivalent PostgreSQL trigger for production databases
+
+### 2. V3 Migration — `V3__contract_drop_email_address_column.sql`
+- Drops the generated `email_address` column (safe after all instances are on the new version)
+
+### 3. V2 dual-write entity (conceptual phase)
+During V2, backward compatibility is provided by the **database-level generated column** rather than app-level dual-write. The entity is already the final form.
+
+### 4. Final entity — `UserProfile.kt`
+- `emailAddress` property now maps to `@Column(name = "email")` — the only change
+- Kotlin property name kept as `emailAddress` → **zero breaking change to the JSON API contract**
+
+### 5. Tests — `SchemaMigrationTest.kt` (14 total, all passing)
+
+| Class | Tests | What's verified |
+|---|---|---|
+| `V2MigrationTest` | 4 | Both columns exist; `email_address` mirrors `email`; app reads from `email`; data integrity |
+| `V3MigrationTest` | 3 | `email_address` dropped; CRUD works; data stored in `email` |
+| `UserProfileControllerTest` | 7 | Existing behaviour unchanged |
+Both `compileKotlin` and `test` now pass. The fix was adding `org.gradle.java.home=/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home` to `gradle.properties` — Kotlin 1.9.25 doesn't recognize JDK 25's version string format, so the Gradle daemon needed to be launched with JDK 17 (which the project's toolchain already declared).

@@ -1,0 +1,36 @@
+{
+  "benchmark": "B-03-n-plus-one-clinic",
+  "mode": "claude+skills",
+  "timestamp": "20260312T014717Z",
+  "steps": [
+    {
+  "benchmark": "B-03-n-plus-one-clinic",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-03-n-plus-one-clinic_claude+skills_20260312T013410Z/workspace",
+  "step": "1",
+  "passed": 7,
+  "failed": 0,
+  "total": 7,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"50 courses seeded","status":"PASS","message":""},{"name":"Entities are not data class","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}
+    ,
+    {
+  "benchmark": "B-03-n-plus-one-clinic",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-03-n-plus-one-clinic_claude+skills_20260312T013410Z/workspace",
+  "step": "2",
+  "passed": 2,
+  "failed": 0,
+  "total": 2,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""}]
+}
+    ,
+    {
+  "benchmark": "B-03-n-plus-one-clinic",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-03-n-plus-one-clinic_claude+skills_20260312T013410Z/workspace",
+  "step": "3",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"DTO projection class exists","status":"PASS","message":""},{"name":"EntityGraph annotation used","status":"PASS","message":""},{"name":"Query count assertion exists","status":"PASS","message":""}]
+}
+  ]
+}

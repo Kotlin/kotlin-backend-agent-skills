@@ -1,0 +1,15 @@
+Evaluating: B-04-security-lockdown in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-04-security-lockdown_claude-skills_20260312T014253Z/workspace
+Step: 2
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_2 ===
+  Check: Audit findings documented (type=grep_present)
+    -> FAIL (pattern not found)
+  Check: Security regression tests added (type=test_count_min)
+    -> PASS (25 >= 15)
+
+=== Summary: 3 passed, 1 failed ===

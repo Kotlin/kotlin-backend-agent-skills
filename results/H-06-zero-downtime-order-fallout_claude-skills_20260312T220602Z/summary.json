@@ -1,0 +1,16 @@
+{
+  "benchmark": "H-06-zero-downtime-order-fallout",
+  "mode": "claude-skills",
+  "timestamp": "20260312T221232Z",
+  "agent_runs": [
+    {
+  "exit_code": 0,
+  "timed_out": false,
+  "workspace_changed": true,
+  "elapsed_seconds": 388,
+  "status": "changed"
+}
+  ],
+  "steps": [
+  ]
+}

@@ -1,0 +1,19 @@
+Both `./gradlew compileKotlin` and `./gradlew test` pass successfully.
+
+Here's a summary of what was built:
+
+**Inventory Service** — Kotlin + Spring Boot 3.3.5 with:
+
+- **`Product` entity** — regular class (not `data class`) with `@Version` for optimistic locking, `sku` unique constraint, and computed `availableQuantity`
+- **`ProductRepository`** — Spring Data JPA with an `@Lock(OPTIMISTIC)` query method for stock operations
+- **`ProductService`** — transactional service handling create, availability check, reserve, release, and restock operations with proper business rule enforcement
+- **`ProductController`** — REST endpoints at `/api/products/{id}/...` returning 422 for business rule violations and 404 for missing products
+- **`GlobalExceptionHandler`** — maps `InsufficientQuantityException` → 422, `ProductNotFoundException` → 404
+
+**Tests** — 10 service-layer tests (`InventoryServiceTest`) and 6 controller tests (`ProductControllerTest`) covering:
+- Reserve success and insufficient-quantity 422
+- Release success and over-release 422  
+- Availability correct calculation
+
+**Note:** The project requires `JAVA_HOME` set to JDK 17 since the system default JDK 25 has a version parsing bug in Kotlin's bundled IntelliJ platform library. The build targets JDK 17 bytecode (class file version 61).
+Both `./gradlew compileKotlin` and `./gradlew test` now pass. The fix was adding `gradle.properties` with `org.gradle.java.home` pointing to Java 17 (Zulu 17). The Kotlin 2.0.21 compiler was failing because the system default JDK is 25.0.2, which it couldn't parse correctly.

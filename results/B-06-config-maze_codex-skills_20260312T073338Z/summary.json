@@ -1,0 +1,26 @@
+{
+  "benchmark": "B-06-config-maze",
+  "mode": "codex-skills",
+  "timestamp": "20260312T075544Z",
+  "steps": [
+    {
+  "benchmark": "B-06-config-maze",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-06-config-maze_codex-skills_20260312T073338Z/workspace",
+  "step": "1",
+  "passed": 9,
+  "failed": 0,
+  "total": 9,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"ConfigurationProperties annotation","status":"PASS","message":""},{"name":"Validated annotation","status":"PASS","message":""},{"name":"Conditional bean","status":"PASS","message":""},{"name":"Multiple profiles configured","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 6 tests (min: 5)"},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}
+    ,
+    {
+  "benchmark": "B-06-config-maze",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-06-config-maze_codex-skills_20260312T073338Z/workspace",
+  "step": "2",
+  "passed": 4,
+  "failed": 0,
+  "total": 4,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Nullability fix for optional SMS","status":"PASS","message":""},{"name":"Binding tests for all profiles","status":"PASS","message":"Found 9 tests (min: 8)"}]
+}
+  ]
+}

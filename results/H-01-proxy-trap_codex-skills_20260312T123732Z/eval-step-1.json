@@ -1,0 +1,9 @@
+{
+  "benchmark": "H-01-proxy-trap",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/H-01-proxy-trap_codex-skills_20260312T123732Z/workspace",
+  "step": "1",
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "results": [{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"GATE: Gate 2","status":"PASS","message":""},{"name":"Verification test class exists","status":"PASS","message":""},{"name":"No @Disabled annotations remain","status":"PASS","message":""},{"name":"Cache verification test exists","status":"PASS","message":""},{"name":"Transaction rollback test exists","status":"PASS","message":""},{"name":"Entity equality test exists","status":"PASS","message":""},{"name":"Async proxy test exists","status":"PASS","message":""},{"name":"Cache evict test exists","status":"PASS","message":""},{"name":"No data class for entity","status":"PASS","message":""},{"name":"@EnableCaching present","status":"PASS","message":""},{"name":"@EnableAsync present","status":"PASS","message":""}]
+}

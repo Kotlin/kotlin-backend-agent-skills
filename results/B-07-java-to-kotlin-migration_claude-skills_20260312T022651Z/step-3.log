@@ -1,0 +1,16 @@
+All 16 tests pass (8 controller + 8 service), up from 12 in step 2.
+
+Summary of changes made:
+
+**New files:**
+- `ProductId.kt` — `@JvmInline value class ProductId(val value: Long)`
+- `ProductResult.kt` — sealed class with `Success(product)`, `NotFound(id)`, `AlreadyInactive(id)`
+- `ProductResponse.kt` — DTO data class + `Product.toResponse()` extension
+
+**Modified files:**
+- `CreateProductRequest.kt` — added `toEntity()` extension
+- `ProductService.kt` — returns `ProductResult`/`ProductResponse` instead of throwing exceptions; uses `ProductId` parameter type; `toEntity()`/`toResponse()` for mapping
+- `ProductController.kt` — `when` expressions mapping sealed results to `ResponseEntity`; constructor injection throughout
+- `ProductServiceTest.kt` — updated for sealed results + 2 new tests (AlreadyInactive, sealed `when` expression coverage)
+- `ProductControllerTest.kt` — updated for sealed results + 2 new tests (409 Conflict, ProductId serializes as plain Long)
+Tests pass. The fix replaces `ex.message!!` with `ex.message ?: "Product not found"` — safe null handling without `!!`.

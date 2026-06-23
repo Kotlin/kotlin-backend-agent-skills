@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-14-pr-review",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-14-pr-review_codex-skills_20260312T095119Z/workspace",
+  "step": "2",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Review document exists","status":"PASS","message":""},{"name":"Severity classification present","status":"PASS","message":""},{"name":"Bug scoring","status":"PASS","message":"Review document found — manual bug counting required"}]
+}

@@ -1,0 +1,23 @@
+All 7 tests pass with 0 failures and 0 errors. Here's a summary of what was built:
+
+**Project Structure:**
+- `build.gradle.kts` — Spring Boot 3.3, Kotlin 1.9.24, with `plugin.spring`, `plugin.jpa`, H2, Flyway, Jackson, Validation
+- Three JPA entities: `Course`, `Lesson`, `Enrollment` (regular classes with ID-based equals/hashCode)
+- Projection-based repository query for list endpoint (avoids N+1)
+- Service layer with read-only transactions
+- REST controller with three endpoints
+
+**Endpoints:**
+- `GET /api/courses` — returns 50 items with `lessonCount` and `enrollmentCount` via a single GROUP BY query
+- `GET /api/courses/{id}` — course detail with lessons ordered by `orderIndex`, enrollment count
+- `GET /api/courses/{id}/students?page=0&size=20` — paginated student list
+
+**Migrations:**
+- `V1__create_schema.sql` — creates `courses`, `lessons`, `enrollments` tables
+- `V2__seed_data.sql` — inserts 50 courses × 10 lessons × 20 enrollments
+
+**Tests (7 passing):**
+- 50 courses returned with correct `lessonCount=10` and `enrollmentCount=20`
+- List items don't include full lesson/enrollment objects
+- Course detail lessons ordered by `orderIndex` ascending
+- Pagination works correctly with different page sizes and page numbers

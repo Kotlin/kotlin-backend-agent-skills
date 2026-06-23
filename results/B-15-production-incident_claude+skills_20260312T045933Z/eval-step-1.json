@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-15-production-incident",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-15-production-incident_claude+skills_20260312T045933Z/workspace",
+  "step": "1",
+  "passed": 9,
+  "failed": 0,
+  "total": 9,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Optimistic locking version field","status":"PASS","message":""},{"name":"Entity is NOT data class","status":"PASS","message":""},{"name":"Reserve endpoint exists","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 16 tests (min: 4)"},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}

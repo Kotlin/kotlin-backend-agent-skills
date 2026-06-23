@@ -1,0 +1,31 @@
+Evaluating: B-12-resilient-http in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-12-resilient-http_claude-skills_20260312T033355Z/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: Timeout configuration (type=grep_present)
+    -> PASS
+  Check: Retry with backoff (type=grep_present)
+    -> PASS
+  Check: Circuit breaker (type=grep_present)
+    -> PASS
+  Check: Jitter in retry (type=grep_present)
+    -> PASS
+  Check: WireMock in tests (type=grep_present)
+    -> PASS
+  Check: Concurrent execution (type=grep_present)
+    -> PASS
+  Check: Per-supplier metrics (type=grep_present)
+    -> PASS
+  Check: Minimum test count (type=test_count_min)
+    -> PASS (7 >= 5)
+  Check: Kotlin Spring plugin present (type=grep_present)
+    -> PASS
+  Check: No double-bang operators (type=grep_absent)
+    -> PASS
+
+=== Summary: 12 passed, 0 failed ===

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.orders.PaymentInfoSerializationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-03-13T12:23:56.177Z" hostname="NVC01113" time="0.994">
+  <properties/>
+  <testcase name="BankTransfer deserializes round-trip()" classname="com.example.orders.PaymentInfoSerializationTest" time="0.396"/>
+  <testcase name="absent discount field results in null outer Optional()" classname="com.example.orders.PaymentInfoSerializationTest" time="0.01"/>
+  <testcase name="BankTransfer serializes with type discriminator()" classname="com.example.orders.PaymentInfoSerializationTest" time="0.008"/>
+  <testcase name="Instant serializes as ISO 8601 UTC string()" classname="com.example.orders.PaymentInfoSerializationTest" time="0.002"/>
+  <testcase name="explicit null discount results in empty Optional()" classname="com.example.orders.PaymentInfoSerializationTest" time="0.001"/>
+  <testcase name="present discount value results in Optional with value()" classname="com.example.orders.PaymentInfoSerializationTest" time="0.001"/>
+  <testcase name="CreditCard serializes with type discriminator()" classname="com.example.orders.PaymentInfoSerializationTest" time="0.002"/>
+  <testcase name="CreditCard deserializes round-trip()" classname="com.example.orders.PaymentInfoSerializationTest" time="0.002"/>
+  <system-out><![CDATA[13:23:56.235 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.orders.PaymentInfoSerializationTest]: PaymentInfoSerializationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+13:23:56.359 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.orders.OrdersApplication for test class com.example.orders.PaymentInfoSerializationTest
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-13T13:23:56.533+01:00  INFO 86309 --- [    Test worker] c.e.orders.PaymentInfoSerializationTest  : Starting PaymentInfoSerializationTest using Java 17.0.5 with PID 86309 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.4IAqYq/workspace)
+2026-03-13T13:23:56.533+01:00  INFO 86309 --- [    Test worker] c.e.orders.PaymentInfoSerializationTest  : No active profile set, falling back to 1 default profile: "default"
+2026-03-13T13:23:56.740+01:00  INFO 86309 --- [    Test worker] c.e.orders.PaymentInfoSerializationTest  : Started PaymentInfoSerializationTest in 0.322 seconds (process running for 0.849)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

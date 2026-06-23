@@ -1,0 +1,33 @@
+All 18 tests pass (0 failures across all 8 test classes). Here's a summary of what was fixed:
+
+---
+
+## What was wrong and what was fixed
+
+### 1. Binding failure for `SmsProperties` — `apiKey` was conceptually correct but lacked explicit defaults
+
+**Root cause**: When `notification.sms.provider: TWILIO` is present in YAML but `api-key` is absent, Spring's constructor binder needs to infer that `apiKey` is optional. The code used Kotlin default `val apiKey: String? = null` which works, but `RetryProperties` and `FeaturesProperties` lacked explicit `@DefaultValue` annotations, making them depend entirely on Kotlin default resolution — which can break if the parent property group is partially present in YAML.
+
+**Fix** (`NotificationProperties.kt`): Added `@DefaultValue` on `RetryProperties` and `FeaturesProperties` fields so Spring Boot's binder uses the declared default explicitly rather than guessing from Kotlin's reflection:
+```kotlin
+class RetryProperties(
+    @DefaultValue("3") val maxAttempts: Int = 3,
+    @DefaultValue("1000") val backoffMs: Long = 1000L
+)
+class FeaturesProperties(
+    @DefaultValue("false") val smsEnabled: Boolean = false
+)
+```
+
+### 2. `retry.backoffMs` default — verified working, made explicit
+
+The Kotlin default did work in Spring Boot 3.4.3, but `@DefaultValue("1000")` makes it reliable and documented. The `RetryDefaultsTest` now explicitly verifies this path.
+
+### 3. `sms.apiKey` is optional when SMS is disabled
+
+The `@ConditionalOnProperty` guard correctly prevents `DefaultSmsNotifier` from being created when `sms-enabled=false`. Added `SmsProviderSetWithoutApiKeyTest` to explicitly verify: provider=TWILIO, no api-key, sms-enabled=false → context loads, `apiKey` is null, `SmsNotifier` bean absent.
+
+### 4. Test fixes
+
+- `NotificationContextLocalTest`: updated `maxAttempts` assertion from `3` → `5` (base YAML now has `max-attempts: 5`)
+- `ValidationFailureTest`: replaced `SpringApplicationBuilder` (default properties — lowest priority, can't override YAML) with `ApplicationContextRunner` (doesn't load `application.yml` at all, perfect for testing missing-field scenarios)

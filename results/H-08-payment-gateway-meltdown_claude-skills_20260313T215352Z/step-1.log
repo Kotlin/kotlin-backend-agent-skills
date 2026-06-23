@@ -1,0 +1,17 @@
+All tests pass. Here's a summary of the 7 fixes applied:
+
+1. **HTTP 201 for payment creation** — `PaymentController.kt`: Changed `ResponseEntity.ok()` to `ResponseEntity.status(201).body()`
+
+2. **Validation annotations** — `PaymentDtos.kt`: Added `@field:` prefix to `@NotBlank` and `@Positive` so Bean Validation targets the backing fields, not constructor parameters
+
+3. **Duplicate idempotency key → 409** — `PaymentService.kt`: Added explicit check via `findByIdempotencyKey` before saving, throwing `DuplicatePaymentException` instead of letting the DB constraint violation propagate as 500
+
+4. **Self-invocation cache bypass** — `PaymentService.kt`: Added `@Lazy` self-injection (`self`) so `refreshPayment` calls `self.evictPaymentCache()` and `self.getPayment()` through the Spring proxy, making `@CacheEvict` and `@Cacheable` work correctly
+
+5. **Gateway timeout + retry** — `GatewayClient.kt`: Configured `SimpleClientHttpRequestFactory` with connect/read timeouts on `RestClient`; added `@Retryable(retryFor = [GatewayTimeoutException::class], maxAttempts = 3)`
+
+6. **Caching and retry enabled** — `AppConfig.kt`: Added `@EnableCaching`, `@EnableRetry`, and an explicit `ConcurrentMapCacheManager` bean
+
+7. **Gateway URL failfast** — `GatewayProperties.kt`: Added `@Validated` + `@field:NotBlank` on `baseUrl` so startup fails immediately if the URL is blank/missing
+
+8. **Consistent error responses** — Added `GlobalExceptionHandler.kt` mapping all exception types to structured `ErrorResponse` JSON with appropriate HTTP status codes (404, 409, 504, 502, 400, 500)

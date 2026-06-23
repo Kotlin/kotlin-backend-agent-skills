@@ -1,0 +1,14 @@
+All tests pass. Here's a summary of the four fixes applied:
+
+**1. Legacy shipping address query** (`OrderRepository.kt`)
+- Changed native SQL query from `select shipping_address` → `select delivery_address` to match the column renamed by V2 migration.
+
+**2. Outbox event races the transaction** (`OutboxService.kt` + `OrderService.kt`)
+- Changed `publishOrderPatched()` from `Propagation.REQUIRES_NEW` to `Propagation.REQUIRED` so the outbox event joins the parent transaction and rolls back with it on failure.
+- Moved the `publishOrderPatched()` call in `patchOrder()` to **after** `orderRepository.save()` and **after** `validatePatchedOrder()`, so events are only written when the order actually persists.
+
+**3. Failure audit records rolled back** (`AuditService.kt`)
+- Changed `recordFailure()` from `@Transactional` (REQUIRED) to `@Transactional(propagation = Propagation.REQUIRES_NEW)` so failure records commit in their own transaction even when the parent is rolling back.
+
+**4. Stale cache after PATCH** (`OrderSummaryService.kt`)
+- Added `@CacheEvict(value = ["orderSummaries"], key = "#orderId")` directly on `refreshSummary()`. The inner `evictSummary()` call was a **self-invocation** that bypassed the Spring proxy, meaning `@CacheEvict` never fired and the cache stayed stale after every PATCH.

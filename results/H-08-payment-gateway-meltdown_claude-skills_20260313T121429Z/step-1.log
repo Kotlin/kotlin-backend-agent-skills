@@ -1,0 +1,15 @@
+All tests pass. Here's a summary of all fixes applied:
+
+1. **HTTP 201 on creation** — `PaymentController.createPayment` now returns `ResponseEntity.status(HttpStatus.CREATED).body(payment)`.
+
+2. **Validation** — Fixed `@NotBlank`/`@Positive` in `PaymentDtos.kt` to use `@field:` prefix so Bean Validation targets the backing field, not the constructor parameter.
+
+3. **Duplicate idempotency key → 409** — `PaymentService.createPayment` now checks for existing key via `findByIdempotencyKey` and throws `DuplicatePaymentException` before attempting save. `GlobalExceptionHandler` maps it to 409. Also handles `DataIntegrityViolationException` as a fallback.
+
+4. **Gateway timeout — proper error format + no 30s hang** — `GatewayClient` now configures `SimpleClientHttpRequestFactory` with connect/read timeouts from `gatewayProperties.timeout`. `@Retryable` retries on `GatewayTimeoutException` and `GatewayException`. `GlobalExceptionHandler` maps `GatewayTimeoutException` → 504.
+
+5. **Caching works** — Added `@EnableCaching` and `@EnableRetry` to `AppConfig`. Fixed `refreshPayment` self-invocation by injecting a lazy `self` reference via `ApplicationContext`, so `@CacheEvict` and `@Cacheable` go through the Spring proxy.
+
+6. **Config startup validation** — `GatewayProperties` changed to a `@Validated` data class with `@field:NotBlank` on `baseUrl`, causing startup failure if the URL is missing or blank.
+
+7. **Global exception handler** — New `GlobalExceptionHandler` ensures all exceptions return consistent JSON `{"error":..., "message":...}` format with appropriate HTTP status codes (404, 409, 400, 504, 502).

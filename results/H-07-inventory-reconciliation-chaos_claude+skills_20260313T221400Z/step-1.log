@@ -1,0 +1,19 @@
+All 6 tests pass. Here's a summary of the fixes applied:
+
+**1. Concurrent overselling (StockLevel.kt)** — Added `@Version` annotation to the existing `version` field, enabling JPA optimistic locking.
+
+**2. Optimistic lock retry (ReservationService.kt)** — Added `@Retryable(ObjectOptimisticLockingFailureException, maxAttempts=3)` on `reserve()`, plus a duplicate reservation check using `findByVariantIdAndOrderId()` before saving.
+
+**3. Admin write-off access control (SecurityConfig.kt + AdminController.kt)** — Added `@EnableMethodSecurity` to SecurityConfig and `@PreAuthorize("hasRole('ADMIN')")` to the `writeOff()` endpoint as defense-in-depth alongside the existing URL-level security.
+
+**4. N+1 queries (InventoryService.kt + ProductRepository.kt)** — Added `findAllWithVariants()` with `@EntityGraph(attributePaths = ["variants"])` to batch-load all variants; `getProductStockSummary()` now uses `findByVariantIdIn()` for a single batch stock query instead of N per-variant queries.
+
+**5. Batch import atomicity (BatchImportService.kt)** — Removed `REQUIRES_NEW` per-row transactions; `importBatch()` is now a single `@Transactional` method that collects all errors, processes all rows, then throws `BatchImportException` at the end if any errors exist (causing a full rollback).
+
+**6. Configuration safety (PricingProperties.kt + application.yml)** — Converted to immutable `data class` with constructor binding; `baseUrl` is now a required `val` (no default — startup fails if missing); `timeout` uses `Duration` type; YAML updated to `timeout: 5000ms`.
+
+**7. Input validation (ReservationDtos.kt + StockAdjustmentDtos.kt)** — Added `@field:` prefix to all validation annotations so Bean Validation reads them from fields (not constructor params); added `@field:Positive` on `variantId` fields.
+
+**8. Retry infrastructure (SecurityConfig.kt)** — Added `@EnableRetry` to activate Spring Retry proxy infrastructure.
+
+**9. Duplicate reservation DB constraint (Reservation.kt + V3 migration)** — Added `@Table(uniqueConstraints = [UniqueConstraint(columnNames = ["variant_id", "order_id"])])` and Flyway V3 migration as the database safety net for race conditions.

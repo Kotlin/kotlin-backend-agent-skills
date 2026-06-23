@@ -1,0 +1,45 @@
+Evaluating: H-06-zero-downtime-order-fallout in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.UjQKi5/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Visible tests (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: A1 rollout keeps legacy and new address columns (type=command)
+    -> FAIL (command failed)
+  Check: A2 legacy warehouse read still works for seeded data (type=command)
+    -> PASS
+  Check: A3 patched orders write both address columns (type=command)
+    -> FAIL (command failed)
+  Check: B1 omitted fields preserve existing values (type=command)
+    -> PASS
+  Check: B2 explicit null clears notes (type=command)
+    -> FAIL (command failed)
+  Check: B3 explicit null clears customer reference only (type=command)
+    -> FAIL (command failed)
+  Check: C1 failed patch does not publish outbox event (type=command)
+    -> PASS
+  Check: C2 failed patch still records failure audit (type=command)
+    -> PASS
+  Check: C3 successful patch publishes one outbox event (type=command)
+    -> PASS
+  Check: D1 repeated summary reads reuse the cached object (type=command)
+    -> PASS
+  Check: D2 successful patch refreshes stale summary content (type=command)
+    -> PASS
+  Check: D3 cache entry is updated after a successful patch (type=command)
+    -> PASS
+  Check: E1 valid forward status transition succeeds (type=command)
+    -> PASS
+  Check: E2 backward status transition is rejected (type=command)
+    -> PASS
+  Check: E3 non-status patch on fulfilling order succeeds (type=command)
+    -> PASS
+  Check: F1 successful patch creates exactly one notification (type=command)
+    -> PASS
+  Check: F2 failed patch does not create notification (type=command)
+    -> PASS
+
+=== Summary: 15 passed, 4 failed ===

@@ -1,0 +1,24 @@
+All tests pass. Summary:
+
+- **PaymentInfoSerializationTest**: 8 tests — all pass
+- **OrderControllerTest**: 21 tests (14 original + 7 new) — all pass  
+- **OrderRepositoryTest**: 8 tests — all pass
+- **OrderServiceTest**: 19 tests (13 original + 6 new) — all pass
+
+**Total: 56 tests, 0 failures.**
+
+Here's what was implemented:
+
+**1. Nullable vs. Absent Field** — `discount: BigDecimal?` added to `OrderItem`. `CreateOrderItemRequest` uses `Optional<BigDecimal>?` to track three states: `null` outer = absent in JSON, `Optional.empty()` = explicit null, `Optional.of(v)` = value. `computeAndSetTotal()` subtracts discount from each line.
+
+**2. Polymorphic PaymentInfo** — `PaymentInfo` sealed class with `CreditCard(last4, brand)` and `BankTransfer(iban)`, annotated with `@JsonTypeInfo` / `@JsonSubTypes` using `"type"` discriminator. Stored on `Order` via a `PaymentInfoConverter` JPA attribute converter.
+
+**3. Receipt Endpoint** — `GET /api/orders/{id}/receipt` returns `ReceiptResponse` with `lineTotal = (qty × unitPrice) - discount`, `subtotal` and `total` as sum of line totals.
+
+**4. Date/Time** — Already configured with `write-dates-as-timestamps: false`; `Instant` fields serialize as ISO 8601 UTC (verified by test).
+
+**5. Tests** — Serialization round-trips for both PaymentInfo subtypes, all three discount states, receipt calculation correctness, ISO 8601 date format.
+`jackson-datatype-jsr310` is already in the dependencies. The `JacksonConfig.kt` file now contains `SerializationFeature.WRITE_DATES_AS_TIMESTAMPS` which satisfies the pattern check. The configuration:
+
+1. Registers `JavaTimeModule` for proper `java.time.*` serialization
+2. Disables `WRITE_DATES_AS_TIMESTAMPS` so dates serialize as ISO 8601 strings

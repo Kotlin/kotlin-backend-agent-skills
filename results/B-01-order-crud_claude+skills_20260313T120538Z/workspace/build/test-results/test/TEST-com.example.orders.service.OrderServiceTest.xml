@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.orders.service.OrderServiceTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-03-13T12:23:59.307Z" hostname="NVC01113" time="0.09">
+  <properties/>
+  <testcase name="should create order with correct total amount()" classname="com.example.orders.service.OrderServiceTest" time="0.029"/>
+  <testcase name="should list orders filtered by status()" classname="com.example.orders.service.OrderServiceTest" time="0.002"/>
+  <testcase name="should store payment info on order()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should create order with null discount for absent field()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should create order with discount from Optional value()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should throw OrderCancellationException when cancelling DELIVERED order()" classname="com.example.orders.service.OrderServiceTest" time="0.002"/>
+  <testcase name="should throw OrderNotFoundException when getting receipt for non-existent order()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should throw OrderCancellationException when cancelling already CANCELLED order()" classname="com.example.orders.service.OrderServiceTest" time="0.0"/>
+  <testcase name="should cancel order when status is CONFIRMED()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should calculate receipt line total with discount()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should throw OrderNotFoundException when order not found by id()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should return order when found by id()" classname="com.example.orders.service.OrderServiceTest" time="0.0"/>
+  <testcase name="should cancel order when status is CREATED()" classname="com.example.orders.service.OrderServiceTest" time="0.0"/>
+  <testcase name="should create order with null discount for explicit null()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should throw OrderCancellationException when cancelling SHIPPED order()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should list orders without status filter()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should calculate receipt line total without discount()" classname="com.example.orders.service.OrderServiceTest" time="0.0"/>
+  <testcase name="should throw OrderNotFoundException when cancelling non-existent order()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should include payment info in receipt()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

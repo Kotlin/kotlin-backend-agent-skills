@@ -1,0 +1,11 @@
+All tests pass. Here's a summary of the fixes made:
+
+**`ProxyTrapApplication.kt`** — Added `@EnableCaching` and `@EnableAsync`. Without these, `@Cacheable`, `@CacheEvict`, and `@Async` annotations are silently ignored.
+
+**`Subscription.kt`** — Converted from `data class` to regular `class` with ID-based `equals`/`hashCode`. A `data class` generates `hashCode()` from all fields, so mutating `plan` after adding to a `HashSet` changes the hash bucket and makes `contains()` return false. The fix uses `javaClass.hashCode()` (stable) and `equals` by `id` only.
+
+**`SubscriptionService.kt`** — Two fixes:
+1. Added `@Transactional` to `batchUpgrade`. Previously it called `upgradeWithRollback` via self-invocation (`this.xxx`), bypassing the proxy and the `@Transactional` on `upgradeWithRollback`. Now `batchUpgrade` itself is transactional, so when the exception propagates up, the whole transaction rolls back.
+2. Added `@Lazy @Autowired lateinit var self: SubscriptionService` and changed `upgradeWithNotification` to call `self.sendNotificationAsync()` through the proxy. Self-invocation (`this.sendNotificationAsync()`) bypasses the Spring AOP proxy, making `@Async` a no-op and causing the 200ms sleep to block the caller thread.
+
+**`SubscriptionVerificationTest.kt`** — Removed all 5 `@Disabled` annotations.

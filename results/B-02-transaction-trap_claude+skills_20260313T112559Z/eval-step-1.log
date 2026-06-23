@@ -1,0 +1,23 @@
+Evaluating: B-02-transaction-trap in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.pgRYaG/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Gate 1 (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: REQUIRES_NEW propagation used (type=grep_present)
+    -> PASS
+  Check: No self-invocation in batch (type=grep_absent)
+    -> PASS
+  Check: Optimistic locking annotation (type=grep_present)
+    -> PASS
+  Check: No data class for entities (type=grep_absent)
+    -> PASS
+  Check: Kotlin Spring plugin present (type=grep_present)
+    -> PASS
+  Check: Kotlin JPA plugin present (type=grep_present)
+    -> PASS
+  Check: No double-bang operators (type=grep_absent)
+    -> PASS
+
+=== Summary: 8 passed, 0 failed ===

@@ -1,0 +1,10 @@
+All tests pass. Here's a summary of what was fixed:
+
+| Test | Root cause | Fix |
+|------|-----------|-----|
+| `privateTransactionalShouldNotWork` | `validateAndSave` was `private @Transactional` — Spring proxy can't intercept private methods, so no rollback | Inlined logic into `processPayment` and made `processPayment` itself `@Transactional` |
+| `auditLogShouldSurvivePaymentFailure` | `saveAuditLog` was called via `this.` (self-invocation bypasses proxy), so it participated in the same transaction and rolled back with the payment | Moved `saveAuditLog` to a new `AuditLogService` bean with `REQUIRES_NEW` propagation — it now commits independently |
+| `concurrentUpdateShouldBeDetected` | No `@Version` field on `Payment` — no optimistic locking, so stale writes silently overwrote each other | Added `@Version var version: Long = 0` to `Payment` |
+| `transferShouldBeAtomic` | `transferFunds` had no `@Transactional` — debit committed immediately before the exception, leaving inconsistent state | Added `@Transactional` to `transferFunds` |
+
+Also converted `Payment` and `AuditLog` from `data class` to regular `class` per the JPA best practice (data classes interfere with JPA proxy subclassing).

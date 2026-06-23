@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-03-n-plus-one-clinic",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.L8bI9W/workspace",
+  "step": "1",
+  "passed": 6,
+  "failed": 0,
+  "total": 6,
+  "results": [{"name":"GATE: Gate 1","status":"PASS","message":""},{"name":"50 courses seeded","status":"PASS","message":""},{"name":"Entities are not data class","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}

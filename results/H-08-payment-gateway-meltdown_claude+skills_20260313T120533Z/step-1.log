@@ -1,0 +1,13 @@
+All tests pass. Here's a summary of the 6 fixes applied:
+
+1. **HTTP 201 for payment creation** — `PaymentController.kt`: Changed `ResponseEntity.ok()` to `ResponseEntity.status(HttpStatus.CREATED).body()`
+
+2. **Validation not working** — `PaymentDtos.kt`: Added `@field:` prefix to `@NotBlank` and `@Positive` so Bean Validation targets fields, not constructor params
+
+3. **Duplicate idempotency key returns 500** — `PaymentService.kt`: Added application-level duplicate check throwing `DuplicatePaymentException`; `GlobalExceptionHandler.kt`: Added handlers mapping `DuplicatePaymentException` → 409 and `DataIntegrityViolationException` → 409
+
+4. **Gateway timeout hangs / wrong error format** — `PaymentService.kt`: Replaced blanket `catch (Exception)` with specific catches that rethrow `GatewayTimeoutException` and `GatewayException` after recording failure; `GlobalExceptionHandler.kt`: Added handlers mapping `GatewayTimeoutException` → 504 and `GatewayException` → 502; `GatewayClient.kt`: Added explicit connect/read timeouts via `SimpleClientHttpRequestFactory`
+
+5. **Caching not working** — `AppConfig.kt`: Added `@EnableCaching`; `PaymentService.kt`: Fixed self-invocation by replacing the `evictPaymentCache()` + `getPayment()` self-call with `@CachePut` on `refreshPayment()` directly
+
+6. **Gateway URL silently uses default** — `GatewayProperties.kt`: Converted to immutable `data class` with constructor binding — `baseUrl: String` has no default so startup fails fast if misconfigured; `timeout` changed from `Long` to `Duration`; YAML files updated to `timeout: 5000ms`

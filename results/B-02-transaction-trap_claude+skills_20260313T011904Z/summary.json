@@ -1,0 +1,43 @@
+{
+  "benchmark": "B-02-transaction-trap",
+  "mode": "claude+skills",
+  "timestamp": "20260313T014319Z",
+  "agent_runs": [
+    {
+  "exit_code": 0,
+  "timed_out": false,
+  "workspace_changed": true,
+  "elapsed_seconds": 23,
+  "status": "changed"
+}
+    ,
+    {
+  "exit_code": 0,
+  "timed_out": false,
+  "workspace_changed": true,
+  "elapsed_seconds": 115,
+  "status": "changed"
+}
+  ],
+  "steps": [
+    {
+  "benchmark": "B-02-transaction-trap",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.zK38GZ/workspace",
+  "step": "1",
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "results": [{"name":"GATE: Gate 1","status":"PASS","message":""},{"name":"REQUIRES_NEW propagation used","status":"PASS","message":""},{"name":"No self-invocation in batch","status":"PASS","message":""},{"name":"Optimistic locking annotation","status":"PASS","message":""},{"name":"No data class for entities","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}
+    ,
+    {
+  "benchmark": "B-02-transaction-trap",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.zK38GZ/workspace",
+  "step": "2",
+  "passed": 3,
+  "failed": 0,
+  "total": 3,
+  "results": [{"name":"GATE: Gate 1","status":"PASS","message":""},{"name":"Regression test for failed log persistence","status":"PASS","message":""},{"name":"Regression test for batch independence","status":"PASS","message":""}]
+}
+  ]
+}

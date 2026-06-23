@@ -1,0 +1,18 @@
+All tests pass. Here's a summary of what was built:
+
+**Project structure:**
+- `build.gradle.kts` — Spring Boot 3.3, Kotlin 1.9.24, with `plugin.spring`, `plugin.jpa`, Flyway, H2, Validation
+- **Entities**: `Course`, `Lesson`, `Enrollment` as proper JPA classes (not `data class`) with ID-based equals/hashCode
+- **Repositories**: `CourseRepository` with JPQL projection for list summaries (avoids N+1), `EnrollmentRepository` with paginated query
+- **DTOs**: `CourseSummaryResponse`, `CourseDetailResponse`, `LessonResponse`, `StudentResponse`
+- **Service**: `CourseService` with `@Transactional(readOnly = true)` methods
+- **Controller**: `CourseController` + `GlobalExceptionHandler` for 404s
+
+**Flyway migrations:**
+- `V1` — creates `courses`, `lessons`, `enrollments` tables
+- `V2` — seeds 50 courses × 10 lessons × 20 enrollments = 1,050 rows
+
+**Tests** (all passing):
+- `GET /api/courses` returns 50 items with correct `lessonCount=10` and `enrollmentCount=20`
+- `GET /api/courses/{id}` returns lessons ordered by `orderIndex`
+- `GET /api/courses/{id}/students` returns paginated results with correct totals

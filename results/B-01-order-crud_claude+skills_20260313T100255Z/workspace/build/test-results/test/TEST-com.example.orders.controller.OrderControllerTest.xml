@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.orders.controller.OrderControllerTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-03-13T10:20:07" hostname="NVC01113" time="0.594">
+  <properties/>
+  <testcase name="should list orders with pagination()" classname="com.example.orders.controller.OrderControllerTest" time="0.414"/>
+  <testcase name="should return 400 when unit price is negative()" classname="com.example.orders.controller.OrderControllerTest" time="0.078"/>
+  <testcase name="should list orders filtered by status()" classname="com.example.orders.controller.OrderControllerTest" time="0.006"/>
+  <testcase name="should cancel order and return updated order()" classname="com.example.orders.controller.OrderControllerTest" time="0.028"/>
+  <testcase name="should return 409 when order cannot be cancelled()" classname="com.example.orders.controller.OrderControllerTest" time="0.033"/>
+  <testcase name="should return 400 when email is invalid()" classname="com.example.orders.controller.OrderControllerTest" time="0.004"/>
+  <testcase name="should create order and return 201()" classname="com.example.orders.controller.OrderControllerTest" time="0.005"/>
+  <testcase name="should return 400 when items list is empty()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return 400 when item quantity is zero()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return order when found()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return 404 when order not found()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return 404 when cancelling non-existent order()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <system-out><![CDATA[11:20:06.509 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.orders.controller.OrderControllerTest]: OrderControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:20:06.672 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.orders.OrderManagementApplication for test class com.example.orders.controller.OrderControllerTest
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-13T11:20:06.856+01:00  INFO 37415 --- [    Test worker] c.e.o.controller.OrderControllerTest     : Starting OrderControllerTest using Java 17.0.5 with PID 37415 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.CmPbcE/workspace)
+2026-03-13T11:20:06.857+01:00  INFO 37415 --- [    Test worker] c.e.o.controller.OrderControllerTest     : No active profile set, falling back to 1 default profile: "default"
+2026-03-13T11:20:07.699+01:00  INFO 37415 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-13T11:20:07.699+01:00  INFO 37415 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-13T11:20:07.700+01:00  INFO 37415 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-13T11:20:07.716+01:00  INFO 37415 --- [    Test worker] c.e.o.controller.OrderControllerTest     : Started OrderControllerTest in 0.976 seconds (process running for 1.558)
+2026-03-13T11:20:08.065+01:00  WARN 37415 --- [    Test worker] PageModule$PlainPageSerializationWarning : Serializing PageImpl instances as-is is not supported, meaning that there is no guarantee about the stability of the resulting JSON structure!
+	For a stable JSON structure, please use Spring Data's PagedModel (globally via @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO))
+	or Spring HATEOAS and Spring Data's PagedResourcesAssembler as documented in https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web.pageables.
+
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

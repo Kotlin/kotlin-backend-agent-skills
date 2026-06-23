@@ -1,0 +1,15 @@
+All tests pass. Here's a summary of all 6 fixes applied:
+
+1. **HTTP 201 instead of 200** — `PaymentController.kt`: Changed `ResponseEntity.ok(payment)` to `ResponseEntity.status(HttpStatus.CREATED).body(payment)`
+
+2. **Validation not working** — `PaymentDtos.kt`: Added `@field:` prefix to all Bean Validation annotations (`@field:NotBlank`, `@field:Positive`) so they target the backing fields that Spring inspects
+
+3. **Duplicate key returns 500** — `PaymentService.kt`: Added explicit check via `findByIdempotencyKey()` before saving, throwing `DuplicatePaymentException`. `GlobalExceptionHandler` maps this to 409 Conflict
+
+4. **Gateway timeout hangs 30+ seconds** — `GatewayClient.kt`: Configured `SimpleClientHttpRequestFactory` with connect/read timeouts from `gatewayProperties.timeout`. Also improved timeout detection to catch `SocketTimeoutException` and `ResourceAccessException`
+
+5. **Caching not working** — `AppConfig.kt`: Added `@EnableCaching`. `PaymentService.kt`: Fixed self-invocation in `refreshPayment` by routing calls through `self` (obtained from `ApplicationContext`) so the Spring proxy is used and `@Cacheable`/`@CacheEvict` annotations are respected
+
+6. **Silent gateway URL fallback** — `GatewayProperties.kt`: Converted to an immutable `data class` with constructor binding and added `@Validated` + `@field:NotBlank` on `baseUrl`, causing startup failure if the URL is not configured
+
+7. **Consistent error responses** — Created `GlobalExceptionHandler.kt` with `@RestControllerAdvice` mapping all custom exceptions to appropriate HTTP status codes with a uniform `ErrorResponse` format

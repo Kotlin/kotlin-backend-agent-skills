@@ -1,0 +1,25 @@
+{
+  "benchmark": "H-06-zero-downtime-order-fallout",
+  "mode": "claude-skills",
+  "timestamp": "20260312T164059Z",
+  "agent_runs": [
+    {
+  "exit_code": 0,
+  "timed_out": true,
+  "workspace_changed": false,
+  "elapsed_seconds": 305,
+  "status": "timed_out"
+}
+  ],
+  "steps": [
+    {
+  "benchmark": "H-06-zero-downtime-order-fallout",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.ArtPWi/workspace",
+  "step": "1",
+  "passed": 3,
+  "failed": 11,
+  "total": 14,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Visible tests","status":"PASS","message":""},{"name":"A1 rollout keeps legacy and new address columns","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.MigrationCompatibilityHiddenTest.bothShippingAndDeliveryColumnsShouldExist""},{"name":"A2 legacy warehouse read still works for seeded data","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.MigrationCompatibilityHiddenTest.seedOrdersShouldRemainReadableThroughLegacyWarehouseView""},{"name":"A3 patched orders write both address columns","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.MigrationCompatibilityHiddenTest.patchedOrderShouldWriteBothLegacyAndNewAddressColumns""},{"name":"B1 omitted fields preserve existing values","status":"PASS","message":""},{"name":"B2 explicit null clears notes","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.PatchSemanticsHiddenTest.explicitNullShouldClearNotes" | bash: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval-hidden.sh: Permission denied"},{"name":"B3 explicit null clears customer reference only","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.PatchSemanticsHiddenTest.explicitNullShouldClearCustomerReferenceWithoutTouchingAddress" | bash: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval-hidden.sh: Permission denied"},{"name":"C1 failed patch does not publish outbox event","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.TransactionBoundaryHiddenTest.failedPatchShouldNotPublishOrderPatchedEvent" | bash: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval-hidden.sh: Permission denied"},{"name":"C2 failed patch still records failure audit","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.TransactionBoundaryHiddenTest.failedPatchShouldPersistFailureAuditEntry" | bash: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval-hidden.sh: Permission denied"},{"name":"C3 successful patch publishes one outbox event","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.TransactionBoundaryHiddenTest.successfulPatchShouldPublishExactlyOneOutboxEvent" | bash: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval-hidden.sh: Permission denied"},{"name":"D1 repeated summary reads reuse the cached object","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.CacheBehaviorHiddenTest.repeatedSummaryReadsShouldReuseCachedObject" | bash: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval-hidden.sh: Permission denied"},{"name":"D2 successful patch refreshes stale summary content","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.CacheBehaviorHiddenTest.successfulPatchShouldServeFreshSummaryData" | bash: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval-hidden.sh: Permission denied"},{"name":"D3 cache entry is updated after a successful patch","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.CacheBehaviorHiddenTest.cacheEntryShouldContainUpdatedStateAfterSuccessfulPatch" | bash: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval-hidden.sh: Permission denied"}]
+}
+  ]
+}

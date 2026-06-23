@@ -1,0 +1,19 @@
+All tests pass. Here's a summary of all fixes applied:
+
+**1. HTTP 201 for payment creation** (`PaymentController.kt`) — changed `ResponseEntity.ok()` to `ResponseEntity.status(HttpStatus.CREATED).body()`
+
+**2. Validation annotations** (`PaymentDtos.kt`) — added `@field:` prefix to `@NotBlank` and `@Positive` so Bean Validation targets the backing field, not the constructor parameter
+
+**3. Duplicate idempotency key → 409** (`PaymentService.kt`) — added explicit check via `findByIdempotencyKey()` before save; created `GlobalExceptionHandler.kt` mapping `DuplicatePaymentException` → 409 Conflict with a clean error body (no SQL details)
+
+**4. Gateway timeout handling** (`GlobalExceptionHandler.kt`) — `GatewayTimeoutException` → 504 Gateway Timeout with consistent error format
+
+**5. Retry on transient failures** (`GatewayClient.kt`) — added `@Retryable(retryFor = [GatewayTimeoutException::class, GatewayException::class], maxAttempts = 3, backoff = Backoff(delay = 500))`
+
+**6. Enable caching and retry** (`AppConfig.kt`) — added `@EnableCaching` and `@EnableRetry`
+
+**7. Gateway timeout config on RestClient** (`GatewayClient.kt`) — configured `SimpleClientHttpRequestFactory` with connect/read timeouts from `GatewayProperties.timeout`
+
+**8. Fail-fast on missing gateway URL** (`GatewayProperties.kt`) — added `@Validated` + `@field:NotBlank` on `baseUrl` so app fails at startup if not configured
+
+**9. Cache self-invocation fix** (`PaymentService.kt`) — injected `@Lazy private val self: PaymentService` and used `self.evictPaymentCache()` / `self.getPayment()` in `refreshPayment()` to route through the Spring proxy

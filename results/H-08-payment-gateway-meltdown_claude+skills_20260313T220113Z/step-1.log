@@ -1,0 +1,17 @@
+All tests pass. Here's a summary of all the fixes applied:
+
+1. **`PaymentDtos.kt`** — Added `@field:` prefix to `@NotBlank` and `@Positive` so Bean Validation targets the Java field, not the constructor parameter.
+
+2. **`GatewayProperties.kt`** — Changed to immutable `data class` with constructor binding. `baseUrl` is now a required parameter (no default) — startup fails fast if missing. `timeout` changed from `Long` to `Duration`.
+
+3. **`AppConfig.kt`** — Added `@EnableCaching` (makes `@Cacheable` work) and `@EnableRetry` (makes `@Retryable` work).
+
+4. **`GatewayClient.kt`** — Added `SimpleClientHttpRequestFactory` with connect (2s) and read timeouts. Added `@Retryable` on `charge()` to retry on `GatewayTimeoutException` and `GatewayException` (3 attempts, exponential backoff).
+
+5. **`PaymentService.kt`** — Added idempotency key duplicate check before save (throws `DuplicatePaymentException` → 409). Rethrows `GatewayTimeoutException` / `GatewayException` after recording FAILED status (instead of swallowing). Used `@Transactional(noRollbackFor = [...])` to commit the FAILED status. Fixed self-invocation bug in `refreshPayment()` by replacing with `@CachePut` that fetches directly from DB.
+
+6. **`PaymentController.kt`** — Changed POST response from `ResponseEntity.ok()` to `ResponseEntity.status(HttpStatus.CREATED).body()` (201).
+
+7. **`GlobalExceptionHandler.kt`** — Created `@RestControllerAdvice` mapping: 400 (validation), 404 (not found), 409 (duplicate/constraint), 502 (gateway error), 504 (gateway timeout).
+
+8. **`application.yml` / `application-test.yml`** — Changed `timeout: 5000` to `timeout: 5000ms` for `Duration` binding.

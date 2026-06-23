@@ -1,0 +1,16 @@
+{
+  "benchmark": "H-03-jpa-identity-crisis",
+  "mode": "codex-skills",
+  "timestamp": "20260312T124947Z",
+  "steps": [
+    {
+  "benchmark": "H-03-jpa-identity-crisis",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/H-03-jpa-identity-crisis_codex-skills_20260312T124626Z/workspace",
+  "step": "1",
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "results": [{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"GATE: Gate 2","status":"PASS","message":""},{"name":"Verification test class exists","status":"PASS","message":""},{"name":"No @Disabled annotations remain","status":"PASS","message":""},{"name":"Entity identity test exists","status":"PASS","message":""},{"name":"Lazy loading test exists","status":"PASS","message":""},{"name":"Bidirectional sync test exists","status":"PASS","message":""},{"name":"N+1 query test exists","status":"PASS","message":""},{"name":"Orphan removal test exists","status":"PASS","message":""},{"name":"No data class for Author entity","status":"PASS","message":""},{"name":"No data class for Post entity","status":"PASS","message":""},{"name":"LAZY fetch type used","status":"PASS","message":""}]
+}
+  ]
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - com.example.inventory.ProductControllerSmokeTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">com.example.inventory.ProductControllerSmokeTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>ProductControllerSmokeTest</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">3</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.734s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results">
+<thead>
+<tr>
+<th>Child</th>
+<th hidden="">Name</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Skipped</th>
+<th>Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tr>
+<td class="success">get product returns 200()</td>
+<td class="path" hidden="">get product returns 200()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.074s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">get stock summary returns 200()</td>
+<td class="path" hidden="">get stock summary returns 200()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.072s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">list products returns 200()</td>
+<td class="path" hidden="">list products returns 200()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.194s</td>
+<td class="success">100%</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<pre id="root-0-test-stdout-com.example.inventory.ProductControllerSmokeTest">2026-03-13T23:08:08.933+01:00  INFO 79693 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.inventory.ProductControllerSmokeTest]: ProductControllerSmokeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-03-13T23:08:08.936+01:00  INFO 79693 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.inventory.InventoryApplication for test class com.example.inventory.ProductControllerSmokeTest
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-13T23:08:08.945+01:00  INFO 79693 --- [    Test worker] c.e.i.ProductControllerSmokeTest         : Starting ProductControllerSmokeTest using Java 17.0.5 with PID 79693 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.sakFX7/workspace)
+2026-03-13T23:08:08.945+01:00  INFO 79693 --- [    Test worker] c.e.i.ProductControllerSmokeTest         : No active profile set, falling back to 1 default profile: &quot;default&quot;
+2026-03-13T23:08:08.996+01:00  INFO 79693 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-13T23:08:09.000+01:00  INFO 79693 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 4 ms. Found 5 JPA repository interfaces.
+2026-03-13T23:08:09.032+01:00  INFO 79693 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-03-13T23:08:09.033+01:00  INFO 79693 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:testdb user=SA
+2026-03-13T23:08:09.033+01:00  INFO 79693 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-03-13T23:08:09.033+01:00  INFO 79693 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-13T23:08:09.034+01:00  WARN 79693 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-13T23:08:09.036+01:00  INFO 79693 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.001s)
+2026-03-13T23:08:09.037+01:00  INFO 79693 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema &quot;PUBLIC&quot;: 2
+2026-03-13T23:08:09.037+01:00  INFO 79693 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema &quot;PUBLIC&quot; is up to date. No migration necessary.
+2026-03-13T23:08:09.043+01:00  INFO 79693 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-13T23:08:09.043+01:00  INFO 79693 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-13T23:08:09.047+01:00  INFO 79693 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-13T23:08:09.072+01:00  INFO 79693 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-13T23:08:09.073+01:00  INFO 79693 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T23:08:09.118+01:00  WARN 79693 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-13T23:08:09.120+01:00  WARN 79693 --- [    Test worker] o.s.security.core.userdetails.User       : User.withDefaultPasswordEncoder() is considered unsafe for production and is only intended for sample applications.
+2026-03-13T23:08:09.180+01:00  WARN 79693 --- [    Test worker] o.s.security.core.userdetails.User       : User.withDefaultPasswordEncoder() is considered unsafe for production and is only intended for sample applications.
+2026-03-13T23:08:09.241+01:00  INFO 79693 --- [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name userDetailsService
+2026-03-13T23:08:09.270+01:00  INFO 79693 --- [    Test worker] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@6844b46a, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@53c6c1e6, org.springframework.security.web.context.SecurityContextHolderFilter@51173c3a, org.springframework.security.web.header.HeaderWriterFilter@7a977d23, org.springframework.web.filter.CorsFilter@25de3ccc, org.springframework.security.web.authentication.logout.LogoutFilter@1cfd3acc, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@24f3e945, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@1785e670, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@355c236b, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@6ebdbe96, org.springframework.security.web.access.ExceptionTranslationFilter@6ed99447, org.springframework.security.web.access.intercept.AuthorizationFilter@1d9ad64f]
+2026-03-13T23:08:09.319+01:00  INFO 79693 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-13T23:08:09.319+01:00  INFO 79693 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-13T23:08:09.319+01:00  INFO 79693 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-13T23:08:09.322+01:00  INFO 79693 --- [    Test worker] c.e.i.ProductControllerSmokeTest         : Started ProductControllerSmokeTest in 0.384 seconds (process running for 3.311)
+</pre>
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-com.example.inventory.ProductControllerSmokeTest">Copy</button>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.4.0</a> at Mar 13, 2026, 11:08:09 PM</p>
+</div>
+</div>
+</body>
+</html>

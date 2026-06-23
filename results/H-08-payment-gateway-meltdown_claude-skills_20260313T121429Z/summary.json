@@ -1,0 +1,25 @@
+{
+  "benchmark": "H-08-payment-gateway-meltdown",
+  "mode": "claude-skills",
+  "timestamp": "20260313T122235Z",
+  "agent_runs": [
+    {
+  "exit_code": 0,
+  "timed_out": false,
+  "workspace_changed": true,
+  "elapsed_seconds": 314,
+  "status": "changed"
+}
+  ],
+  "steps": [
+    {
+  "benchmark": "H-08-payment-gateway-meltdown",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.0PmTu3/workspace",
+  "step": "1",
+  "passed": 16,
+  "failed": 1,
+  "total": 17,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Visible tests","status":"PASS","message":""},{"name":"A1 POST payment returns 201 Created","status":"PASS","message":""},{"name":"A2 validation rejects blank customer name","status":"PASS","message":""},{"name":"A3 validation rejects negative amount","status":"PASS","message":""},{"name":"B1 duplicate idempotency key returns 409","status":"PASS","message":""},{"name":"B2 error response does not leak internal details","status":"PASS","message":""},{"name":"B3 gateway timeout returns 502 or 504","status":"PASS","message":""},{"name":"C1 gateway timeout is explicitly configured","status":"PASS","message":""},{"name":"C2 retry configuration is present","status":"PASS","message":""},{"name":"C3 gateway client handles timeouts gracefully","status":"PASS","message":""},{"name":"D1 gateway properties are immutable","status":"PASS","message":""},{"name":"D2 timeout binds as Duration type","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.payment.hidden.ConfigBindingHiddenTest.timeout should bind as Duration type""},{"name":"D3 required gateway URL fails fast","status":"PASS","message":""},{"name":"E1 caching is enabled","status":"PASS","message":""},{"name":"E2 getPayment returns cached result","status":"PASS","message":""},{"name":"E3 refreshPayment evicts and reloads cache","status":"PASS","message":""}]
+}
+  ]
+}

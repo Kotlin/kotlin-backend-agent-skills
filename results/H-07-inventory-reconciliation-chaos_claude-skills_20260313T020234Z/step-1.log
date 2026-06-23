@@ -1,0 +1,26 @@
+All 6 smoke tests pass. Here's a summary of every fix applied:
+
+---
+
+### Fixes applied
+
+**1. Concurrent stock reservation (overselling)**
+- `StockLevel.kt`: Added `@Version` to the `version` field — enables optimistic locking at the JPA level
+- `StockLevelRepository.kt`: Added `findByVariantIdForUpdate()` with `@Lock(PESSIMISTIC_WRITE)` — issues `SELECT ... FOR UPDATE`
+- `ReservationService.kt`: Changed `reserve()` to use `findByVariantIdForUpdate()` — prevents two concurrent transactions from both seeing the same available quantity
+
+**2. Admin write-off access control**
+- `SecurityConfig.kt`: Added `@EnableMethodSecurity` — activates `@PreAuthorize` processing, which was silently ignored before; any authenticated user could trigger `writeOff()` via `POST /api/stock-adjustments` with `type: WRITE_OFF`
+
+**3. N+1 query problem**
+- `ProductRepository.kt`: Added `findAllWithVariants()` with `SELECT DISTINCT p FROM Product p LEFT JOIN FETCH p.variants` and `findByIdWithVariants()` — loads products and variants in a single query
+- `InventoryService.kt`: Used these new JOIN FETCH methods throughout; `getProductStockSummary()` now uses `findByVariantIdIn()` to batch-load all stock levels in one query instead of one per variant
+
+**4. Batch import atomicity**
+- `BatchImportService.kt`: Removed `@Transactional(propagation = REQUIRES_NEW)` from `importRow` (it was also ineffective since the call was within the same bean, bypassing the proxy), inlined the row processing into `importBatch`, and annotated `importBatch` with `@Transactional` — the entire batch now commits or rolls back atomically
+
+**5. Configuration binding safety**
+- `PricingProperties.kt`: Added `@Validated` and `@field:NotBlank`/`@field:Min(1)` constraints — application now fails at startup with a clear error if `baseUrl`, `apiKey`, or `timeout` are missing/blank instead of silently falling back to defaults
+
+**6. Input validation at API boundary**
+- `ReservationDtos.kt` and `StockAdjustmentDtos.kt`: Changed `@NotBlank`/`@Positive`/`@Min(1)` to `@field:NotBlank`/`@field:Positive`/`@field:Min(1)` — in Kotlin data classes, annotations on constructor parameters default to the parameter target, not the field target, so Bean Validation was silently skipping them

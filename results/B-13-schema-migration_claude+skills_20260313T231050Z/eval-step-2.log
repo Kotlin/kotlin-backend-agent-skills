@@ -1,0 +1,17 @@
+Evaluating: B-13-schema-migration in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.wE3sUZ/workspace
+Step: 2
+
+=== Running gates ===
+  Gate: Gate 1 (./gradlew test)
+    -> PASS
+=== Checks for step_2 ===
+  Check: V2 migration adds email column (type=grep_present)
+    -> PASS
+  Check: V2 migration backfills data (type=grep_present)
+    -> PASS
+  Check: V3 migration drops old column (type=grep_present)
+    -> PASS
+  Check: Minimum test count after migration (type=test_count_min)
+    -> PASS (22 >= 6)
+
+=== Summary: 5 passed, 0 failed ===

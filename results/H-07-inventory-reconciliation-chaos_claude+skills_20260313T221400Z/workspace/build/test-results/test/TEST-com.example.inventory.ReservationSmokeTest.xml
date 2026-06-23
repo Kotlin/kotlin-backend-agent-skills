@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.inventory.ReservationSmokeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-03-13T22:20:28.968Z" hostname="NVC01113" time="0.115">
+  <properties/>
+  <testcase name="single reservation succeeds()" classname="com.example.inventory.ReservationSmokeTest" time="0.11"/>
+  <system-out><![CDATA[2026-03-13T23:20:28.970+01:00  INFO 86573 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.inventory.ReservationSmokeTest]: ReservationSmokeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-03-13T23:20:28.971+01:00  INFO 86573 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.inventory.InventoryApplication for test class com.example.inventory.ReservationSmokeTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

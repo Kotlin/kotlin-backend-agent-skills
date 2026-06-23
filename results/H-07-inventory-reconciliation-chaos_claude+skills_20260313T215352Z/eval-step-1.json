@@ -1,0 +1,9 @@
+{
+  "benchmark": "H-07-inventory-reconciliation-chaos",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.ZDT8wu/workspace",
+  "step": "1",
+  "passed": 19,
+  "failed": 0,
+  "total": 19,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Visible tests","status":"PASS","message":""},{"name":"A1 concurrent reservations respect stock limits","status":"PASS","message":""},{"name":"A2 optimistic lock retry succeeds on contention","status":"PASS","message":""},{"name":"A3 duplicate reservation for same order is rejected","status":"PASS","message":""},{"name":"B1 admin write-off requires ADMIN role","status":"PASS","message":""},{"name":"B2 method security annotations are enforced","status":"PASS","message":""},{"name":"B3 regular user cannot access admin endpoints","status":"PASS","message":""},{"name":"C1 product listing does not trigger N+1 queries","status":"PASS","message":""},{"name":"C2 variant details loaded with parent product","status":"PASS","message":""},{"name":"C3 stock level query uses efficient aggregation","status":"PASS","message":""},{"name":"D1 batch import is all-or-nothing on error","status":"PASS","message":""},{"name":"D2 valid rows in batch are all committed on success","status":"PASS","message":""},{"name":"D3 batch errors are collected and reported","status":"PASS","message":""},{"name":"E1 required config properties fail fast on startup","status":"PASS","message":""},{"name":"E2 timeout duration binds as Duration type","status":"PASS","message":""},{"name":"E3 config properties are immutable after binding","status":"PASS","message":""},{"name":"F1 validation annotations are enforced on request DTOs","status":"PASS","message":""},{"name":"F2 invalid quantity returns 400 not 500","status":"PASS","message":""}]
+}

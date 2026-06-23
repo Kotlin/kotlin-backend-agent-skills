@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-03-n-plus-one-clinic",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-03-n-plus-one-clinic_claude-skills_20260312T012746Z/workspace",
+  "step": "3",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"DTO projection class exists","status":"PASS","message":""},{"name":"EntityGraph annotation used","status":"PASS","message":""},{"name":"Query count assertion exists","status":"PASS","message":""}]
+}

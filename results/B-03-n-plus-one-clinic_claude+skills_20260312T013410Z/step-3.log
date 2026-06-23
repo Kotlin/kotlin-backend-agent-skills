@@ -1,0 +1,18 @@
+All 6 tests pass (4 API tests + 2 N+1 detection tests), zero failures.
+
+**Summary of changes:**
+
+1. **`Dtos.kt`**: Changed `CourseSummaryDto.lessonCount` and `enrollmentCount` from `Int` to `Long` to match JPQL `COUNT()` return type.
+
+2. **`CourseRepository.kt`**: 
+   - Replaced the JOIN+GROUP BY projection query with a JPQL **constructor expression** using correlated subqueries: `SELECT new com.example.catalog.dto.CourseSummaryDto(...)` — executes as a single SQL query
+   - Added `@EntityGraph(attributePaths = ["lessons"])` override on `findById` — loads lessons via JOIN FETCH in one query
+   - Removed the now-unused `CourseSummaryProjection` interface
+
+3. **`CourseService.kt`**:
+   - `listCourses()`: returns the DTO list directly (no mapping needed)
+   - `getCourseDetail()`: uses `course.lessons` (already eagerly fetched by `@EntityGraph`) instead of a separate `lessonRepository` query; removed `lessonRepository` dependency
+
+4. **`NplusOneDetectionTest.kt`**: 
+   - Tightened list endpoint assertion from ≤5 to **≤3 SQL queries**
+   - Added new test for detail endpoint asserting **≤3 SQL queries** (in practice: 2 — one JOIN FETCH for course+lessons, one COUNT for enrollments)

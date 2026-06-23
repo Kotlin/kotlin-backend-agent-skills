@@ -1,0 +1,23 @@
+Evaluating: B-01-order-crud in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-01-order-crud_claude-skills_20260312T010100Z/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: No data class for entities (type=grep_absent)
+    -> PASS
+  Check: Kotlin Spring plugin present (type=grep_present)
+    -> PASS
+  Check: Kotlin JPA plugin present (type=grep_present)
+    -> PASS
+  Check: Field validation targets (type=grep_present)
+    -> PASS
+  Check: No double-bang operators (type=grep_absent)
+    -> PASS
+  Check: Minimum test count (type=test_count_min)
+    -> PASS (25 >= 8)
+
+=== Summary: 8 passed, 0 failed ===

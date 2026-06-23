@@ -1,0 +1,28 @@
+All 25 tests pass across all 3 test suites (0 failures, 0 errors):
+
+- **OrderControllerTest**: 11 tests
+- **OrderRepositoryTest**: 6 tests  
+- **OrderServiceTest**: 8 tests
+
+Here's a summary of what was built:
+
+**Project structure:**
+- `build.gradle.kts` — Kotlin DSL, Spring Boot 3.3, Kotlin 1.9, JPA, Flyway, Jackson, Validation, H2 (test), PostgreSQL (runtime), MockK
+- Flyway migration `V1__create_tables.sql` — creates `orders` and `order_items` tables with constraints and indexes
+
+**Domain:**
+- `Order` / `OrderItem` — proper JPA entities (not data classes), cascade ALL, orphan removal, total amount computed from items
+
+**API:**
+- `POST /api/orders` — creates order, returns 201
+- `GET /api/orders/{id}` — returns 404 if missing
+- `GET /api/orders?status=...&page=0&size=20` — paginated, optional status filter
+- `PATCH /api/orders/{id}/cancel` — returns 409 if not CREATED/CONFIRMED
+
+**Error handling:**
+- `@RestControllerAdvice` with unified `{"status", "error", "message", "details"}` format for 400/404/409/500
+
+**Tests:**
+- Service unit tests with MockK — create, cancel, state transitions
+- `@WebMvcTest` controller tests with `@MockkBean` — all endpoints, validations, error cases
+- `@DataJpaTest` repository tests — save, find by status, pagination, cascade delete

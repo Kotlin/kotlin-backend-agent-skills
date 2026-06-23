@@ -1,0 +1,31 @@
+All tests pass. Here's a summary of what was implemented:
+
+---
+
+## Expand/Contract Migration — Summary
+
+### Phase 1 — Expand (`V2__add_email_column.sql`)
+1. Adds `email` column (nullable)
+2. Backfills `email = email_address` for all existing rows
+3. Makes `email` NOT NULL
+
+Old app instances keep reading `email_address`; new app **dual-writes** to both columns (shown as commented code in the entity file using `@PrePersist`/`@PreUpdate`).
+
+### Phase 2 — Contract (`V3__drop_email_address_column.sql`)
+Drops `email_address` — safe once all instances run the new version.
+
+### Entity Changes (`UserProfile.kt`)
+- `@Column(name = "email_address")` → `@Column(name = "email")` on the `emailAddress` property
+- The dual-write variant (with `legacyEmailAddress` + lifecycle sync) is preserved as a comment block
+
+### Tests (`SchemaMigrationTest.kt`) — 6 tests via raw JDBC
+| Test | Verifies |
+|------|----------|
+| After V2: both columns exist | `email_address` + `email` both present |
+| After V2: data integrity | Every row has `email == email_address` after backfill |
+| After V2: app reads from `email` | New dual-write inserts read back correctly |
+| After V3: `email_address` gone | Column dropped |
+| After V3: `email` still works | Insert + read succeeds with only `email` |
+| After V3: querying `email_address` throws | `SQLException` on stale column reference |
+
+The existing `UserProfileIntegrationTest` (6 tests) all pass unchanged — the JSON field name `emailAddress` is unaffected; only the DB column mapping changed.

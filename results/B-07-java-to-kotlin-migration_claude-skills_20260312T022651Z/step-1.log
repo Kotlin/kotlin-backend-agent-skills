@@ -1,0 +1,16 @@
+All tests pass. Here's a summary of what was created:
+
+**Structure:**
+- `build.gradle` (Groovy DSL) — Spring Boot 3.4.3, Lombok, H2, Java 17 toolchain
+- `CatalogApplication.java` — `@SpringBootApplication` + `@EnableCaching`
+- `entity/Product.java` — `@Data @Entity @Builder @NoArgsConstructor @AllArgsConstructor`
+- `entity/Category.java` — enum with ELECTRONICS, CLOTHING, FOOD, BOOKS
+- `repository/ProductRepository.java` — JPA repo with `findAllByActiveTrue()`
+- `service/ProductService.java` — `findAll()`, `findById()` (`@Cacheable`), `create()`, `deactivate()` (`@Transactional`)
+- `controller/ProductController.java` — REST endpoints on `/api/products`
+- `exception/ProductNotFoundException.java`
+- `config/ExceptionHandlerConfig.java` — 404 handler
+- `service/ProductServiceTest.java` — Mockito unit tests
+- `controller/ProductControllerTest.java` — `@WebMvcTest` controller tests
+
+**Result:** `./gradlew compileJava` and `./gradlew test` both pass successfully (only deprecation warnings for `@MockBean`, which is fine).

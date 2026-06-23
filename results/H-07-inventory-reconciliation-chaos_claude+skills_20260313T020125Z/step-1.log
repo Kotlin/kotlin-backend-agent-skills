@@ -1,0 +1,13 @@
+All tests pass. Here's a summary of all 6 fixes applied:
+
+1. **Concurrent reservation overselling** — Added `@Lock(LockModeType.PESSIMISTIC_WRITE)` query `findByVariantIdForUpdate` to `StockLevelRepository`, and updated `ReservationService` to use it. Concurrent threads now serialize access to stock rows, preventing overselling.
+
+2. **Admin write-off access control** — Added `@EnableMethodSecurity` to `SecurityConfig`. Without it, `@PreAuthorize("hasRole('ADMIN')")` on `StockAdjustmentService.writeOff()` was a no-op.
+
+3. **N+1 query on product catalog** — Added `findAllWithVariants()` (JOIN FETCH) and `findWithVariantsById()` (@EntityGraph) to `ProductRepository`. Updated `InventoryService` to use these, and replaced per-variant stock queries with a single batch `findByVariantIdIn()`.
+
+4. **Batch import partial commits** — Changed `importRow()` from `REQUIRES_NEW` to `REQUIRED`, and added `@Transactional` to `importBatch()`. Now all rows run in a single transaction — if any row fails, the entire batch rolls back atomically.
+
+5. **Configuration silent fallback** — Converted `PricingProperties` from a mutable class with `lateinit var` to an immutable `data class` with required constructor parameters. Missing `baseUrl` or `timeout` now causes fail-fast startup failure.
+
+6. **Validation not enforced** — Added `@field:` prefix to all validation annotations in `ReservationRequest`, `StockAdjustmentRequest`, and `WriteOffRequest`. Kotlin data class annotations target constructor parameters by default; `@field:` targets the backing field that Spring's validator reads.

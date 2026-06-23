@@ -1,0 +1,25 @@
+Evaluating: B-14-pr-review in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-14-pr-review_claude-skills_20260312T035349Z/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: Bug 1: data class entity (type=grep_present)
+    -> PASS
+  Check: Bug 2: Transactional on private (type=grep_present)
+    -> PASS
+  Check: Bug 4: Validation without field target (type=grep_present)
+    -> PASS
+  Check: Bug 5: Broad permitAll (type=grep_present)
+    -> PASS
+  Check: Bug 8: ObjectMapper without KotlinModule (type=grep_present)
+    -> PASS
+  Check: Bug 9: Scheduled without lock (type=grep_present)
+    -> PASS
+  Check: Minimum test count (type=test_count_min)
+    -> PASS (7 >= 5)
+
+=== Summary: 9 passed, 0 failed ===

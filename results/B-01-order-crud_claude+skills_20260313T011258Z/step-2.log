@@ -1,0 +1,25 @@
+All 39 tests pass (16 controller + 8 service + 6 repository + 6 PaymentInfo serialization + 3 discount serialization).
+
+Here's a summary of everything implemented:
+
+**1. `discount: BigDecimal?` on OrderItem with tri-state Jackson semantics**
+- Added `Optional<BigDecimal>? = null` to `CreateOrderItemRequest` — absent JSON → `null` outer Optional, `null` JSON value → `Optional.empty()`, value → `Optional.of(value)`
+- Added `jackson-datatype-jdk8` dependency to enable proper `Optional` deserialization
+- Entity stores `BigDecimal?`, service applies the discount when the Optional is present
+- `recalculateTotal()` now subtracts discounts from line items
+
+**2. Polymorphic `PaymentInfo` sealed class**
+- `PaymentInfo.CreditCard(last4, brand)` and `PaymentInfo.BankTransfer(iban)` with `@JsonTypeInfo`/`@JsonSubTypes` using `"type"` discriminator (`credit_card`, `bank_transfer`)
+- Stored in `orders.payment_info TEXT` column via `PaymentInfoConverter` (JPA `AttributeConverter`)
+
+**3. `GET /api/orders/{id}/receipt` endpoint**
+- Returns `ReceiptResponse` with `lineTotal = unitPrice × quantity − discount`, `subtotal`, `total`, `paymentInfo`, and `issuedAt`
+
+**4. ISO 8601 dates**
+- `Instant` fields serialize as `"2024-01-15T10:30:00Z"` — Spring Boot auto-config disables timestamp serialization by default; test ObjectMapper explicitly disables it
+
+**5. Tests**
+- `PaymentInfoSerializationTest` — 6 round-trip and discriminator tests for both subtypes
+- `DiscountSerializationTest` — 3 tests for absent/null/value tri-state
+- `OrderControllerTest` — 5 new tests (receipt calc, 404, date format, both payment info types)
+- Flyway `V2__add_discount_and_payment_info.sql` for the new columns

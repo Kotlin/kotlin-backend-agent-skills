@@ -1,0 +1,15 @@
+All tests pass. The build is successful. Here's what was built:
+
+**Course Catalog Service** — Kotlin + Spring Boot 3.3 with:
+
+- **Entities**: `Course`, `Lesson`, `Enrollment` — proper JPA classes (not `data class`) with manual `equals`/`hashCode`
+- **Flyway migrations**: V1 creates schema, V2 seeds 50 courses × 10 lessons × 20 enrollments = 1,550 rows
+- **REST API**:
+  - `GET /api/courses` — uses a JPQL projection query to return counts without N+1
+  - `GET /api/courses/{id}` — fetches lessons ordered by `orderIndex`, enrollment count
+  - `GET /api/courses/{id}/students` — paginated enrollment list
+- **Tests** (`CourseApiTest`): all 4 tests pass, validating 50 items with correct counts, lesson ordering, and pagination
+Both compilation and tests pass now. The fix was:
+
+1. Upgraded Gradle wrapper from 8.7 to 8.11.1 (which includes a newer Kotlin version)
+2. Added `gradle.properties` with `org.gradle.java.home` pointing to JDK 17 to work around the Kotlin compiler's inability to parse the JDK 25 version string ("25.0.2")

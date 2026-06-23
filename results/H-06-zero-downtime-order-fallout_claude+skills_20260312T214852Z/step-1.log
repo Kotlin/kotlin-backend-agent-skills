@@ -1,0 +1,10 @@
+All tests pass. Here's a summary of the 6 fixes applied:
+
+| Symptom | Root cause | Fix |
+|---------|-----------|-----|
+| Legacy warehouse failing after migration | `findLegacyShippingAddress` still queries `shipping_address` (renamed to `delivery_address` in V2) | Updated native query to use `delivery_address` |
+| Stale summary after patch | `refreshSummary` calls `evictSummary` / `getSummary` via `this`, bypassing Spring proxy so `@CacheEvict`/`@Cacheable` never fire | Annotated `refreshSummary` directly with `@CacheEvict` and removed self-delegation |
+| Failed patches in outbox feed | `OutboxService.publishOrderPatched` used `REQUIRES_NEW`, committing independently before validation | Changed to `REQUIRED` so outbox rolls back with a failed outer transaction |
+| Failure audit records missing | `AuditService.recordFailure` used default `REQUIRED` propagation, rolling back with the failing outer transaction | Changed to `REQUIRES_NEW` so failure audits commit independently |
+| Notifications for failed patches | `NotificationService` used `@EventListener`, creating notifications before the outer transaction commits | Changed to `@TransactionalEventListener(phase = AFTER_COMMIT)` so notifications only fire after successful commit |
+| Backward status transitions allowed | `StatusTransitionValidator.validate` did `OrderStatus.valueOf(newStatus.name)` — a no-op | Implemented ordinal-based check that rejects any transition where `newStatus.ordinal < currentStatus.ordinal` |

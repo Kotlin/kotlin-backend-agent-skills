@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.orders.serialization.SerializationTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-03-13T10:20:09" hostname="NVC01113" time="0.011">
+  <properties/>
+  <testcase name="PaymentInfo sealed type identity is preserved through round-trip()" classname="com.example.orders.serialization.SerializationTest" time="0.002"/>
+  <testcase name="explicit null discount maps to null discount in service layer()" classname="com.example.orders.serialization.SerializationTest" time="0.0"/>
+  <testcase name="discount present with value in JSON results in Optional with value()" classname="com.example.orders.serialization.SerializationTest" time="0.001"/>
+  <testcase name="absent discount maps to null discount in service layer()" classname="com.example.orders.serialization.SerializationTest" time="0.0"/>
+  <testcase name="discount absent in JSON results in null outer Optional()" classname="com.example.orders.serialization.SerializationTest" time="0.001"/>
+  <testcase name="discount explicitly null in JSON results in empty Optional()" classname="com.example.orders.serialization.SerializationTest" time="0.001"/>
+  <testcase name="CreditCard round-trip deserialization()" classname="com.example.orders.serialization.SerializationTest" time="0.001"/>
+  <testcase name="BankTransfer serializes with type discriminator()" classname="com.example.orders.serialization.SerializationTest" time="0.001"/>
+  <testcase name="CreditCard serializes with type discriminator()" classname="com.example.orders.serialization.SerializationTest" time="0.0"/>
+  <testcase name="BankTransfer round-trip deserialization()" classname="com.example.orders.serialization.SerializationTest" time="0.0"/>
+  <testcase name="present discount maps to value in service layer()" classname="com.example.orders.serialization.SerializationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

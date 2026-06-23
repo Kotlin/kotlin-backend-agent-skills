@@ -1,0 +1,16 @@
+{
+  "benchmark": "H-08-payment-gateway-meltdown",
+  "mode": "claude+skills",
+  "timestamp": "20260313T114924Z",
+  "agent_runs": [
+    {
+  "exit_code": 0,
+  "timed_out": false,
+  "workspace_changed": true,
+  "elapsed_seconds": 209,
+  "status": "changed"
+}
+  ],
+  "steps": [
+  ]
+}

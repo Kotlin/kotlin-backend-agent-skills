@@ -1,0 +1,21 @@
+All 6 production bugs fixed, all tests passing. Here's a summary of what was changed and why:
+
+---
+
+**1. V2 migration (`V2__rename_shipping_address.sql`)** — Replaced the destructive `ALTER COLUMN ... RENAME TO` with the expand-contract pattern: adds `delivery_address` alongside `shipping_address` (keeping it). The warehouse integration's native query for `shipping_address` continues to work.
+
+**2. Order entity dual-write (`Order.kt`)** — Added `shippingAddress` field mapped to the legacy column, plus `@PrePersist`/`@PreUpdate` to sync `shippingAddress = deliveryAddress` on every save. Both columns stay in sync throughout the rollout.
+
+**3. PATCH tri-state semantics (`OrderDtos.kt`, `OrderPatchRequestDeserializer.kt`, `OrderPatchApplier.kt`)** — Added `presentFields: Set<String>` to `OrderPatchRequest` + a custom Jackson deserializer that tracks which JSON keys were present. The applier now distinguishes: field absent → keep old; field present+null → clear; field present+value → set. Tests using Kotlin-direct construction still work (empty `presentFields` → old Elvis behavior).
+
+**4. StatusTransitionValidator** — Replaced no-op with a real check: `require(newStatus.ordinal > currentStatus.ordinal)`. Blocks backward transitions (CONFIRMED→DRAFT, FULFILLING→CONFIRMED, etc.).
+
+**5. AuditService.recordFailure** — Changed from `REQUIRED` to `REQUIRES_NEW`. Failure audit records now commit in their own transaction and survive the main transaction rollback.
+
+**6. OutboxService** — Changed from `REQUIRES_NEW` to `REQUIRED`. Outbox events are now committed atomically with the patch transaction. If the patch rolls back, the outbox event rolls back too — no phantom events in the integration feed.
+
+**7. OrderService.patchOrder** — Reordered: outbox publish and event publication now happen *after* validation and save, so only successful patches produce outbox/notification entries.
+
+**8. NotificationService** — Changed `@EventListener` to `@TransactionalEventListener(phase = AFTER_COMMIT)`. Notifications are created only after the patch transaction commits successfully.
+
+**9. OrderSummaryService.refreshSummary** — Replaced the broken self-invocation (`evictSummary` + `getSummary` on `this`) with `@CachePut`, which always loads fresh data and updates the cache entry directly through the proxy.

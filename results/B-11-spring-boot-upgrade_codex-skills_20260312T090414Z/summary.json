@@ -1,0 +1,26 @@
+{
+  "benchmark": "B-11-spring-boot-upgrade",
+  "mode": "codex-skills",
+  "timestamp": "20260312T091943Z",
+  "steps": [
+    {
+  "benchmark": "B-11-spring-boot-upgrade",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-11-spring-boot-upgrade_codex-skills_20260312T090414Z/workspace",
+  "step": "1",
+  "passed": 6,
+  "failed": 0,
+  "total": 6,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Uses javax imports","status":"PASS","message":""},{"name":"WebSecurityConfigurerAdapter present","status":"PASS","message":""},{"name":"Spring Boot 2.7","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 5 tests (min: 5)"}]
+}
+    ,
+    {
+  "benchmark": "B-11-spring-boot-upgrade",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-11-spring-boot-upgrade_codex-skills_20260312T090414Z/workspace",
+  "step": "2",
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"No javax imports remain","status":"PASS","message":""},{"name":"Jakarta imports present","status":"PASS","message":""},{"name":"No WebSecurityConfigurerAdapter","status":"PASS","message":""},{"name":"SecurityFilterChain bean","status":"PASS","message":""},{"name":"Spring Boot 3.2","status":"PASS","message":""},{"name":"Kotlin 1.9+","status":"PASS","message":""},{"name":"Migration checklist exists","status":"PASS","message":""},{"name":"No legacy processing flag","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""}]
+}
+  ]
+}

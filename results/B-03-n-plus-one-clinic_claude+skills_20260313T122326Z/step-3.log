@@ -1,0 +1,15 @@
+All 5 tests in `N1QueryDiagnosticTest` pass (0 failures, 0 errors), and all `CourseCatalogIntegrationTest` tests pass too.
+
+Here's a summary of what was implemented:
+
+**`Dtos.kt`** — Added `CourseSummaryDto` with `Long` count fields for use in the JPQL constructor expression.
+
+**`Repositories.kt`** — Two changes:
+- `findAllSummaries()` now uses `SELECT new com.example.coursecatalog.CourseSummaryDto(...)` with correlated subqueries instead of a JOIN+GROUP BY. Executes as **1 SQL statement**.
+- Added `@EntityGraph(attributePaths = ["lessons"]) override fun findById(id: Long): Optional<Course>` — Spring Data generates a JOIN FETCH for lessons in **1 SQL statement**. Removed the now-unused `findByIdWithLessons()`.
+
+**`CourseService.kt`** — `listCourses()` maps from `CourseSummaryDto`; `getCourseDetail()` calls `findById().orElseThrow()` instead of `findByIdWithLessons()`.
+
+**`N1QueryDiagnosticTest.kt`** — Added two new tests:
+- `GET api courses id executes at most 3 SQL statements` — verifies detail endpoint ≤3 queries (actual: 2: EntityGraph JOIN + COUNT)
+- `GET api courses executes at most 3 SQL statements` — verifies list endpoint ≤3 queries (actual: 1)

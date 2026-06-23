@@ -1,0 +1,33 @@
+Evaluating: B-09-digital-wallet in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-09-digital-wallet_claude+skills_20260312T034934Z/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: Entity is NOT data class (type=grep_absent)
+    -> PASS
+  Check: Optimistic locking version (type=grep_present)
+    -> PASS
+  Check: Idempotency via referenceId (type=grep_present)
+    -> PASS
+  Check: Field validation targets (type=grep_present)
+    -> PASS
+  Check: Kotlin Spring plugin (type=grep_present)
+    -> PASS
+  Check: Kotlin JPA plugin (type=grep_present)
+    -> PASS
+  Check: Flyway migration present (type=grep_present)
+    -> PASS
+  Check: Transactional annotation (type=grep_present)
+    -> PASS
+  Check: Minimum test count (type=test_count_min)
+    -> PASS (24 >= 12)
+  Check: No double-bang operators (type=grep_absent)
+    -> PASS
+  Check: KotlinModule registered (type=grep_present)
+    -> PASS
+
+=== Summary: 13 passed, 0 failed ===

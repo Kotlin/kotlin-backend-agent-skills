@@ -1,0 +1,25 @@
+All 13 tests pass (9 controller + 4 repository). 
+
+**BUILD SUCCESSFUL** — here's what was created:
+
+### Project structure
+```
+src/main/kotlin/com/example/taskmanager/
+├── TaskManagerApplication.kt       # @SpringBootApplication entry point
+├── Task.kt                          # Entity with javax.persistence.* imports
+├── TaskRepository.kt                # JpaRepository
+├── CreateTaskRequest.kt             # DTO with javax.validation.* annotations
+├── TaskController.kt                # CRUD REST controller
+└── SecurityConfig.kt                # Extends WebSecurityConfigurerAdapter (deprecated)
+```
+
+### Intentional legacy patterns that will break on Spring Boot 3.x upgrade:
+| Pattern | Issue on 3.x |
+|---|---|
+| `javax.persistence.*` imports | Must become `jakarta.persistence.*` |
+| `javax.validation.*` imports | Must become `jakarta.validation.*` |
+| `WebSecurityConfigurerAdapter` | Removed — must use `SecurityFilterChain` bean |
+| `spring.config.use-legacy-processing=true` | Property removed in 3.x |
+| `org.hibernate.dialect.H2Dialect` | Removed in Hibernate 6 (use `org.hibernate.dialect.H2Dialect` → auto-detected) |
+| `.antMatchers()` | Replaced by `.requestMatchers()` |
+Both compilation and tests pass. The fix was adding `gradle.properties` with `org.gradle.java.home=/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home` — Kotlin 1.8.22 can't parse Java 25 version strings, so forcing Gradle to use Java 17 resolves the `IllegalArgumentException: 25.0.2` error.

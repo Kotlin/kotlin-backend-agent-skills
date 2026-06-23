@@ -1,0 +1,13 @@
+All tests pass. Here's a summary of the 6 fixes applied:
+
+1. **Concurrent reservations (overselling)**: Added `@Version` to `StockLevel.version` for optimistic locking, and added `findByVariantIdForUpdate()` with `@Lock(PESSIMISTIC_WRITE)` to `StockLevelRepository`. `ReservationService` now uses the locking query to serialize concurrent reservation attempts.
+
+2. **Admin write-off access control**: Added `@EnableMethodSecurity` to `SecurityConfig`. Without this annotation, `@PreAuthorize("hasRole('ADMIN')")` on `StockAdjustmentService.writeOff()` was silently ignored.
+
+3. **N+1 query performance**: Added `findAllWithVariants()` with `SELECT DISTINCT ... LEFT JOIN FETCH` to `ProductRepository`. `InventoryService.listProducts()` now uses this single-query fetch. Also fixed `getProductStockSummary()` to use `findByVariantIdIn()` (one query for all variants) instead of per-variant queries.
+
+4. **Batch import atomicity**: Removed `Propagation.REQUIRES_NEW` from `importRow()` (which was causing each row to commit independently) and added `@Transactional` to `importBatch()`. Now the entire batch runs in one transaction — failure rolls back all rows.
+
+5. **Configuration binding safety**: Added `@Validated` to `PricingProperties` with `@field:NotBlank` on `baseUrl` and `@field:Positive` on `timeout`. The app now fails at startup if required pricing config is missing, instead of silently using defaults.
+
+6. **Input validation**: Added `@field:` prefix to all validation annotations in DTOs (`ReservationRequest`, `StockAdjustmentRequest`, `WriteOffRequest`, `CsvRow`). Without `@field:`, Kotlin applies annotations to constructor parameters rather than backing fields, so Bean Validation silently skips them. Also added `@Valid` to `BatchImportController` and cascade validation (`@field:Valid`) on `BatchImportRequest.rows`.

@@ -1,0 +1,24 @@
+All 37 tests pass (7 new observability + 6 controller slice + 2 integration + 22 unit). Here's what was implemented:
+
+## Summary
+
+**Dependencies added** (`build.gradle.kts`):
+- `spring-boot-starter-actuator`
+- `micrometer-registry-prometheus`
+- `logstash-logback-encoder:7.4`
+
+**New files created:**
+
+| File | Purpose |
+|------|---------|
+| `logback-spring.xml` | JSON output via `LogstashEncoder` — every log line has timestamp, level, logger, message, and MDC fields including `requestId` |
+| `filter/CorrelationIdFilter.kt` | Reads/generates `X-Request-Id` UUID, stores in MDC, echoes in response, logs method/path/status/duration |
+| `config/MetricsConfig.kt` | Registers `url_shortener_active_urls` gauge backed by `shortUrlRepository.count()` |
+| `health/DatabaseHealthIndicator.kt` | Custom health indicator running `SELECT COUNT(*) FROM short_url`, exposed as `"database"` component |
+
+**Modified files:**
+- `UrlShortenerController.kt` — adds `MeterRegistry`, records `url_shortener_redirects_total` (tagged `status=302/404`), `url_shortener_create_total`, and `url_shortener_redirect_duration_seconds` timer
+- `application.yml` — exposes only `health,prometheus,info`; `show-details: always`; `probes.enabled: true`
+- `UrlShortenerControllerTest.kt` — adds `@MockkBean(relaxed = true) MeterRegistry` for the web slice test
+
+**All 7 required tests pass:** counter delta check, cardinality check (no `shortCode` tag), correlation ID present, correlation ID echoed, `/actuator/health` → 200, `/actuator/env` → 404, custom DB health indicator UP.

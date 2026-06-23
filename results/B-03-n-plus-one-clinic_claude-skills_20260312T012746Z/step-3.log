@@ -1,0 +1,15 @@
+All 5 tests pass. Here's a summary of the changes made:
+
+**DTOs.kt**: Changed `lessonCount` and `enrollmentCount` in `CourseSummaryDto` from `Int` to `Long` to match JPQL `COUNT()` return type.
+
+**Repositories.kt**:
+- Added `findAllAsDto()` with JPQL constructor expression `SELECT new CourseSummaryDto(...)` using correlated subqueries — executes as **1 SQL query**
+- Added `@EntityGraph(attributePaths = ["lessons"])` on `findById` — loads lessons via JOIN FETCH in **1 SQL query**
+
+**CourseController.kt**:
+- List endpoint: now calls `courseRepository.findAllAsDto()` (1 query)
+- Detail endpoint: uses `course.lessons` from EntityGraph instead of a separate `lessonRepository` call (2 queries total: EntityGraph + enrollment count)
+
+**NPlus1DiagnosticTest.kt**:
+- Updated list endpoint threshold from ≤5 to **≤3** queries
+- Added detail endpoint test asserting **≤3** queries

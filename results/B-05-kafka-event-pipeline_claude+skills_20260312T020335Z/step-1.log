@@ -1,0 +1,12 @@
+All 11 tests pass and the build is successful. Here's what was built:
+
+**Service components:**
+- `OrderEventConsumer` — Kafka listener on `order-events` topic
+- `OrderEventProcessor` — `@Transactional` service handling ORDER_CREATED/PAID/CANCELLED, deduplication, and outbox writes atomically
+- `OutboxPublisher` — `@Scheduled` every 5s, polls unpublished outbox entries and publishes to `processing-results`
+- `KafkaConfig` — Exponential backoff (1s, 2s, 4s) with `DeadLetterPublishingRecoverer` → `order-events-dlq`, no retry on deserialization errors
+- `OrderEventMetrics` — Micrometer counters: `order_events_processed_total`, `order_events_duplicates_total`, `order_events_dlq_total`
+
+**Tests (11 total, all passing):**
+- 5 unit tests (MockK): ORDER_CREATED, ORDER_PAID, ORDER_CANCELLED, cancel-when-paid rejection, duplicate detection
+- 6 integration tests (`@EmbeddedKafka` + Awaitility): ORDER_CREATED flow, duplicate skip, ORDER_PAID update, poison message → DLQ, outbox row created, metrics incremented

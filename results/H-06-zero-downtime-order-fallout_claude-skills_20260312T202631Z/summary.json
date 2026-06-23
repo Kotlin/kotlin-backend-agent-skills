@@ -1,0 +1,25 @@
+{
+  "benchmark": "H-06-zero-downtime-order-fallout",
+  "mode": "claude-skills",
+  "timestamp": "20260312T203628Z",
+  "agent_runs": [
+    {
+  "exit_code": 0,
+  "timed_out": false,
+  "workspace_changed": true,
+  "elapsed_seconds": 410,
+  "status": "changed"
+}
+  ],
+  "steps": [
+    {
+  "benchmark": "H-06-zero-downtime-order-fallout",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.MapBrS/workspace",
+  "step": "1",
+  "passed": 15,
+  "failed": 4,
+  "total": 19,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Visible tests","status":"PASS","message":""},{"name":"A1 rollout keeps legacy and new address columns","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.MigrationCompatibilityHiddenTest.bothShippingAndDeliveryColumnsShouldExist""},{"name":"A2 legacy warehouse read still works for seeded data","status":"PASS","message":""},{"name":"A3 patched orders write both address columns","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.MigrationCompatibilityHiddenTest.patchedOrderShouldWriteBothLegacyAndNewAddressColumns""},{"name":"B1 omitted fields preserve existing values","status":"PASS","message":""},{"name":"B2 explicit null clears notes","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.PatchSemanticsHiddenTest.explicitNullShouldClearNotes""},{"name":"B3 explicit null clears customer reference only","status":"FAIL","message":"Command failed: bash "$BENCHMARK_DIR/eval-hidden.sh" "$SOLUTION_DIR" "com.example.orderfallout.hidden.PatchSemanticsHiddenTest.explicitNullShouldClearCustomerReferenceWithoutTouchingAddress""},{"name":"C1 failed patch does not publish outbox event","status":"PASS","message":""},{"name":"C2 failed patch still records failure audit","status":"PASS","message":""},{"name":"C3 successful patch publishes one outbox event","status":"PASS","message":""},{"name":"D1 repeated summary reads reuse the cached object","status":"PASS","message":""},{"name":"D2 successful patch refreshes stale summary content","status":"PASS","message":""},{"name":"D3 cache entry is updated after a successful patch","status":"PASS","message":""},{"name":"E1 valid forward status transition succeeds","status":"PASS","message":""},{"name":"E2 backward status transition is rejected","status":"PASS","message":""},{"name":"E3 non-status patch on fulfilling order succeeds","status":"PASS","message":""},{"name":"F1 successful patch creates exactly one notification","status":"PASS","message":""},{"name":"F2 failed patch does not create notification","status":"PASS","message":""}]
+}
+  ]
+}

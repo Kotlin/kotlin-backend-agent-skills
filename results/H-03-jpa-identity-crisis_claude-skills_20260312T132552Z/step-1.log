@@ -1,0 +1,9 @@
+All tests pass. Here's a summary of what was fixed:
+
+| Test | Root Cause | Fix |
+|------|-----------|-----|
+| `entityShouldRemainInSetAfterMutation` | `Author` was `data class` — `hashCode()` based on mutable `name` field broke `HashSet` lookup | Converted to regular class with `hashCode()` based on `id` |
+| `toStringShouldNotTriggerLazyLoad` | `toString()` included `posts` field, triggering lazy load outside transaction | Removed `posts` from `toString()` |
+| `addPostShouldSyncBothSides` | `addPost` never set `post.author = author` — only added to collection | Set both sides of the bidirectional relationship |
+| `removePostShouldDeleteFromDb` | `@OneToMany` lacked `orphanRemoval = true` — removing from collection didn't delete | Added `orphanRemoval = true` |
+| `findAllAuthorsShouldNotCauseNPlusOne` | `findAll()` + lazy `posts` access = N+1 queries | Added `findAllWithPosts()` with `JOIN FETCH` query |

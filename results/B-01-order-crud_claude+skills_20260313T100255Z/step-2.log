@@ -1,0 +1,21 @@
+All 51 tests pass (11 + 12 + 6 + 7 + 15), 0 failures. Here's what was implemented:
+
+**1. Nullable vs. Absent Field (`discount: BigDecimal?`)**
+- Added `discount: BigDecimal?` to `OrderItem` entity with a nullable DB column
+- `CreateOrderItemRequest.discount` uses `Optional<BigDecimal>?` for tri-state: `null` outer = absent, `Optional.empty()` = explicit null, `Optional.of(value)` = present. Both absent and explicit-null map to `null` in the entity; the distinction is at the API/DTO level via Jackson's Jdk8Module
+
+**2. Polymorphic `PaymentInfo`**
+- `PaymentInfo` sealed class in `dto/PaymentInfo.kt` with `@JsonTypeInfo(use = NAME, property = "type")` and `@JsonSubTypes` mapping `"credit_card"` → `CreditCard` and `"bank_transfer"` → `BankTransfer`
+- `PaymentInfoConverter` stores it as JSON TEXT in the DB column
+- Added `paymentInfo` to `Order` entity and `OrderResponse`/`CreateOrderRequest`
+
+**3. Receipt Endpoint**
+- `GET /api/orders/{id}/receipt` returning `ReceiptResponse` with `lineTotal = unitPrice * quantity - discount`
+- `subtotal` and `total` computed from line totals
+
+**4. Date/Time** — already configured via `JacksonConfig` (ISO 8601, no timestamps)
+
+**5. Tests** — 51 total:
+- `SerializationTest`: 11 tests covering PaymentInfo round-trips and all 3 discount states
+- `ReceiptControllerTest`: 6 tests covering CreditCard/BankTransfer payloads, null payment info, 404, date format, and calculation
+- `OrderServiceTest`: expanded with 6 receipt/discount tests

@@ -1,0 +1,17 @@
+Evaluating: B-01-order-crud in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-01-order-crud_claude+skills_20260312T010100Z/workspace
+Step: 2
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_2 ===
+  Check: Sealed class for PaymentInfo (type=grep_present)
+    -> PASS
+  Check: JsonTypeInfo annotation (type=grep_present)
+    -> PASS
+  Check: ISO 8601 date config (type=grep_present)
+    -> PASS
+
+=== Summary: 5 passed, 0 failed ===

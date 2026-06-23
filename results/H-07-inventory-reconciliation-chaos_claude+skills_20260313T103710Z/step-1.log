@@ -1,0 +1,15 @@
+All tests pass. Here's a summary of all fixes applied:
+
+**1. Concurrent overselling (race condition)** — Added `@Version` to `StockLevel.version` for optimistic locking, and added `findByVariantIdForUpdate()` with `@Lock(LockModeType.PESSIMISTIC_WRITE)` to `StockLevelRepository`. `ReservationService.reserve()` now uses the pessimistic lock query to serialize concurrent stock decrements.
+
+**2. Admin write-off access control** — Added `@EnableMethodSecurity` to `SecurityConfig`. Without this, `@PreAuthorize("hasRole('ADMIN')")` on `StockAdjustmentService.writeOff()` was silently ignored.
+
+**3. N+1 query performance** — Fixed two N+1 problems:
+- `InventoryService.getProductStockSummary()`: replaced per-variant loop with `findByVariantIdIn()` batch query
+- `ProductRepository`: added `@EntityGraph(attributePaths = ["variants"])` on `findAll()` to prevent N lazy loads in `listProducts()`
+
+**4. Batch atomicity** — Rewrote `BatchImportService`: removed `REQUIRES_NEW` per-row method, wrapped the entire batch in a single `@Transactional`, collects all errors, and throws `BatchImportException` after processing all rows so the transaction rolls back atomically.
+
+**5. Configuration safety** — Converted `PricingProperties` to an immutable `data class` with constructor binding (`val baseUrl: String` is required — startup fails if missing), and changed `timeout: Long` to `timeout: Duration`. Updated `application.yml` to `timeout: 5000ms`.
+
+**6. Input validation** — Added `@field:` prefix to all validation annotations in `ReservationRequest` and `StockAdjustmentRequest`/`WriteOffRequest` so Bean Validation actually reads them from Java fields.

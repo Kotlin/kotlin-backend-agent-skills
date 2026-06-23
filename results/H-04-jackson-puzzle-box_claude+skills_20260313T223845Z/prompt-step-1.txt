@@ -1,0 +1,11 @@
+IMPORTANT: You are running in non-interactive benchmark mode. Implement the solution DIRECTLY — do NOT propose approaches, do NOT ask for confirmation, do NOT brainstorm alternatives. Write all code files immediately. The project must compile and tests must pass.
+
+The automated evaluation found issues. Fix them:\n\n{
+  "benchmark": "H-04-jackson-puzzle-box",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.v75J0e/workspace",
+  "step": "1",
+  "passed": 11,
+  "failed": 1,
+  "total": 12,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Verification test class exists","status":"PASS","message":""},{"name":"No @Disabled annotations remain","status":"PASS","message":""},{"name":"Kotlin data class deserialization test exists","status":"PASS","message":""},{"name":"Sealed class deserialization test exists","status":"PASS","message":""},{"name":"Instant ISO format test exists","status":"PASS","message":""},{"name":"Tri-state PATCH test exists","status":"PASS","message":""},{"name":"Enum deserialization test exists","status":"PASS","message":""},{"name":"KotlinModule registered","status":"FAIL","message":"Pattern not found: KotlinModule\|jackson-module-kotlin"},{"name":"JsonTypeInfo annotation present","status":"PASS","message":""},{"name":"JavaTimeModule registered","status":"PASS","message":""}]
+}\n\nFix the failing checks and ensure all tests pass.

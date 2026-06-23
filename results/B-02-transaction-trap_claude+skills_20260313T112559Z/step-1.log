@@ -1,0 +1,21 @@
+All 9 tests pass (4 integration + 5 unit), 0 failures, 0 errors.
+
+Here's a summary of what was built:
+
+## Structure
+
+**Entities**
+- `Account` — id, ownerName, balance, `@Version` for optimistic locking; proper non-`data class` with ID-based equality
+- `TransferLog` + `TransferStatus` enum — stores transfer outcomes with optional reason
+
+**Services**
+- `TransferLogPersistenceService` — saves logs with `@Transactional(REQUIRES_NEW)` so FAILED logs survive any outer rollback
+- `TransferService` — core business logic:
+  - `transfer()` — `@Transactional` + `@Retryable(ObjectOptimisticLockingFailureException)` with 3 retries; insufficient funds saves FAILED log independently, success saves SUCCESS log within main transaction
+  - `batchTransfer()` — uses self-injection (`@Lazy @Autowired lateinit var self`) to call `transfer()` through the proxy so each gets its own transaction; catches exceptions per-transfer to ensure isolation
+
+**REST API** — `POST /api/transfers`, `POST /api/transfers/batch`, `GET /api/accounts/{id}`
+
+**Tests (9 total, all passing)**
+- Unit: successful transfer, insufficient funds, zero/negative amount, missing account
+- Integration: FAILED log persists after failed transfer, batch of 3 where #2 fails (others succeed), basic success flow, optimistic locking version conflict detection

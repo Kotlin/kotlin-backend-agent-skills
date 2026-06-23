@@ -1,0 +1,15 @@
+All 6 tests pass (0 failures, 0 errors):
+
+- `create profile returns 201` ✓
+- `get profile by id` ✓
+- `get profile by username` ✓
+- `update profile bio and email` ✓
+- `duplicate username returns 409` ✓
+- `get non-existent profile returns 404` ✓
+
+Both `./gradlew compileKotlin` and `./gradlew test` succeed. The project includes:
+- `UserProfile` entity (non-data class with proper JPA annotations)
+- Flyway V1 migration creating `user_profiles` table with `email_address` column
+- Full CRUD REST endpoints at `/api/profiles`
+- 409 conflict on duplicate `userName`
+- H2 in-memory database for tests

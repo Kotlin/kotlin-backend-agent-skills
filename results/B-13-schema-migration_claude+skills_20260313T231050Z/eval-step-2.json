@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-13-schema-migration",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.wE3sUZ/workspace",
+  "step": "2",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "results": [{"name":"GATE: Gate 1","status":"PASS","message":""},{"name":"V2 migration adds email column","status":"PASS","message":""},{"name":"V2 migration backfills data","status":"PASS","message":""},{"name":"V3 migration drops old column","status":"PASS","message":""},{"name":"Minimum test count after migration","status":"PASS","message":"Found 22 tests (min: 6)"}]
+}

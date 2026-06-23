@@ -1,0 +1,13 @@
+All tests pass. Here's a summary of the 6 bugs fixed:
+
+1. **Legacy shipping address** (`OrderRepository.kt`): Changed native query from `shipping_address` to `delivery_address` to match the V2 migration rename.
+
+2. **Stale summary cache** (`OrderSummaryService.kt`): Replaced the broken self-invocation pattern (`evictSummary()` + `getSummary()`) with `@CachePut` on `refreshSummary()`, which directly writes to the cache without going through a proxy. The old approach bypassed Spring AOP so neither `@CacheEvict` nor `@Cacheable` actually executed.
+
+3. **Failed patches in outbox feed** (`OutboxService.kt`): Changed `REQUIRES_NEW` → `REQUIRED` so the outbox event commits together with the main transaction and rolls back on failure.
+
+4. **Missing failure audit records** (`AuditService.kt`): Changed `recordFailure()` to `REQUIRES_NEW` so it commits independently even when the main transaction is rolling back.
+
+5. **Backward status transitions allowed** (`StatusTransitionValidator.kt`): Implemented ordinal-based forward-only validation — throws `IllegalArgumentException` if `newStatus.ordinal <= currentStatus.ordinal`. This allows DRAFT→FULFILLING (as the smoke test requires) while blocking CONFIRMED→DRAFT, FULFILLING→CONFIRMED, etc.
+
+6. **Notifications for failed patches** (`OrderService.kt`): Moved validation before all side effects, then moved `publishEvent` (and `publishOrderPatched`) to after the save. Notifications are now only created when the order was successfully saved.

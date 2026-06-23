@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-01-order-crud",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.hz2dvW/workspace",
+  "step": "1",
+  "passed": 7,
+  "failed": 0,
+  "total": 7,
+  "results": [{"name":"GATE: Gate 1","status":"PASS","message":""},{"name":"No data class for entities","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"Field validation targets","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 25 tests (min: 8)"}]
+}

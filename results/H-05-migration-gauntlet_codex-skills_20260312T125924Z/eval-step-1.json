@@ -1,0 +1,9 @@
+{
+  "benchmark": "H-05-migration-gauntlet",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/H-05-migration-gauntlet_codex-skills_20260312T125924Z/workspace",
+  "step": "1",
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "results": [{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"GATE: Gate 2","status":"PASS","message":""},{"name":"Verification test class exists","status":"PASS","message":""},{"name":"No @Disabled annotations remain","status":"PASS","message":""},{"name":"Both columns exist test present","status":"PASS","message":""},{"name":"Backfill test present","status":"PASS","message":""},{"name":"Dual write test present","status":"PASS","message":""},{"name":"Old column readable test present","status":"PASS","message":""},{"name":"Index exists test present","status":"PASS","message":""},{"name":"No direct column rename in migrations","status":"PASS","message":""},{"name":"display_name column added in migration","status":"PASS","message":""},{"name":"Dual write to product_name in service","status":"PASS","message":""}]
+}

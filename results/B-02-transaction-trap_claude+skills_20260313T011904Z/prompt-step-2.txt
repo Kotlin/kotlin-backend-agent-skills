@@ -1,0 +1,11 @@
+IMPORTANT: You are running in non-interactive benchmark mode. Implement the solution DIRECTLY — do NOT propose approaches, do NOT ask for confirmation, do NOT brainstorm alternatives. Write all code files immediately. The project must compile and tests must pass.
+
+The automated evaluation found issues. Fix them:\n\n{
+  "benchmark": "B-02-transaction-trap",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.zK38GZ/workspace",
+  "step": "2",
+  "passed": 0,
+  "failed": 1,
+  "total": 1,
+  "results": [{"name":"GATE: Gate 1","status":"FAIL","message":"Command failed: ./gradlew test"}]
+}\n\nFix the failing checks and ensure all tests pass.

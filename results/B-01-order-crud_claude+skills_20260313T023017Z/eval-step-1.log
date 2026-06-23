@@ -1,0 +1,21 @@
+Evaluating: B-01-order-crud in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.ytqsmp/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Gate 1 (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: No data class for entities (type=grep_absent)
+    -> PASS
+  Check: Kotlin Spring plugin present (type=grep_present)
+    -> PASS
+  Check: Kotlin JPA plugin present (type=grep_present)
+    -> PASS
+  Check: Field validation targets (type=grep_present)
+    -> PASS
+  Check: No double-bang operators (type=grep_absent)
+    -> PASS
+  Check: Minimum test count (type=test_count_min)
+    -> PASS (29 >= 8)
+
+=== Summary: 7 passed, 0 failed ===

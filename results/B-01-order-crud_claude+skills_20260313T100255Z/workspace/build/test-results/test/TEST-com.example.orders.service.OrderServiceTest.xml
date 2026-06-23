@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.orders.service.OrderServiceTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-03-13T10:20:09" hostname="NVC01113" time="0.04">
+  <properties/>
+  <testcase name="should throw OrderCancellationException when order is SHIPPED()" classname="com.example.orders.service.OrderServiceTest" time="0.022"/>
+  <testcase name="should calculate receipt correctly with discount()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should create order with null discount from absent Optional()" classname="com.example.orders.service.OrderServiceTest" time="0.003"/>
+  <testcase name="should create order with discount from Optional value()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should throw OrderCancellationException when order is already CANCELLED()" classname="com.example.orders.service.OrderServiceTest" time="0.0"/>
+  <testcase name="should calculate receipt correctly without discount()" classname="com.example.orders.service.OrderServiceTest" time="0.0"/>
+  <testcase name="should cancel order in CONFIRMED status()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should calculate receipt with multiple items correctly()" classname="com.example.orders.service.OrderServiceTest" time="0.0"/>
+  <testcase name="should create order with items()" classname="com.example.orders.service.OrderServiceTest" time="0.003"/>
+  <testcase name="should throw OrderNotFoundException when order does not exist()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should cancel order in CREATED status()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should throw OrderNotFoundException for receipt when order does not exist()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <testcase name="should return order when it exists()" classname="com.example.orders.service.OrderServiceTest" time="0.0"/>
+  <testcase name="should throw OrderCancellationException when order is DELIVERED()" classname="com.example.orders.service.OrderServiceTest" time="0.0"/>
+  <testcase name="should throw OrderNotFoundException when cancelling non-existent order()" classname="com.example.orders.service.OrderServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,27 @@
+All 9 tests pass (2 concurrent + 7 original). Here's a summary of everything implemented:
+
+---
+
+## Implementation Summary
+
+### 1. Immediate Mitigation
+**Disable the flash sale via feature flag.** This takes <1 minute vs 8–20 min for rollback/code fix, with zero risk of losing other changes in v2.14.0.
+
+### 2. Root Cause
+With 100 concurrent writers on the same row: all read `version=V`, only 1 can commit to `V+1`, and the other 99 get `ObjectOptimisticLockingFailureException`. At ~100 threads, this produces ~47% failure rate. Testing used sequential requests and different product rows — never simulated this specific contention pattern.
+
+### 3. Fix Option A — Retry (`reserveWithRetry`)
+Each attempt runs in its own `TransactionTemplate` (no `@Transactional` on the method — that would keep a single stale transaction across all sleeps). Retries 3 times with 100/200/400ms + 0–50ms jitter. Exhausted retries → HTTP 409 Conflict.
+
+### 4. Fix Option B — Pessimistic Locking (`reservePessimistic`)
+New repository method with `@Lock(PESSIMISTIC_WRITE)` + `@QueryHints(lock.timeout=3000)` serializes access via `SELECT ... FOR UPDATE`. Zero conflicts at cost of serialized throughput.
+
+Both options exposed via `POST /api/products/{id}/reserve?pessimistic=true|false`.
+
+### 5. Load Test (`ConcurrentReservationTest`)
+Two tests using real HTTP server (`RANDOM_PORT` + `TestRestTemplate`) with `CountDownLatch` for synchronized burst:
+- **Pessimistic**: all 50 succeed, `reservedQuantity == 50`
+- **Retry**: proves no data corruption — `reservedQuantity == successCount` exactly
+
+### 6. Postmortem (`POSTMORTEM.md`)
+Full timeline, impact analysis, root cause explanation, what went well/wrong, and 5 action items with owners and due dates.

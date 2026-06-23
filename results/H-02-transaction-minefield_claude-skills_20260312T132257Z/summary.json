@@ -1,0 +1,16 @@
+{
+  "benchmark": "H-02-transaction-minefield",
+  "mode": "claude-skills",
+  "timestamp": "20260312T132552Z",
+  "steps": [
+    {
+  "benchmark": "H-02-transaction-minefield",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/H-02-transaction-minefield_claude-skills_20260312T132257Z/workspace",
+  "step": "1",
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "results": [{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"GATE: Gate 2","status":"PASS","message":""},{"name":"Verification test class exists","status":"PASS","message":""},{"name":"No @Disabled annotations remain","status":"PASS","message":""},{"name":"Rollback on private method test exists","status":"PASS","message":""},{"name":"Audit log independence test exists","status":"PASS","message":""},{"name":"Optimistic locking test exists","status":"PASS","message":""},{"name":"Transfer atomicity test exists","status":"PASS","message":""},{"name":"@Version annotation present","status":"PASS","message":""},{"name":"REQUIRES_NEW propagation present","status":"PASS","message":""},{"name":"No data class for Payment entity","status":"PASS","message":""},{"name":"No data class for AuditLog entity","status":"PASS","message":""}]
+}
+  ]
+}

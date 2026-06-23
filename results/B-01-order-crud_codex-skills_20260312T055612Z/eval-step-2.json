@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-01-order-crud",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-01-order-crud_codex-skills_20260312T055612Z/workspace",
+  "step": "2",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Sealed class for PaymentInfo","status":"PASS","message":""},{"name":"JsonTypeInfo annotation","status":"PASS","message":""},{"name":"ISO 8601 date config","status":"PASS","message":""}]
+}

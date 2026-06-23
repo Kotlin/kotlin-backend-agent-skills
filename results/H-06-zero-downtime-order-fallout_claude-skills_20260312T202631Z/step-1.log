@@ -1,0 +1,13 @@
+All tests pass. Here's a summary of the 6 fixes applied:
+
+1. **`OrderService.kt`** - Moved `outboxService.publishOrderPatched()` and `applicationEventPublisher.publishEvent()` to AFTER the successful `save()`, so failed patches no longer create outbox events or notifications.
+
+2. **`AuditService.kt`** - Changed `recordFailure` to `@Transactional(propagation = Propagation.REQUIRES_NEW)` so failure audit records commit independently and aren't rolled back with the failing main transaction.
+
+3. **`StatusTransitionValidator.kt`** - Implemented real transition validation: rejects any transition where `newStatus.ordinal < currentStatus.ordinal` (prevents backwards moves like CONFIRMED → DRAFT or FULFILLING → CONFIRMED).
+
+4. **`OrderSummaryService.kt`** - Replaced the broken self-invocation pattern (`evictSummary` + `getSummary`) with `@CachePut` on `refreshSummary`, which bypasses Spring AOP self-invocation limitations and always stores fresh data in the cache.
+
+5. **`OrderRepository.kt`** - Fixed the native query from `shipping_address` to `delivery_address` to match the V2 migration rename, restoring the legacy warehouse integration.
+
+6. **`OrderPatchApplier.kt`** - The `?:` (null-coalescing) logic was already correct for partial updates; no change needed.

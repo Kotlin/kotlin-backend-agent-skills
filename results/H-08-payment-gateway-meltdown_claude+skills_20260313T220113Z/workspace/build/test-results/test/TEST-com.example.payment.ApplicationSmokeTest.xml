@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.payment.ApplicationSmokeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-03-13T22:05:40.452Z" hostname="NVC01113" time="2.094">
+  <properties/>
+  <testcase name="application context loads()" classname="com.example.payment.ApplicationSmokeTest" time="0.258"/>
+  <system-out><![CDATA[23:05:40.503 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.payment.ApplicationSmokeTest]: ApplicationSmokeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:05:40.613 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.payment.PaymentApplication for test class com.example.payment.ApplicationSmokeTest
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-13T23:05:40.736+01:00  INFO 78320 --- [    Test worker] c.example.payment.ApplicationSmokeTest   : Starting ApplicationSmokeTest using Java 17.0.5 with PID 78320 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.Ft8daY/workspace)
+2026-03-13T23:05:40.736+01:00  INFO 78320 --- [    Test worker] c.example.payment.ApplicationSmokeTest   : No active profile set, falling back to 1 default profile: "default"
+2026-03-13T23:05:40.970+01:00  INFO 78320 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-13T23:05:40.988+01:00  INFO 78320 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 15 ms. Found 1 JPA repository interface.
+2026-03-13T23:05:41.211+01:00  INFO 78320 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-13T23:05:41.271+01:00  INFO 78320 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:testdb user=SA
+2026-03-13T23:05:41.272+01:00  INFO 78320 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-13T23:05:41.289+01:00  INFO 78320 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:testdb (H2 2.2)
+2026-03-13T23:05:41.293+01:00  WARN 78320 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-13T23:05:41.299+01:00  INFO 78320 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-03-13T23:05:41.300+01:00  INFO 78320 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.004s)
+2026-03-13T23:05:41.302+01:00  INFO 78320 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-03-13T23:05:41.318+01:00  INFO 78320 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-03-13T23:05:41.320+01:00  INFO 78320 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create payments"
+2026-03-13T23:05:41.330+01:00  INFO 78320 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "PUBLIC", now at version v1 (execution time 00:00.003s)
+2026-03-13T23:05:41.365+01:00  INFO 78320 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-13T23:05:41.388+01:00  INFO 78320 --- [    Test worker] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.2.Final
+2026-03-13T23:05:41.399+01:00  INFO 78320 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-13T23:05:41.486+01:00  INFO 78320 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-13T23:05:41.717+01:00  INFO 78320 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-13T23:05:41.723+01:00  INFO 78320 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T23:05:41.945+01:00  WARN 78320 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-13T23:05:41.957+01:00  WARN 78320 --- [    Test worker] o.s.security.core.userdetails.User       : User.withDefaultPasswordEncoder() is considered unsafe for production and is only intended for sample applications.
+2026-03-13T23:05:42.028+01:00  INFO 78320 --- [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name userDetailsService
+2026-03-13T23:05:42.142+01:00  INFO 78320 --- [    Test worker] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@71c45428, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@28516b2d, org.springframework.security.web.context.SecurityContextHolderFilter@4d619aa0, org.springframework.security.web.header.HeaderWriterFilter@5a6dd1e7, org.springframework.web.filter.CorsFilter@2c7fb24c, org.springframework.security.web.authentication.logout.LogoutFilter@3637e628, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@4e22fdc0, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@78181f7f, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@5269aa68, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@20309365, org.springframework.security.web.access.ExceptionTranslationFilter@11b26693, org.springframework.security.web.access.intercept.AuthorizationFilter@2c5157c9]
+2026-03-13T23:05:42.281+01:00  INFO 78320 --- [    Test worker] c.example.payment.ApplicationSmokeTest   : Started ApplicationSmokeTest in 1.623 seconds (process running for 2.068)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

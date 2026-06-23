@@ -1,0 +1,18 @@
+Everything compiles and all tests pass. Here's a summary of what was built:
+
+**Project structure:**
+- `build.gradle.kts` — Spring Boot 3.2.5, Kotlin 1.9.25, H2, Flyway, MockK, SpringMockK
+- `gradle.properties` — pins `JAVA_HOME` to JDK 17 (required because the system default JDK 25 isn't supported by Kotlin 1.9.25)
+
+**Main sources:**
+- `ShortUrl.kt` — JPA entity (regular class, not `data class`, with explicit `equals`/`hashCode`)
+- `ShortUrlRepository.kt` — Spring Data JPA repository
+- `ShortCodeGenerator.kt` — generates 6-character alphanumeric random codes
+- `UrlShortenerService.kt` — business logic with collision-safe code generation, click counting, stats
+- `UrlShortenerController.kt` — `POST /api/urls`, `GET /{shortCode}` (302 redirect), `GET /api/urls/{shortCode}/stats`
+- `V1__create_short_url_table.sql` — Flyway migration
+
+**Tests:**
+- `ShortCodeGeneratorTest` (unit) — verifies length = 6 and alphanumeric only
+- `UrlShortenerControllerTest` (`@WebMvcTest`) — verifies all endpoint contracts including 404s
+- `UrlShortenerIntegrationTest` (`@SpringBootTest`) — create → redirect → stats shows `clickCount=1`

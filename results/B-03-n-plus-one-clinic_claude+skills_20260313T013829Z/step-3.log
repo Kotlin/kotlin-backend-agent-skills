@@ -1,0 +1,15 @@
+All 11 tests pass (7 integration + 4 N+1 detection), 0 failures.
+
+Here's a summary of what was implemented:
+
+### Changes made
+
+**`Dtos.kt`** — Added `CourseSummaryDto` data class with `lessonCount: Long` and `enrollmentCount: Long` for use in the JPQL constructor expression.
+
+**`CourseRepository.kt`** — Two key changes:
+1. `findAllSummaries()` now uses `SELECT new com.example.coursecatalog.dto.CourseSummaryDto(c.id, c.title, c.category, c.instructor, (SELECT COUNT(l)...), (SELECT COUNT(e)...)) FROM Course c` — a single JPQL query with correlated subqueries, replacing the old interface projection
+2. Added `@EntityGraph(attributePaths = ["lessons"]) override fun findById(id: Long): Optional<Course>` — loads lessons eagerly via JOIN so `course.lessons` access in `getCourse()` doesn't trigger a lazy-load query
+
+**`N1QueryDetectionTest.kt`** — Updated list threshold from <= 5 to **<= 3**, and added two new tests for the detail endpoint (`GET /api/courses/{id}`) asserting <= 3 queries.
+
+**`CourseService.kt`** — No changes needed: `listCourses()` already worked with the new DTO (same field names), and `getCourse()` already calls `findById()` which now has `@EntityGraph`.

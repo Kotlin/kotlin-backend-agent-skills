@@ -1,0 +1,19 @@
+All 7 tests pass with 0 failures. Here's a summary of what was built:
+
+**Project structure:**
+- `build.gradle.kts` — Spring Boot 3.3.4, Kotlin 1.9.25, JPA/Flyway/H2/Validation plugins
+- `V1__create_user_profiles.sql` — Flyway migration creating `user_profiles` table with `id`, `user_name`, `email_address`, `bio`, `created_at`
+- `UserProfile` entity — regular class (not data class), proper `equals`/`hashCode` by id
+- `UserProfileRepository` — Spring Data JPA with `findByUserName` and `existsByUserName`
+- `UserProfileService` — transactional CRUD with duplicate username check
+- `UserProfileController` — `POST /api/profiles`, `GET /api/profiles/{id}`, `GET /api/profiles?username=`, `PUT /api/profiles/{id}`
+- `GlobalExceptionHandler` — maps `UserProfileNotFoundException` → 404, `UserNameAlreadyExistsException` → 409
+
+**Tests (7/7 passing):** create returns 201, get by id, get by id 404, find by username, find by username 404, update profile, duplicate username returns 409.
+The issue was that the system's default JDK is version 25, but Kotlin 1.9.25 has a regex in `JavaVersion.parse()` that doesn't handle two-digit JDK major versions. The project correctly targets JDK 17, and with `JAVA_HOME` pointing to the JDK 17 installation, all tests pass successfully.
+
+The project itself was well-implemented with:
+- Non-`data class` JPA entity with proper `equals`/`hashCode`
+- `@field:` validation targets on DTOs  
+- `kotlin("plugin.spring")` and `kotlin("plugin.jpa")` in the build
+- Correct Flyway migration matching the entity schema

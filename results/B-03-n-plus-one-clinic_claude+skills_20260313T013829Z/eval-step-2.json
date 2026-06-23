@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-03-n-plus-one-clinic",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.L8bI9W/workspace",
+  "step": "2",
+  "passed": 1,
+  "failed": 0,
+  "total": 1,
+  "results": [{"name":"GATE: Gate 1","status":"PASS","message":""}]
+}

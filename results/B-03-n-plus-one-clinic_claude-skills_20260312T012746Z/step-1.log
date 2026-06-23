@@ -1,0 +1,19 @@
+All 3 tests pass: `tests="3" skipped="0" failures="0" errors="0"`.
+
+The project is complete and all tests pass:
+
+- **`GET /api/courses`** — returns 50 courses each with `lessonCount=10` and `enrollmentCount=20` ✓
+- **`GET /api/courses/{id}`** — returns lessons ordered by `orderIndex` ✓  
+- **`GET /api/courses/{id}/students`** — returns paginated results (20 total, 2 pages of 10) ✓
+
+Key design decisions:
+- Used a JPQL projection query (`CourseSummaryProjection`) to get lesson/enrollment counts in a single query without N+1
+- JPA entities are regular classes (not `data class`) with manual `equals`/`hashCode` per Kotlin+JPA rules
+- Flyway V1 creates schema, V2 seeds 50 courses × 10 lessons × 20 enrollments via bulk INSERT statements
+- Java 17 toolchain configured in `build.gradle.kts` to handle the Java 25 runtime environment
+Both compilation and tests pass. The fix involved:
+
+1. Upgrading Kotlin from `1.9.24` to `2.0.21` in `build.gradle.kts`
+2. Adding `gradle.properties` with:
+   - `org.gradle.java.home` pointing to JDK 17 (the Kotlin 2.0.x compiler's IntelliJ component couldn't parse Java version "25.0.2")
+   - `kotlin.compiler.execution.strategy=in-process` to avoid the Kotlin compiler daemon picking up the system JDK 25

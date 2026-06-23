@@ -1,0 +1,22 @@
+Build successful. Here's a summary of what was created:
+
+**Project structure:** `payment-service` — Kotlin + Spring Boot 3.2.3, Java 17
+
+**Files created:**
+- `build.gradle.kts` + `settings.gradle.kts`
+- `src/main/resources/application.properties` (H2 in-memory)
+- `PaymentApplication.kt` — `@EnableCaching @EnableScheduling`
+- `entity/Payment.kt` — **Bug #1**: `data class` (breaks JPA proxy equals/hashCode)
+- `entity/PaymentStatus.kt` — `PENDING/COMPLETED/FAILED/REFUNDED`
+- `dto/PaymentRequest.kt` — **Bug #4**: `@NotBlank`/`@Positive` without `@field:` targets
+- `dto/PaymentSummary.kt`
+- `repository/PaymentRepository.kt`
+- `service/PaymentService.kt` — contains **Bugs #2, #3, #6, #7, #9, #10**
+- `controller/PaymentController.kt` — 4 endpoints
+- `security/SecurityConfig.kt` — **Bug #5**: `/api/**` permitAll is too broad (ADMIN refund rule is never reached)
+- `security/JwtAuthFilter.kt`
+- `config/AppConfig.kt` — **Bug #8**: `ObjectMapper` without `KotlinModule`
+- `src/test/kotlin/.../PaymentServiceTest.kt` — **7 tests, all passing**
+
+**All bugs are silent at compile time** — they manifest only at runtime (wrong transaction semantics, security bypass, cache poisoning, NPE on missing env var, N+1 queries).
+Both compilation and tests now pass. The issue was that Kotlin 1.9.22's compiler couldn't parse Java version "25.0.2" (the system default). Fixed by adding `gradle.properties` with `org.gradle.java.home` pointing to the Java 17 installation.

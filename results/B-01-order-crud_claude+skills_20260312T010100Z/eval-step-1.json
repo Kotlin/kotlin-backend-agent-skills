@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-01-order-crud",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-01-order-crud_claude+skills_20260312T010100Z/workspace",
+  "step": "1",
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"No data class for entities","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"Field validation targets","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 32 tests (min: 8)"}]
+}

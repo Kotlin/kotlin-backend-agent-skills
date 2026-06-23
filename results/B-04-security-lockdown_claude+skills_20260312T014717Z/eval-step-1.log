@@ -1,0 +1,31 @@
+Evaluating: B-04-security-lockdown in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-04-security-lockdown_claude+skills_20260312T014717Z/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: Security filter chain bean (type=grep_present)
+    -> PASS
+  Check: JWT validation present (type=grep_present)
+    -> PASS
+  Check: Custom auth entry point (type=grep_present)
+    -> PASS
+  Check: Minimum security tests (type=test_count_min)
+    -> PASS (13 >= 12)
+  Check: CORS configuration (type=grep_present)
+    -> PASS
+  Check: No data class for entities (type=grep_absent)
+    -> PASS
+  Check: Kotlin Spring plugin present (type=grep_present)
+    -> PASS
+  Check: Kotlin JPA plugin present (type=grep_present)
+    -> PASS
+  Check: Field validation targets (type=grep_present)
+    -> PASS
+  Check: No double-bang operators (type=grep_absent)
+    -> PASS
+
+=== Summary: 12 passed, 0 failed ===

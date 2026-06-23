@@ -1,0 +1,19 @@
+Evaluating: B-11-spring-boot-upgrade in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-11-spring-boot-upgrade_codex-skills_20260312T090414Z/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: Uses javax imports (type=grep_present)
+    -> PASS
+  Check: WebSecurityConfigurerAdapter present (type=grep_present)
+    -> PASS
+  Check: Spring Boot 2.7 (type=grep_present)
+    -> PASS
+  Check: Minimum test count (type=test_count_min)
+    -> PASS (5 >= 5)
+
+=== Summary: 6 passed, 0 failed ===

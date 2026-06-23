@@ -1,0 +1,15 @@
+All tests pass. Here's a summary of the 6 bugs fixed:
+
+1. **Legacy warehouse query** (`OrderRepository.kt`): `findLegacyShippingAddress` queried `shipping_address` which was renamed to `delivery_address` in V2. Updated query to use `delivery_address`.
+
+2. **Status transition validator was a no-op** (`StatusTransitionValidator.kt`): `validate()` just called `OrderStatus.valueOf(newStatus.name)` (always succeeds). Now enforces forward-only transitions by comparing ordinals, blocking backwards moves like CONFIRMED → DRAFT.
+
+3. **Outbox committed before main transaction** (`OutboxService.kt`): Changed `REQUIRES_NEW` to `REQUIRED` so the outbox event participates in the same transaction. Failed patches no longer produce stale outbox entries.
+
+4. **Notifications created for failed patches** (`NotificationService.kt`): Changed `@EventListener` to `@TransactionalEventListener(phase = AFTER_COMMIT)`. Notifications now only fire after the main transaction successfully commits.
+
+5. **Failure audit records rolled back** (`AuditService.kt`): Changed `recordFailure` to `REQUIRES_NEW` so it commits independently even when the main transaction rolls back.
+
+6. **Summary cache self-call bypass** (`OrderSummaryService.kt`): `refreshSummary` was calling `evictSummary` and `getSummary` as self-calls, bypassing Spring's proxy so cache annotations never fired. Replaced with `@CachePut` directly on `refreshSummary` to atomically update the cached value.
+
+7. **Operation ordering** (`OrderService.kt`): Moved validation before outbox publishing, and event publishing after save — ensuring side effects only occur after the patch is known to be valid.

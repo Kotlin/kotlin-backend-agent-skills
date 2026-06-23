@@ -1,0 +1,20 @@
+All 4 tests pass. The SQL log confirms the fix produces exactly **3 queries**:
+
+1. `SELECT * FROM courses` — loads all 50 courses
+2. `SELECT course_id, COUNT(*) FROM lessons GROUP BY course_id` — one aggregate row per course
+3. `SELECT course_id, COUNT(*) FROM enrollments GROUP BY course_id` — one aggregate row per course
+
+**Summary of changes:**
+
+| File | Change |
+|---|---|
+| `application.properties` | Added Hibernate SQL logging + statistics |
+| `Repositories.kt` | Added `CourseCountProjection` + `countGroupByCourseId()` on both `LessonRepository` and `EnrollmentRepository` |
+| `CourseController.kt` | `listCourses()` now uses 3 aggregate queries joined in memory |
+| `NPlus1DiagnosticTest.kt` | New test counting SQL statements; asserts ≤ 5 (actual: 3) |
+
+**N+1 root cause:** `Course.lessons` and `Course.enrollments` are `@OneToMany(fetch = LAZY)`. A naive `findAll()` + `course.lessons.size` loop triggers 1 + 50 + 50 = **101 queries**.
+
+**Approach 1 (old `findAllWithCounts()`):** Single JOIN + GROUP BY + COUNT(DISTINCT) — 1 SQL, but the `LEFT JOIN lessons LEFT JOIN enrollments` creates a Cartesian product of 10 × 20 = 200 intermediate rows per course (10,000 total).
+
+**Approach 2 (implemented):** 3 targeted aggregate queries joined in memory — no Cartesian product, scales linearly, 3 statements measured vs ≤ 5 threshold.

@@ -1,0 +1,10 @@
+All 6 incidents are fixed. Here's a summary:
+
+| Incident | Root Cause | Fix |
+|---|---|---|
+| **Overselling on concurrent reservations** | `findByVariantId()` had no DB lock — two threads could both read sufficient stock | Added `findByVariantIdForUpdate()` with `@Lock(PESSIMISTIC_WRITE)` to `StockLevelRepository`; used it in `ReservationService.reserve()` |
+| **Admin write-off accessible to any user** | `@PreAuthorize("hasRole('ADMIN')")` was ignored — `@EnableMethodSecurity` was missing from `SecurityConfig` | Added `@EnableMethodSecurity` to `SecurityConfig` |
+| **Thousands of queries per product listing** | N+1: `findAll()` lazy-loaded variants per product; stock summary queried per-variant in a loop | Added `findAllWithVariants()` and `findByIdWithVariants()` with `LEFT JOIN FETCH`; stock summary now uses batch `findByVariantIdIn()` |
+| **Batch import partial commits** | `importRow()` used `REQUIRES_NEW` — each row committed independently before the next row ran | Removed `REQUIRES_NEW`; made `importBatch()` `@Transactional` so all rows run in one atomic transaction |
+| **Wrong pricing service silently used** | `PricingProperties` had no validation — missing/wrong config values were silently ignored at startup | Added `@Validated` + `@field:NotBlank`/`@field:Min(1)` constraints; app fails fast on misconfiguration |
+| **Invalid quantities reach service layer** | Kotlin `@Positive`/`@NotBlank`/`@Min` on constructor params default to parameter target, not field target — Hibernate Validator skips them | Changed all annotations to `@field:Positive`, `@field:NotBlank`, `@field:Min` in both `ReservationDtos.kt` and `StockAdjustmentDtos.kt` |

@@ -1,0 +1,19 @@
+All done. Here's a summary of every change made:
+
+## Migration Complete
+
+**`./gradlew compileKotlin`** — passes ✓  
+**`./gradlew test`** — all 13 tests pass ✓
+
+### Changes Made
+
+| File | Change |
+|------|--------|
+| `build.gradle.kts` | Spring Boot `2.7.18` → `3.2.5`; Kotlin `1.8.22` → `1.9.23` (all 3 Kotlin plugins) |
+| `Task.kt` | `javax.persistence.*` → `jakarta.persistence.*` |
+| `TaskController.kt` | `javax.validation.Valid` → `jakarta.validation.Valid` |
+| `CreateTaskRequest.kt` | `javax.validation.constraints.*` → `jakarta.validation.constraints.*` |
+| `SecurityConfig.kt` | Removed `WebSecurityConfigurerAdapter` inheritance; replaced with `SecurityFilterChain` `@Bean` using lambda DSL (`authorizeHttpRequests`, `requestMatchers`, `csrf { it.disable() }`, `formLogin { it.disable() }`, `httpBasic { }`) |
+| `application.properties` | Removed `spring.config.use-legacy-processing=true` and explicit `H2Dialect` properties |
+| `src/test/resources/META-INF/spring/...AutoConfigureMockMvc.imports` | **New file** — registers `SecurityConfig` to be loaded in `@WebMvcTest` context (Spring Boot 3.x no longer auto-discovers `@EnableWebSecurity` classes in `@WebMvcTest` unlike Boot 2.x) |
+| `MIGRATION_CHECKLIST.md` | **New file** — 6-item checklist documenting every change |

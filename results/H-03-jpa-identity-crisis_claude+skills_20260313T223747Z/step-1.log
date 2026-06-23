@@ -1,0 +1,19 @@
+All tests pass. Here's a summary of the fixes made:
+
+**Author.kt**
+- `data class` → `class`: prevents hash/equality changing when fields mutate
+- `equals()`: compares by `id` only (stable across field changes)
+- `hashCode()`: returns `javaClass.hashCode()` (constant — safe for mutable entities in collections)
+- `toString()`: removed `posts` reference — no longer triggers lazy loading
+- Added `orphanRemoval = true` on `@OneToMany` — ensures posts are deleted from DB when removed from collection
+
+**Post.kt**
+- `data class` → `class`: same equals/hashCode fix
+- `toString()`: no lazy references
+
+**BlogService.kt**
+- `addPost()`: added `author = author` to Post constructor — syncs the bidirectional relationship
+- `getAuthorString()`: added `@Transactional(readOnly = true)` — keeps session open for lazy loading
+
+**AuthorRepository.kt**
+- Added `@EntityGraph(attributePaths = ["posts"])` on `findAll()` — loads posts in one JOIN query instead of N separate queries

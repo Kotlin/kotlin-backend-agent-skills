@@ -1,0 +1,29 @@
+Both `compileKotlin` and `test` pass. Here's a summary of the implementation and the key lessons learned:
+
+---
+
+## What was built
+
+**`POST /api/events`** endpoint with all 7 Jackson/Kotlin serialization scenarios covered by 26 passing tests.
+
+### Key files
+
+| File | Purpose |
+|---|---|
+| `Models.kt` | `EventId` (value class), `EventSource` (enum), `EventPayload` (sealed class), `Patch<T>` (tri-state), `EventRequest`/`Event` |
+| `PatchDeserializer.kt` | Tri-state deserializer with `getAbsentValue()` / `getNullValue()` separation |
+| `PatchSerializer.kt` | Serializer where `isEmpty()` returns `true` for `Patch.Absent` |
+| `JacksonConfig.kt` | Spring config with `@Bean SimpleModule` + feature customizer |
+
+### Critical Jackson/Kotlin gotchas encountered
+
+1. **`builder.modules(...)` replaces ALL modules** — including KotlinModule and JavaTimeModule. Use `additionalModules()` or (better) register a `SimpleModule` as a Spring `@Bean` so `StandardJackson2ObjectMapperBuilderCustomizer` picks it up automatically.
+
+2. **`getAbsentValue()` vs `getNullValue()`** — Jackson 2.14+ calls `getAbsentValue()` for absent properties and `getNullValue()` for explicit `null`. Overriding both separately is the correct tri-state approach.
+
+3. **Value class deserialization** — `@get:JsonValue` handles serialization but not deserialization. A `StdDeserializer` registered in the module is needed to deserialize from a plain string.
+
+4. **`@JsonInclude(NON_EMPTY)` on the field** — combined with `PatchSerializer.isEmpty()` returning `true` for `Patch.Absent`, this correctly omits absent fields during serialization to complete the round-trip.
+The fix was straightforward: the project's JDK version was incompatible. Added `gradle.properties` to pin Gradle to use JDK 17 (which Kotlin 1.9.22 and Spring Boot 3.2.3 require), since the system default was JDK 25 which caused a parse error.
+
+All 24 tests now pass.

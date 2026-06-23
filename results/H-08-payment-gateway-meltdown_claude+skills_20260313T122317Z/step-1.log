@@ -1,0 +1,15 @@
+All tests pass. Here's a summary of all the fixes applied:
+
+1. **HTTP 201 for creation** — `PaymentController.createPayment()` now returns `ResponseEntity.status(HttpStatus.CREATED).body(payment)`
+
+2. **Validation not working** — `CreatePaymentRequest` fields now use `@field:NotBlank` and `@field:Positive` so Bean Validation targets the fields, not constructor parameters
+
+3. **500 on duplicate idempotency key** — `PaymentService.createPayment()` now checks for existing idempotency key and throws `DuplicatePaymentException`; `GlobalExceptionHandler` maps it (and `DataIntegrityViolationException` as safety net) to 409
+
+4. **Gateway timeout hangs / wrong error format** — `PaymentService` now rethrows `GatewayTimeoutException` and `GatewayException` after saving FAILED state; `GlobalExceptionHandler` maps them to 504 and 502 respectively
+
+5. **Retry not active** — Added `@EnableRetry` to `AppConfig` and `@Retryable(retryFor = [GatewayTimeoutException::class, GatewayException::class], maxAttempts = 3)` to `GatewayClient.charge()`
+
+6. **Caching not working** — Added `@EnableCaching` to `AppConfig`; fixed self-invocation in `refreshPayment()` by replacing `evictCache + getPayment` with `@CachePut` directly
+
+7. **Silent fallback gateway URL** — `GatewayProperties` converted to immutable constructor binding (`data class` with `val baseUrl: String` — no default, startup fails fast if missing); `timeout` changed to `Duration` with `timeout: 5000ms` in YAML

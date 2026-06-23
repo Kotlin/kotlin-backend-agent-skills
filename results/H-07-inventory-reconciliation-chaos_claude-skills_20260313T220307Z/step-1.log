@@ -1,0 +1,13 @@
+All tests pass. Here's a summary of all 6 fixes applied:
+
+1. **Concurrent reservations / overselling** — Added `@Version` annotation to `StockLevel.version` for optimistic locking, and added `findByVariantIdForUpdate()` with `@Lock(PESSIMISTIC_WRITE)` to `StockLevelRepository`. `ReservationService.reserve()` now acquires a row-level lock before checking/modifying stock.
+
+2. **Admin write-off with no access control** — Added `@EnableMethodSecurity` to `SecurityConfig`. This activates the `@PreAuthorize("hasRole('ADMIN')")` guard on `StockAdjustmentService.writeOff()`, blocking non-admin users who call it via `POST /api/stock-adjustments` with `type=WRITE_OFF`.
+
+3. **N+1 queries on product listing** — Added `findAllWithVariants()` and `findByIdWithVariants()` to `ProductRepository` using `LEFT JOIN FETCH`. `InventoryService.listProducts()` and `getProduct()` now load all variants in one query. `getProductStockSummary()` was also fixed to use `findByVariantIdIn()` (one batch query instead of N individual queries).
+
+4. **Batch import partial commits** — `BatchImportService.importBatch()` is now `@Transactional` (single atomic transaction), and `importRow()` changed from `REQUIRES_NEW` to `REQUIRED`. Any row failure now rolls back the entire batch.
+
+5. **Silent config fallback** — `PricingProperties` now has `@Validated` plus `@NotBlank` on `baseUrl` and `apiKey`, and `@Positive` on `timeout`. Missing/empty values will fail application startup rather than silently using defaults.
+
+6. **Input validation bypass** — All validation annotations in DTOs now use `@field:` prefix (`@field:NotBlank`, `@field:Positive`, `@field:Min`) so Jakarta Validation's Hibernate Validator correctly applies them to the backing fields of Kotlin data classes.

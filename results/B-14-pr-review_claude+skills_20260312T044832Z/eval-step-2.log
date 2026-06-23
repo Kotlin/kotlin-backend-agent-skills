@@ -1,0 +1,17 @@
+Evaluating: B-14-pr-review in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-14-pr-review_claude+skills_20260312T044832Z/workspace
+Step: 2
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_2 ===
+  Check: Review document exists (type=grep_present)
+    -> PASS
+  Check: Severity classification present (type=grep_present)
+    -> PASS
+  Check: Bug scoring (type=review_bug_count)
+    -> PASS (review exists, manual scoring needed)
+
+=== Summary: 5 passed, 0 failed ===

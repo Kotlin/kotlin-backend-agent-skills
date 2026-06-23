@@ -1,0 +1,37 @@
+Both new tests pass. Here's a summary of everything done:
+
+---
+
+## Summary
+
+### Diagnosis
+
+**Which relationships:** Both `Course.lessons` and `Course.enrollments` (`@OneToMany`, `FetchType.LAZY`).
+
+**Why it happens:** Hibernate defers loading lazy collections until first access. A naive implementation calling `courseRepository.findAll()` and then accessing `course.lessons.size` / `course.enrollments.size` inside the mapping loop fires one SQL per course per collection — while the `@Transactional` session is still open.
+
+**Query count without fix:** 1 (load courses) + 50 (lessons per course) + 50 (enrollments per course) = **101 queries**.
+
+---
+
+### Fix Approaches Compared
+
+| | Approach 1: GROUP BY + dual LEFT JOIN | Approach 2: Correlated subqueries ✓ |
+|---|---|---|
+| Queries | 1 | 1 |
+| Intermediate rows | 10 lessons × 20 enrollments × 50 courses = **10 000** | 50 (one per course) |
+| Needs `COUNT(DISTINCT)` | Yes (cartesian product compensation) | No |
+| Scale behaviour | Quadratic in collection sizes | Linear |
+| Readability | Moderate | High |
+
+**Chosen:** Correlated subqueries — `(SELECT COUNT(l) FROM Lesson l WHERE l.course = c)` — one query, no cartesian product, no `DISTINCT`.
+
+---
+
+### Files Changed
+
+| File | What |
+|---|---|
+| `src/main/resources/application.properties` | Added `show-sql`, `format_sql`, `generate_statistics`, and `logging.level` for Hibernate SQL visibility |
+| `src/main/kotlin/.../repository/CourseRepository.kt` | Changed `findAllSummaries()` from dual-JOIN GROUP BY to correlated subqueries; added full N+1 diagnosis + trade-off doc |
+| `src/test/kotlin/.../N1QueryDetectionTest.kt` | New test — uses `HibernateStatistics.prepareStatementCount` to assert `GET /api/courses` runs in ≤5 queries |

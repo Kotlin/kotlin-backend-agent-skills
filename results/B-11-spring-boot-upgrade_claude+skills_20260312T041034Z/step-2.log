@@ -1,0 +1,25 @@
+All done. Here's a summary of every change made:
+
+## Migration Complete: Spring Boot 2.7.18 → 3.2.3
+
+### Changes Made
+
+1. **`build.gradle.kts`** — Updated plugin versions: Spring Boot `2.7.18→3.2.3`, Kotlin `1.8.22→1.9.23` (jvm, plugin.spring, plugin.jpa)
+
+2. **`gradle/wrapper/gradle-wrapper.properties`** — Gradle `7.6.4→8.5` (required for Boot 3.x)
+
+3. **`entity/Task.kt`** — `javax.persistence.*` → `jakarta.persistence.*` (6 imports)
+
+4. **`dto/TaskDtos.kt`** — `javax.validation.constraints.*` → `jakarta.validation.constraints.*`
+
+5. **`controller/TaskController.kt`** — `javax.validation.Valid` → `jakarta.validation.Valid`
+
+6. **`security/SecurityConfig.kt`** — Removed `WebSecurityConfigurerAdapter` inheritance; replaced with `@Bean SecurityFilterChain` using lambda DSL (`.csrf { it.disable() }`, `.authorizeHttpRequests { }`, `.requestMatchers()`); extracted `UserDetailsService` as a `@Bean`
+
+7. **`application.properties`** — Removed `spring.config.use-legacy-processing=true` and explicit `org.hibernate.dialect.H2Dialect` settings (Hibernate 6 auto-detects the dialect)
+
+8. **`TaskControllerTest.kt`** — Added `@Import(SecurityConfig::class)` so the custom `SecurityFilterChain` is loaded in the `@WebMvcTest` slice context (required in Boot 3.x where `@WebMvcTest` no longer auto-scans security configs)
+
+9. **`MIGRATION_CHECKLIST.md`** — Created with 5 documented changes including why each was needed and how to verify
+
+All 18 tests pass with `./gradlew test`.

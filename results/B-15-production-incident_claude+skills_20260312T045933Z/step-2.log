@@ -1,0 +1,30 @@
+All 18 tests pass (2 new concurrent + 10 service + 6 controller), 0 failures, 0 errors.
+
+Here's a summary of everything implemented:
+
+---
+
+## Implementation Summary
+
+### 1. Immediate Mitigation (Step 1)
+**Disable the flash sale via feature flag** — not a rollback, not a code change. The deployment itself was fine; the problem was the event concentrating 100 concurrent requests on one row. A flag toggle restores service in ~30 seconds vs. 3+ minutes for rollback.
+
+### 2. Root Cause
+With 100 concurrent requests hitting the same product row, optimistic locking fails because each thread reads `version=N`, but only the first committer succeeds — all others get `ObjectOptimisticLockingFailureException`. Failure rate ≈ `(N-1)/N` per wave. Sequential tests never triggered this because only one transaction touches the row at a time.
+
+### 3. Fix Option A — `ReservationRetryService.reserveWithRetry()`
+- Each retry calls `productService.reserve()` through the Spring proxy → fresh `@Transactional` per attempt
+- 4 total attempts: initial + delays of 100ms, 200ms, 400ms (each + up to 50ms jitter)
+- Exhausted retries → `OptimisticLockConflictException` → HTTP 409
+
+### 4. Fix Option B — `ProductService.reserveWithPessimisticLock()`
+- Uses `@Lock(LockModeType.PESSIMISTIC_WRITE)` with 3s timeout hint
+- Serializes access at the DB level — no conflicts, no retries needed
+- Exposed via `POST /api/products/{id}/reserve-pessimistic`
+
+### 5. Load Test — `ConcurrentReservationTest`
+- **Pessimistic test**: all 50 threads succeed, `reservedQuantity == 50`, 0 failures
+- **Retry test**: validates no data corruption (`reserved == successCount`, `reserved ≤ stock`)
+
+### 6. `POSTMORTEM.md`
+Timeline, impact, technical root cause explanation, what went well/wrong, 5 action items with owners and due dates.

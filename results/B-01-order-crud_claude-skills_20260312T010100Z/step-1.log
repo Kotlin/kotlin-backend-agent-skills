@@ -1,0 +1,24 @@
+All tests pass. Here's a summary of what was built:
+
+**Project Structure:**
+- `build.gradle.kts` — Kotlin 2.0.21 + Spring Boot 3.3 with JPA, validation, Flyway, H2/PostgreSQL
+- `gradle.properties` — Pinned to Java 17 (temurin) to work around Kotlin 2.0.x + Java 25 parsing bug
+
+**Entities:**
+- `Order` — regular class (not data class per JPA best practice) with `@OneToMany` cascade/orphan removal, auto-computed `totalAmount`
+- `OrderItem` — `@ManyToOne` back-reference with manual equals/hashCode
+
+**API (all working):**
+- `POST /api/orders` → 201 with full validation (`@field:Email`, `@field:NotEmpty`, `@field:Min`, `@field:DecimalMin`)
+- `GET /api/orders/{id}` → 200 or 404
+- `GET /api/orders?status=&page=&size=` → paginated, optionally filtered
+- `PATCH /api/orders/{id}/cancel` → 200 or 409 (if SHIPPED/DELIVERED/CANCELLED)
+
+**Error handling:** `GlobalExceptionHandler` with unified `{"status", "error", "message", "details"}` format for 400/404/409/500.
+
+**Database:** Flyway `V1__create_tables.sql` with constraints, FK, and indexes.
+
+**Tests (25 total, all passing):**
+- `OrderServiceTest` — MockK unit tests for create/cancel business rules
+- `OrderControllerTest` — `@WebMvcTest` with Mockito for all endpoints + validation/error cases
+- `OrderRepositoryTest` — `@DataJpaTest` for save, findByStatus, pagination, total amount

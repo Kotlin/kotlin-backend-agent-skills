@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-09-digital-wallet",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-09-digital-wallet_codex-skills_20260312T082524Z/workspace",
+  "step": "1",
+  "passed": 13,
+  "failed": 0,
+  "total": 13,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Entity is NOT data class","status":"PASS","message":""},{"name":"Optimistic locking version","status":"PASS","message":""},{"name":"Idempotency via referenceId","status":"PASS","message":""},{"name":"Field validation targets","status":"PASS","message":""},{"name":"Kotlin Spring plugin","status":"PASS","message":""},{"name":"Kotlin JPA plugin","status":"PASS","message":""},{"name":"Flyway migration present","status":"PASS","message":""},{"name":"Transactional annotation","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 13 tests (min: 12)"},{"name":"No double-bang operators","status":"PASS","message":""},{"name":"KotlinModule registered","status":"PASS","message":""}]
+}

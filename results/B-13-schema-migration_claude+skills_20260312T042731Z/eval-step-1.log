@@ -1,0 +1,11 @@
+Evaluating: B-13-schema-migration in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-13-schema-migration_claude+skills_20260312T042731Z/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> FAIL
+  Gate: Tests pass (./gradlew test)
+    -> FAIL
+  Gates failed — skipping automated checks
+
+=== Summary: 0 passed, 2 failed ===

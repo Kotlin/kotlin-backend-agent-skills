@@ -1,0 +1,11 @@
+IMPORTANT: You are running in non-interactive benchmark mode. Implement the solution DIRECTLY — do NOT propose approaches, do NOT ask for confirmation, do NOT brainstorm alternatives. Write all code files immediately. The project must compile and tests must pass.
+
+The automated evaluation found issues. Fix them:\n\n{
+  "benchmark": "B-01-order-crud",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.4IAqYq/workspace",
+  "step": "2",
+  "passed": 3,
+  "failed": 1,
+  "total": 4,
+  "results": [{"name":"GATE: Gate 1","status":"PASS","message":""},{"name":"Sealed class for PaymentInfo","status":"PASS","message":""},{"name":"JsonTypeInfo annotation","status":"PASS","message":""},{"name":"ISO 8601 date config","status":"FAIL","message":"Pattern not found: WRITE_DATES_AS_TIMESTAMPS|ISO_INSTANT|DateTimeFormat"}]
+}\n\nFix the failing checks and ensure all tests pass.

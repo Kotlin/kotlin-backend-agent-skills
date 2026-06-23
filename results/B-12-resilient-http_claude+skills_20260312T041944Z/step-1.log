@@ -1,0 +1,21 @@
+Build and all tests pass. Here's a summary of what was built:
+
+## Price Aggregator Service
+
+**Structure:**
+- `PriceAggregatorApplication.kt` — Spring Boot entry point
+- `controller/PriceController.kt` — `GET /api/prices/{productId}` endpoint, returns 503 if all suppliers fail
+- `service/PriceAggregatorService.kt` — concurrent supplier calls via `CompletableFuture`
+- `client/SupplierClient.kt` — per-supplier fetch with manual retry + circuit breaker
+- `config/ResilienceConfig.kt` — `CircuitBreakerRegistry` and `RetryRegistry` beans
+- `config/WebClientConfig.kt` — shared `WebClient` bean
+
+**Resilience patterns:**
+- **Timeout**: 1s via `WebClient.timeout(Duration.ofSeconds(1))`
+- **Retry**: Up to 3 attempts with exponential backoff + jitter (no fixed delays)
+- **Circuit breaker**: Opens after 5 consecutive failures, 30s wait before half-open
+- **Fallback**: Failed suppliers excluded from results, circuit open skips the call entirely
+
+**Metrics:** `price_fetch_success_total{supplier}`, `price_fetch_failure_total{supplier}`, `price_fetch_duration_seconds{supplier}`
+
+**Tests (WireMock):** All 6 scenarios covered — all succeed, partial timeout, retry success, all fail → 503, circuit breaker verification, jitter check.

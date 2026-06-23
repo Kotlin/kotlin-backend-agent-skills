@@ -1,0 +1,29 @@
+All tests pass. Here's a summary of every fix applied:
+
+**Database migration (V2)**
+- Replaced destructive `ALTER COLUMN ... RENAME TO` with expand-contract: adds `delivery_address`, copies data from `shipping_address`, enforces NOT NULL — both columns now coexist for zero-downtime rollout.
+
+**Order entity**
+- Added `shippingAddress` field mapped to the legacy `shipping_address` column with `@PrePersist`/`@PreUpdate` dual-write, so the warehouse integration's native query keeps working.
+
+**PATCH tri-state semantics (OrderPatchRequest + OrderPatchApplier)**
+- Added `explicitNulls: Set<String>` to `OrderPatchRequest` with a custom `@JsonDeserialize` that populates it when a JSON field is present-but-null (vs absent).
+- `OrderPatchApplier` now uses this to correctly distinguish "omit field → keep value" from "explicit null → clear value" for `customerReference` and `notes`.
+
+**Status transitions (StatusTransitionValidator)**
+- Now rejects any transition to a status with a lower ordinal (backward moves like CONFIRMED → DRAFT throw `IllegalArgumentException`).
+
+**Event/transaction ordering (OrderService.patchOrder)**
+- Validation runs before any side effects. The outbox event and application event are published only after `orderRepository.save()` succeeds.
+
+**Notification on commit only (NotificationService)**
+- Changed `@EventListener` to `@TransactionalEventListener(phase = AFTER_COMMIT)` so notifications are never created for failed patch attempts.
+
+**Cache correctness (OrderSummaryService)**
+- Replaced self-invocation `evictSummary() + getSummary()` (both bypassed the proxy) with `@CachePut` on `refreshSummary`, which replaces the cached value through the proxy directly.
+
+**Audit failure persistence (AuditService)**
+- `recordFailure` now uses `Propagation.REQUIRES_NEW` so the failure audit record commits even when the caller's transaction is rolling back.
+
+**Outbox atomicity (OutboxService)**
+- Changed from `REQUIRES_NEW` to `REQUIRED` so the outbox event commits atomically with the order update — no orphan events for rolled-back patches.

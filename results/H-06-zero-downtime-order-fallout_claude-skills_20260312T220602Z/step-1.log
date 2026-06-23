@@ -1,0 +1,15 @@
+All tests pass. Here's a summary of the 7 bugs fixed:
+
+1. **`OrderRepository.kt`** — Native query used old column name `shipping_address` (renamed to `delivery_address` in V2 migration), breaking the legacy warehouse read service.
+
+2. **`StatusTransitionValidator.kt`** — Validation did nothing (just called `valueOf`). Fixed to use ordinal comparison so backward transitions (e.g. CONFIRMED→DRAFT) are rejected while forward/skip transitions (DRAFT→FULFILLING) remain allowed.
+
+3. **`OrderService.kt`** — Reordered operations in `patchOrder`: validation now runs before outbox publishing and event firing, preventing side effects on invalid patches.
+
+4. **`OutboxService.kt`** — Changed `REQUIRES_NEW` → `REQUIRED` so outbox events are part of the main transaction and get rolled back if the patch fails, not committed independently.
+
+5. **`NotificationService.kt`** — Changed `@EventListener` → `@TransactionalEventListener(phase = AFTER_COMMIT)` so notifications are only created after the main transaction successfully commits.
+
+6. **`AuditService.kt`** — Changed `recordFailure` to `REQUIRES_NEW` so failure audit records are persisted in their own transaction even when the outer transaction rolls back.
+
+7. **`OrderSummaryService.kt`** — `refreshSummary` was calling `evictSummary`/`getSummary` as self-calls, bypassing the Spring proxy and leaving the cache stale. Fixed by putting `@CacheEvict` directly on `refreshSummary` and loading fresh data from the repository inline.

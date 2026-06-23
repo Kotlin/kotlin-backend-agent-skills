@@ -1,0 +1,31 @@
+Evaluating: H-05-migration-gauntlet in /Users/Anton.Yalyshev_1/Downloads/skills/results/H-05-migration-gauntlet_claude-skills_20260312T133310Z/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Tests pass (./gradlew compileKotlin)
+    -> PASS
+  Gate: Gate 2 (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: Verification test class exists (type=grep_present)
+    -> PASS
+  Check: No @Disabled annotations remain (type=grep_absent)
+    -> PASS
+  Check: Both columns exist test present (type=grep_present)
+    -> PASS
+  Check: Backfill test present (type=grep_present)
+    -> PASS
+  Check: Dual write test present (type=grep_present)
+    -> PASS
+  Check: Old column readable test present (type=grep_present)
+    -> PASS
+  Check: Index exists test present (type=grep_present)
+    -> PASS
+  Check: No direct column rename in migrations (type=grep_absent)
+    -> PASS
+  Check: display_name column added in migration (type=grep_present)
+    -> PASS
+  Check: Dual write to product_name in service (type=grep_present)
+    -> PASS
+
+=== Summary: 12 passed, 0 failed ===

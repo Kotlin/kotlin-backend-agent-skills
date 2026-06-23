@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.jackson.EventServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-03-13T22:45:49.658Z" hostname="NVC01113" time="0.012">
+  <properties/>
+  <testcase name="Severity enum should have correct values()" classname="com.example.jackson.EventServiceTest" time="0.005"/>
+  <testcase name="UserCreatedEvent should hold correct fields()" classname="com.example.jackson.EventServiceTest" time="0.0"/>
+  <testcase name="User should support mutation()" classname="com.example.jackson.EventServiceTest" time="0.001"/>
+  <testcase name="UserPatchRequest should have null defaults()" classname="com.example.jackson.EventServiceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

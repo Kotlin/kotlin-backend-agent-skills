@@ -1,0 +1,25 @@
+All 29 tests pass (12 controller + 8 repository + 9 service), with 0 failures and 0 errors.
+
+**Summary of what was built:**
+
+**Structure:**
+- `build.gradle.kts` — Spring Boot 3.3, Kotlin 1.9.24, with `plugin.spring`, `plugin.jpa`, Flyway, Jackson, Validation, H2 (test), PostgreSQL (runtime)
+- Flyway migration `V1__create_tables.sql` — creates `orders` and `order_items` tables with constraints and indexes
+
+**Domain:**
+- `Order` entity — regular class with ID-based `equals`/`hashCode`, computed `totalAmount`, cascade `@OneToMany` with orphan removal
+- `OrderItem` entity — with `@ManyToOne` back-reference
+- `OrderStatus` enum — CREATED, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+
+**API:**
+- `POST /api/orders` → 201 Created with full validation (`@field:` targets)
+- `GET /api/orders/{id}` → 200 or 404
+- `GET /api/orders?status=&page=&size=` → paginated list
+- `PATCH /api/orders/{id}/cancel` → 200, or 404 / 409
+
+**Error handling:** `@RestControllerAdvice` returning `{"status", "error", "message", "details"}` for 400/404/409/500
+
+**Tests — 29 total, all passing:**
+- `OrderServiceTest` (9) — unit tests with MockK
+- `OrderControllerTest` (12) — `@WebMvcTest` slice tests
+- `OrderRepositoryTest` (8) — `@DataJpaTest` with H2

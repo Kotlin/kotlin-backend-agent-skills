@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.transfer.service.TransferServiceUnitTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-03-13T11:52:16" hostname="NVC01113" time="0.125">
+  <properties/>
+  <testcase name="insufficient funds returns FAILED log without modifying accounts()" classname="com.example.transfer.service.TransferServiceUnitTest" time="0.115"/>
+  <testcase name="successful transfer deducts from source, adds to destination, returns SUCCESS log()" classname="com.example.transfer.service.TransferServiceUnitTest" time="0.005"/>
+  <testcase name="transfer with zero amount throws IllegalArgumentException()" classname="com.example.transfer.service.TransferServiceUnitTest" time="0.0"/>
+  <testcase name="transfer with negative amount throws IllegalArgumentException()" classname="com.example.transfer.service.TransferServiceUnitTest" time="0.0"/>
+  <testcase name="transfer with non-existent account throws NoSuchElementException()" classname="com.example.transfer.service.TransferServiceUnitTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

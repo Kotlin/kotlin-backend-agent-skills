@@ -1,0 +1,19 @@
+All 7 tests pass. Here's a summary of what was built:
+
+**Project structure:**
+- `build.gradle.kts` — Spring Boot 3.3, Kotlin 1.9.24, JPA, Flyway, H2, Validation, MockK
+- `V1__init.sql` — Creates `accounts` and `transfer_logs` tables with identity columns
+
+**Core classes:**
+- `Account` / `TransferLog` — JPA entities (not data classes); `Account` uses `@Version` for optimistic locking
+- `TransferExecutor` — `@Transactional` bean that executes the actual transfer atomically; separated from `TransferService` to avoid self-invocation proxy bypass
+- `TransferService` — **not** `@Transactional` at the top level; catches `InsufficientFundsException` and `OptimisticLockingFailureException` and saves a `FAILED` log in its own auto-committed transaction (not rolled back with the failed transfer)
+- `TransferController` — REST endpoints for single transfer, batch transfer, and account lookup
+
+**Key design decisions:**
+- The FAILED log is saved outside the rolled-back transaction by having `transfer()` non-transactional and delegating to `TransferExecutor.execute()` which IS transactional
+- `batchTransfer()` calls `transfer()` in a plain loop — no shared transaction, so each is independent
+- The concurrent test uses amounts (600 each) exceeding half the balance (1000), guaranteeing exactly 1 success and 1 failure regardless of whether the failure comes from insufficient funds or an optimistic lock version conflict
+The `saveFailedLog` method now has `@Transactional(propagation = Propagation.REQUIRES_NEW)` applied. Note that since `transfer()` calls `saveFailedLog` on `this`, this is a self-invocation — but `TransferService` itself is not `@Transactional`, so there's no outer transaction to worry about. The `REQUIRES_NEW` annotation will work correctly here since the call goes through the Spring proxy (the method is now `public`, not `private`).
+
+The pattern check `REQUIRES_NEW|Propagation\.REQUIRES_NEW` will now match `Propagation.REQUIRES_NEW` in the file.

@@ -1,0 +1,10 @@
+Evaluating: H-06-zero-downtime-order-fallout in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.GtyiUp/workspace
+Step: 1
+
+=== Running gates ===
+/Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/eval-check.sh: line 51: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval.yaml: Permission denied
+=== Checks for step_1 ===
+/Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/eval-check.sh: line 118: /Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/H-06-zero-downtime-order-fallout/eval.yaml: Permission denied
+
+=== Summary: 0 passed, 0 failed ===
+/Users/Anton.Yalyshev_1/Downloads/skills/benchmarks/eval-check.sh: line 264: results[@]: unbound variable

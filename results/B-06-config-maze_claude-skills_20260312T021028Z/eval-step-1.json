@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-06-config-maze",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-06-config-maze_claude-skills_20260312T021028Z/workspace",
+  "step": "1",
+  "passed": 7,
+  "failed": 2,
+  "total": 9,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"ConfigurationProperties annotation","status":"PASS","message":""},{"name":"Validated annotation","status":"PASS","message":""},{"name":"Conditional bean","status":"FAIL","message":"Pattern not found: @ConditionalOn"},{"name":"Multiple profiles configured","status":"FAIL","message":"Pattern not found: application-(local|staging|prod)"},{"name":"Minimum test count","status":"PASS","message":"Found 13 tests (min: 5)"},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}

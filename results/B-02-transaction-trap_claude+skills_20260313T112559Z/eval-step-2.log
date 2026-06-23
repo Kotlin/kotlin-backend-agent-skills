@@ -1,0 +1,13 @@
+Evaluating: B-02-transaction-trap in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.pgRYaG/workspace
+Step: 2
+
+=== Running gates ===
+  Gate: Gate 1 (./gradlew test)
+    -> PASS
+=== Checks for step_2 ===
+  Check: Regression test for failed log persistence (type=grep_present)
+    -> PASS
+  Check: Regression test for batch independence (type=grep_present)
+    -> PASS
+
+=== Summary: 3 passed, 0 failed ===

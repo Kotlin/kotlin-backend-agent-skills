@@ -1,0 +1,2538 @@
+OpenAI Codex v0.114.0 (research preview)
+--------
+workdir: /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 019ce301-3c40-72e3-88dd-4be990a72b49
+--------
+user
+IMPORTANT: You are running in non-interactive benchmark mode. Implement the solution DIRECTLY — do NOT propose approaches, do NOT ask for confirmation, do NOT brainstorm alternatives. Write all code files immediately. The project must compile and tests must pass.
+
+This Kotlin + Spring Boot order service compiles and its smoke tests pass, but the current rollout is failing in production.
+
+## Incident symptoms
+
+- Some `PATCH /api/orders/{id}` requests clear fields that clients did not send.
+- A warehouse integration still reading the legacy shipping field started failing right after the latest migration.
+- `GET /api/orders/{id}/summary` can return stale data after a successful patch.
+- Failed patch attempts still show up in the outbound integration feed, while failure audit records are missing.
+
+## Your task
+
+1. Fix the production code and database migrations so the rollout is safe.
+2. Keep the existing smoke tests passing.
+3. Additional verification will check runtime behavior around partial updates, rollout compatibility, transaction side effects, and cached summaries.
+
+Do not delete tests or weaken assertions. Fix the production code and migrations only.
+
+Run `./gradlew test` to verify the visible test suite.
+mcp: gdrive starting
+2026-03-12T17:03:55.140324Z  WARN codex_core::shell_snapshot: Failed to delete shell snapshot at "/Users/Anton.Yalyshev_1/.codex/shell_snapshots/019ce301-3c40-72e3-88dd-4be990a72b49.tmp-1773335034954980000": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+2026-03-12T17:03:55.872695Z  WARN codex_rmcp_client::rmcp_client: Failed to terminate MCP process group 82407: Operation not permitted (os error 1)
+mcp: gdrive failed: MCP client for `gdrive` failed to start: MCP startup failed: handshaking with MCP server failed: connection closed: initialize response
+mcp startup: failed: gdrive
+codex
+Using `project-context-ingestion` first to map the service structure, then `jackson-kotlin-serialization-specialist` and `transaction-consistency-designer` because the symptoms point to PATCH semantics, cache invalidation, and transactional side effects. I’m reading the build, migrations, and order flow before changing code.
+exec
+/bin/zsh -lc "sed -n '1,240p' .benchmark-skills/transaction-consistency-designer/SKILL.md" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+---
+name: transaction-consistency-designer
+description: Design safe transaction boundaries, rollback behavior, idempotency, locking, and consistency strategies for Kotlin + Spring business workflows. Use when a feature writes to the database, spans multiple repositories, publishes messages, calls external systems, suffers from partial commits or duplicate processing, or needs precise `@Transactional`, propagation, or isolation guidance.
+---
+
+# Transaction Consistency Designer
+
+Source mapping: Tier 1 critical skill derived from `Kotlin_Spring_Developer_Pipeline.md` (`SK-09`).
+
+## Mission
+
+Place transaction boundaries where business invariants are actually enforced, not where annotations are easiest to type.
+Prevent data loss, duplicate side effects, and hidden consistency bugs.
+
+## Gather These Inputs
+
+- The business workflow step by step.
+- The repositories and tables touched by each step.
+- Current `@Transactional` annotations, propagation, isolation, and exception handling.
+- Any external HTTP, message broker, scheduler, or file I/O inside the workflow.
+exec
+/bin/zsh -lc "sed -n '1,240p' .benchmark-skills/jackson-kotlin-serialization-specialist/SKILL.md" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+---
+name: jackson-kotlin-serialization-specialist
+description: Diagnose and design JSON serialization and deserialization behavior for Kotlin plus Jackson in Spring applications. Use when DTOs fail to deserialize, default parameters or nullability behave unexpectedly, date-time or enum formats drift, polymorphic payloads are involved, PATCH semantics must distinguish null from absent, or ObjectMapper changes risk breaking existing API or message contracts.
+---
+
+# Jackson Kotlin Serialization Specialist
+
+Source mapping: Tier 2 high-value skill derived from `Kotlin_Spring_Developer_Pipeline.md` (`SK-08`).
+
+## Mission
+
+Make Kotlin plus Jackson behavior explicit, compatible, and testable.
+Treat wire-format correctness as a contract problem, not only a mapper-configuration problem.
+
+## Read First
+
+- The actual DTO or event model classes.
+- The exact failing JSON payload or expected payload examples.
+- `ObjectMapper` customizers, Spring Boot Jackson properties, and any per-client mapper overrides.
+- Build files to verify Jackson module alignment with Spring Boot and Kotlin versions.
+exec
+/bin/zsh -lc "sed -n '1,220p' .benchmark-skills/project-context-ingestion/SKILL.md" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+---
+name: project-context-ingestion
+description: Inspect a Kotlin + Spring repository before making changes or answering implementation, debugging, build, architecture, or review questions. Use when the agent must map modules, Spring Boot/Kotlin/Gradle/JDK versions, compiler plugins, profiles, dependencies, runtime stack, and architectural boundaries so later advice stays compatible with the real project.
+---
+
+# Project Context Ingestion
+
+Source mapping: Tier 1 critical skill derived from `Kotlin_Spring_Developer_Pipeline.md` (`SK-01`).
+
+## Mission
+
+Build an accurate mental model of the repository before proposing code, fixes, tests, or architecture advice.
+Treat this skill as the default first step for all other Kotlin + Spring skills.
+
+## Inspect First
+
+- Read `settings.gradle.kts`, root `build.gradle.kts`, module build files, `gradle.properties`, `gradle/libs.versions.toml`, and Gradle wrapper properties if present.
+- Read `application.yml`, `application.yaml`, `application.properties`, and profile-specific variants.
+- Read the top-level package or module layout, plus representative controller, service, repository, configuration, and test classes.
+- Read runtime and delivery files when present: `Dockerfile`, `docker-compose*.yml`, Kubernetes or Helm manifests, CI workflows, `.env.example`, and deployment scripts.
+exec
+/bin/zsh -lc 'rg --files' in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+src/main/kotlin/com/example/orderfallout/repo/OutboxEventRepository.kt
+src/main/kotlin/com/example/orderfallout/repo/AuditLogRepository.kt
+src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+src/main/kotlin/com/example/orderfallout/domain/Order.kt
+src/main/kotlin/com/example/orderfallout/domain/AuditStatus.kt
+src/main/kotlin/com/example/orderfallout/domain/OrderSummary.kt
+src/main/kotlin/com/example/orderfallout/domain/OrderLine.kt
+src/main/kotlin/com/example/orderfallout/domain/OrderStatus.kt
+src/main/kotlin/com/example/orderfallout/domain/OutboxEvent.kt
+src/main/kotlin/com/example/orderfallout/domain/AuditLog.kt
+src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+src/main/kotlin/com/example/orderfallout/service/OrderValidator.kt
+src/main/kotlin/com/example/orderfallout/service/LegacyWarehouseReadService.kt
+src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+src/main/kotlin/com/example/orderfallout/api/OrderController.kt
+src/main/kotlin/com/example/orderfallout/api/ApiError.kt
+codex
+I have the repo shape and the relevant skills loaded. Next I’m reading the build, DTOs, order workflow, cache path, and the migrations together so the fix stays compatible with the existing stack and rollout state.
+exec
+/bin/zsh -lc "sed -n '1,220p' build.gradle.kts" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+plugins {
+    kotlin("jvm") version "2.0.21"
+    kotlin("plugin.spring") version "2.0.21"
+    kotlin("plugin.jpa") version "2.0.21"
+    id("org.springframework.boot") version "3.3.5"
+    id("io.spring.dependency-management") version "1.1.6"
+    id("org.flywaydb.flyway") version "10.20.0"
+}
+
+group = "com.example"
+version = "0.0.1-SNAPSHOT"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+exec
+/bin/zsh -lc "sed -n '1,220p' settings.gradle.kts" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+rootProject.name = "zero-downtime-order-fallout"
+exec
+/bin/zsh -lc "sed -n '1,220p' gradle.properties" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+kotlin.code.style=official
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/resources/db/migration/V1__create_orders.sql" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+CREATE TABLE orders (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    customer_name VARCHAR(120) NOT NULL,
+    status VARCHAR(32) NOT NULL,
+    shipping_address VARCHAR(255) NOT NULL,
+    customer_reference VARCHAR(80),
+    notes VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+CREATE TABLE order_lines (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    order_id BIGINT NOT NULL,
+    sku VARCHAR(64) NOT NULL,
+    quantity INT NOT NULL,
+    CONSTRAINT fk_order_lines_order FOREIGN KEY (order_id) REFERENCES orders(id)
+);
+
+CREATE TABLE audit_logs (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/resources/db/migration/V2__rename_shipping_address.sql" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+ALTER TABLE orders ALTER COLUMN shipping_address RENAME TO delivery_address;
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/service/OrderService.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspaceexec
+/bin/zsh -lc "sed -n '1,240p' src/main/resources/application.yml" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspaceexec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.service
+
+import com.example.orderfallout.api.CreateOrderRequest
+import com.example.orderfallout.api.OrderPatchRequest
+import com.example.orderfallout.domain.Order
+import com.example.orderfallout.domain.OrderLine
+import com.example.orderfallout.domain.OrderStatus
+import com.example.orderfallout.repo.OrderRepository
+import com.example.orderfallout.support.OrderNotFoundException
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+open class OrderService(
+    private val orderRepository: OrderRepository,
+    private val orderPatchApplier: OrderPatchApplier,
+    private val orderValidator: OrderValidator,
+    private val outboxService: OutboxService,
+    private val auditService: AuditService,
+    private val orderSummaryService: OrderSummaryService
+ succeeded in 0ms:
+spring:
+  datasource:
+    url: jdbc:h2:mem:orderfallout;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  cache:
+    type: simple
+  jackson:
+    default-property-inclusion: non_null
+ succeeded in 0ms:
+package com.example.orderfallout.api
+
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Positive
+import jakarta.validation.constraints.Size
+
+data class CreateOrderRequest(
+    @field:NotBlank
+    val customerName: String,
+
+    @field:NotBlank
+    val deliveryAddress: String,
+
+    val customerReference: String? = null,
+    val notes: String? = null,
+
+    @field:Size(min = 1)
+    val lines: List<@Valid OrderLineRequest> = emptyList()
+)
+codex
+The initial read already shows two likely faults: the PATCH DTO cannot distinguish absent from explicit `null`, and the patch flow publishes to outbox before validation/commit. I’m tracing the rest of the order path and migration compatibility now so I can patch the full behavior in one pass.
+exec
+/bin/zsh -lc "sed -n '1,240p' src/main/kotlin/com/example/orderfallout/domain/Order.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.domain
+
+import jakarta.persistence.CascadeType
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.OneToMany
+import jakarta.persistence.Table
+
+@Entity
+@Table(name = "orders")
+class Order(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0,
+
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.service
+
+import com.example.orderfallout.domain.Order
+import com.example.orderfallout.domain.OrderSummary
+import com.example.orderfallout.repo.OrderRepository
+import com.example.orderfallout.support.OrderNotFoundException
+import org.springframework.cache.annotation.CacheEvict
+import org.springframework.cache.annotation.Cacheable
+import org.springframework.stereotype.Service
+
+@Service
+open class OrderSummaryService(
+    private val orderRepository: OrderRepository
+) {
+
+    @Cacheable("orderSummaries")
+    open fun getSummary(orderId: Long): OrderSummary {
+        val order = orderRepository.findDetailedById(orderId) ?: throw OrderNotFoundException(orderId)
+        return order.toSummary()
+    }
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/api/OrderMappings.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.api
+
+import com.example.orderfallout.domain.Order
+import com.example.orderfallout.domain.OrderSummary
+
+fun Order.toResponse(): OrderResponse {
+    return OrderResponse(
+        id = id,
+        customerName = customerName,
+        status = status.name,
+        deliveryAddress = deliveryAddress,
+        customerReference = customerReference,
+        notes = notes,
+        lines = lines.map { line ->
+            OrderLineResponse(
+                sku = line.sku,
+                quantity = line.quantity
+            )
+        }
+    )
+exec
+/bin/zsh -lc "sed -n '1,240p' src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.service
+
+import com.example.orderfallout.api.OrderPatchRequest
+import com.example.orderfallout.domain.Order
+import com.example.orderfallout.domain.OrderStatus
+import org.springframework.stereotype.Component
+
+@Component
+class OrderPatchApplier {
+
+    fun apply(order: Order, request: OrderPatchRequest) {
+        order.customerName = request.customerName ?: order.customerName
+        order.deliveryAddress = request.deliveryAddress ?: order.deliveryAddress
+        order.customerReference = request.customerReference ?: order.customerReference
+        order.notes = request.notes ?: order.notes
+
+        if (request.status != null) {
+            order.status = OrderStatus.valueOf(request.status.uppercase())
+        }
+    }
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.repo
+
+import com.example.orderfallout.domain.Order
+import org.springframework.data.jpa.repository.EntityGraph
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
+
+interface OrderRepository : JpaRepository<Order, Long> {
+
+    @EntityGraph(attributePaths = ["lines"])
+    @Query("select o from Order o where o.id = :orderId")
+    fun findDetailedById(@Param("orderId") orderId: Long): Order?
+
+    @Query(value = "select shipping_address from orders where id = :orderId", nativeQuery = true)
+    fun findLegacyShippingAddress(@Param("orderId") orderId: Long): String?
+}
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/service/LegacyWarehouseReadService.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.service
+
+import com.example.orderfallout.repo.OrderRepository
+import com.example.orderfallout.support.OrderNotFoundException
+import org.springframework.stereotype.Service
+
+@Service
+class LegacyWarehouseReadService(
+    private val orderRepository: OrderRepository
+) {
+
+    fun shippingAddressFor(orderId: Long): String {
+        return orderRepository.findLegacyShippingAddress(orderId) ?: throw OrderNotFoundException(orderId)
+    }
+}
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/service/OutboxService.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.service
+
+import com.example.orderfallout.domain.Order
+import com.example.orderfallout.domain.OutboxEvent
+import com.example.orderfallout.repo.OutboxEventRepository
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+open class OutboxService(
+    private val outboxEventRepository: OutboxEventRepository
+) {
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    open fun publishOrderPatched(order: Order) {
+        outboxEventRepository.save(
+            OutboxEvent(
+                aggregateType = "Order",
+                aggregateId = order.id,
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/service/AuditService.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.service
+
+import com.example.orderfallout.domain.AuditLog
+import com.example.orderfallout.domain.AuditStatus
+import com.example.orderfallout.repo.AuditLogRepository
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+open class AuditService(
+    private val auditLogRepository: AuditLogRepository
+) {
+
+    @Transactional
+    open fun recordSuccess(orderId: Long, details: String) {
+        auditLogRepository.save(
+            AuditLog(
+                orderId = orderId,
+                action = "ORDER_PATCHED",
+                status = AuditStatus.SUCCESS,
+exec
+/bin/zsh -lc "sed -n '1,240p' src/test/kotlin/com/example/orderfallout/OrderServiceSmokeTest.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout
+
+import com.example.orderfallout.api.CreateOrderRequest
+import com.example.orderfallout.api.OrderLineRequest
+import com.example.orderfallout.api.OrderPatchRequest
+import com.example.orderfallout.domain.OrderStatus
+import com.example.orderfallout.service.OrderService
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.annotation.DirtiesContext
+
+@SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+class OrderServiceSmokeTest {
+
+    @Autowired
+    private lateinit var orderService: OrderService
+exec
+/bin/zsh -lc "sed -n '1,240p' src/main/kotlin/com/example/orderfallout/api/OrderController.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.api
+
+import com.example.orderfallout.service.OrderService
+import com.example.orderfallout.service.OrderSummaryService
+import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.ResponseStatus
+import java.net.URI
+
+@RestController
+@RequestMapping("/api/orders")
+class OrderController(
+exec
+/bin/zsh -lc "sed -n '1,240p' src/test/kotlin/com/example/orderfallout/OrderSummarySmokeTest.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout
+
+import com.example.orderfallout.api.CreateOrderRequest
+import com.example.orderfallout.api.OrderLineRequest
+import com.example.orderfallout.service.OrderService
+import com.example.orderfallout.service.OrderSummaryService
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.annotation.DirtiesContext
+
+@SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+class OrderSummarySmokeTest {
+
+    @Autowired
+    private lateinit var orderService: OrderService
+
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/service/OrderValidator.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspaceexec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/config/JacksonConfig.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.service
+
+import com.example.orderfallout.domain.Order
+import org.springframework.stereotype.Component
+
+@Component
+class OrderValidator {
+
+    fun validatePatchedOrder(order: Order) {
+        require(order.customerName.isNotBlank()) { "customerName must not be blank" }
+        require(order.deliveryAddress.isNotBlank()) { "deliveryAddress must not be blank" }
+        require(order.lines.isNotEmpty()) { "order must contain at least one line" }
+    }
+}
+ succeeded in 0ms:
+package com.example.orderfallout.config
+
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
+import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+
+@Configuration
+class JacksonConfig {
+
+    @Bean
+    fun javaTimeModuleCustomizer(): Jackson2ObjectMapperBuilderCustomizer {
+        return Jackson2ObjectMapperBuilderCustomizer { builder ->
+            builder.modulesToInstall(JavaTimeModule())
+        }
+    }
+}
+exec
+/bin/zsh -lc "sed -n '1,260p' src/test/kotlin/com/example/orderfallout/OrderControllerSmokeTest.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout
+
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.http.MediaType
+import org.springframework.test.annotation.DirtiesContext
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+class OrderControllerSmokeTest {
+
+codex
+I’ve got the core failure chain now. The remaining read is on the persistence details so I can wire the fix without changing the visible test surface: tri-state PATCH fields, dual shipping columns during rollout, outbox/audit behavior, and cache refresh after commit.
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/domain/OutboxEvent.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.domain
+
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import java.time.LocalDateTime
+
+@Entity
+@Table(name = "outbox_events")
+class OutboxEvent(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0,
+
+    @Column(name = "aggregate_type", nullable = false)
+    val aggregateType: String = "",
+
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/repo/AuditLogRepository.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.repo
+
+import com.example.orderfallout.domain.AuditLog
+import com.example.orderfallout.domain.AuditStatus
+import org.springframework.data.jpa.repository.JpaRepository
+
+interface AuditLogRepository : JpaRepository<AuditLog, Long> {
+    fun countByOrderIdAndStatus(orderId: Long, status: AuditStatus): Long
+}
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/repo/OutboxEventRepository.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.repo
+
+import com.example.orderfallout.domain.OutboxEvent
+import org.springframework.data.jpa.repository.JpaRepository
+
+interface OutboxEventRepository : JpaRepository<OutboxEvent, Long> {
+    fun countByAggregateIdAndEventType(aggregateId: Long, eventType: String): Long
+}
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/domain/OrderSummary.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspaceexec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/domain/AuditLog.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.domain
+
+data class OrderSummary(
+    val orderId: Long,
+    val customerName: String,
+    val status: OrderStatus,
+    val deliveryAddress: String,
+    val customerReference: String?,
+    val notes: String?,
+    val lineCount: Int
+)
+ succeeded in 0ms:
+package com.example.orderfallout.domain
+
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import java.time.LocalDateTime
+
+@Entity
+@Table(name = "audit_logs")
+class AuditLog(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0,
+
+    @Column(name = "order_id", nullable = false)
+exec
+/bin/zsh -lc "sed -n '1,220p' src/main/kotlin/com/example/orderfallout/api/RestExceptionHandler.kt" in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace succeeded in 0ms:
+package com.example.orderfallout.api
+
+import com.example.orderfallout.support.OrderNotFoundException
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+
+@RestControllerAdvice
+class RestExceptionHandler {
+
+    @ExceptionHandler(OrderNotFoundException::class)
+    fun handleNotFound(ex: OrderNotFoundException): ResponseEntity<ApiError> {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ApiError(status = HttpStatus.NOT_FOUND.value(), message = ex.message ?: "Order not found"))
+    }
+
+    @ExceptionHandler(IllegalArgumentException::class)
+    fun handleIllegalArgument(ex: IllegalArgumentException): ResponseEntity<ApiError> {
+codex
+I have enough context to patch cleanly. I’m checking the worktree and then I’ll edit the production code and add the migration hotfix in one batch.
+exec
+/bin/zsh -lc 'git status --short' in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace exited 128 in 0ms:
+fatal: not a git repository (or any of the parent directories): .git
+codex
+Plan:
+1. Patch the request model and patch applier so JSON `PATCH` distinguishes absent from explicit `null`.
+2. Make the order write path transaction-safe: outbox only on committed patches, failure audits survive rollback, cache refresh happens after commit.
+3. Restore rollout compatibility for the legacy shipping field with a forward migration and write-side synchronization.
+4. Run `./gradlew test` and fix anything the visible suite surfaces.
+Plan update
+  → Patch request model and applier for tri-state PATCH semantics
+  • Fix transactional side effects and cache refresh timing
+  • Restore legacy shipping-field rollout compatibility in schema and entity writes
+  • Run Gradle tests and resolve any regressions
+codex
+I’m editing the request model, patch flow, cache path, entity mapping, repository query, and adding the recovery migration now. The changes are scoped to production code and schema only.
+file update
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+@@ -6,3 +6,2 @@
+ import org.springframework.stereotype.Service
+-import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+@@ -14,3 +13,3 @@
+ 
+-    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    @Transactional
+     open fun publishOrderPatched(order: Order) {
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+@@ -6,2 +6,3 @@
+ import com.example.orderfallout.support.OrderNotFoundException
++import org.springframework.cache.annotation.CachePut
+ import org.springframework.cache.annotation.CacheEvict
+@@ -9,2 +10,3 @@
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Transactional
+ 
+@@ -21,5 +23,7 @@
+ 
++    @Transactional(readOnly = true)
++    @CachePut(value = ["orderSummaries"], key = "#orderId")
+     open fun refreshSummary(orderId: Long): OrderSummary {
+-        evictSummary(orderId)
+-        return getSummary(orderId)
++        val order = orderRepository.findDetailedById(orderId) ?: throw OrderNotFoundException(orderId)
++        return order.toSummary()
+     }
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+@@ -2,2 +2,3 @@
+ 
++import com.example.orderfallout.api.ifPresent
+ import com.example.orderfallout.api.OrderPatchRequest
+@@ -11,9 +12,16 @@
+     fun apply(order: Order, request: OrderPatchRequest) {
+-        order.customerName = request.customerName ?: order.customerName
+-        order.deliveryAddress = request.deliveryAddress ?: order.deliveryAddress
+-        order.customerReference = request.customerReference ?: order.customerReference
+-        order.notes = request.notes ?: order.notes
+-
+-        if (request.status != null) {
+-            order.status = OrderStatus.valueOf(request.status.uppercase())
++        request.customerName.ifPresent { value ->
++            order.customerName = requireNotNull(value) { "customerName must not be null" }
++        }
++        request.deliveryAddress.ifPresent { value ->
++            order.deliveryAddress = requireNotNull(value) { "deliveryAddress must not be null" }
++        }
++        request.customerReference.ifPresent { value ->
++            order.customerReference = value
++        }
++        request.notes.ifPresent { value ->
++            order.notes = value
++        }
++        request.status.ifPresent { value ->
++            order.status = OrderStatus.valueOf(requireNotNull(value) { "status must not be null" }.uppercase())
+         }
+A /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+ALTER TABLE orders ADD COLUMN shipping_address VARCHAR(255);
+
+UPDATE orders
+SET shipping_address = delivery_address
+WHERE shipping_address IS NULL;
+
+ALTER TABLE orders ALTER COLUMN shipping_address SET NOT NULL;
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+@@ -14,3 +14,3 @@
+ 
+-    @Query(value = "select shipping_address from orders where id = :orderId", nativeQuery = true)
++    @Query("select o.shippingAddress from Order o where o.id = :orderId")
+     fun findLegacyShippingAddress(@Param("orderId") orderId: Long): String?
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+@@ -2,2 +2,5 @@
+ 
++import com.fasterxml.jackson.annotation.JsonCreator
++import com.fasterxml.jackson.annotation.JsonProperty
++import com.fasterxml.jackson.databind.JsonNode
+ import jakarta.validation.Valid
+@@ -29,9 +32,71 @@
+ 
+-data class OrderPatchRequest(
+-    val customerName: String? = null,
+-    val deliveryAddress: String? = null,
+-    val customerReference: String? = null,
+-    val notes: String? = null,
+-    val status: String? = null
+-)
++sealed interface PatchField<out T> {
++    data object Absent : PatchField<Nothing>
++
++    data class Present<T>(val value: T?) : PatchField<T>
++
++    companion object {
++        fun <T> absent(): PatchField<T> = Absent
++
++        fun <T> present(value: T?): PatchField<T> = Present(value)
++    }
++}
++
++inline fun <T> PatchField<T>.ifPresent(action: (T?) -> Unit) {
++    if (this is PatchField.Present) {
++        action(value)
++    }
++}
++
++class OrderPatchRequest private constructor(
++    val customerName: PatchField<String>,
++    val deliveryAddress: PatchField<String>,
++    val customerReference: PatchField<String>,
++    val notes: PatchField<String>,
++    val status: PatchField<String>
++) {
++
++    constructor(
++        customerName: String? = null,
++        deliveryAddress: String? = null,
++        customerReference: String? = null,
++        notes: String? = null,
++        status: String? = null
++    ) : this(
++        customerName = customerName?.let { PatchField.present(it) } ?: PatchField.absent(),
++        deliveryAddress = deliveryAddress?.let { PatchField.present(it) } ?: PatchField.absent(),
++        customerReference = customerReference?.let { PatchField.present(it) } ?: PatchField.absent(),
++        notes = notes?.let { PatchField.present(it) } ?: PatchField.absent(),
++        status = status?.let { PatchField.present(it) } ?: PatchField.absent()
++    )
++
++    companion object {
++        @JvmStatic
++        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
++        fun fromJson(
++            @JsonProperty("customerName") customerName: JsonNode?,
++            @JsonProperty("deliveryAddress") deliveryAddress: JsonNode?,
++            @JsonProperty("customerReference") customerReference: JsonNode?,
++            @JsonProperty("notes") notes: JsonNode?,
++            @JsonProperty("status") status: JsonNode?
++        ): OrderPatchRequest {
++            return OrderPatchRequest(
++                customerName = customerName.toPatchField("customerName"),
++                deliveryAddress = deliveryAddress.toPatchField("deliveryAddress"),
++                customerReference = customerReference.toPatchField("customerReference"),
++                notes = notes.toPatchField("notes"),
++                status = status.toPatchField("status")
++            )
++        }
++
++        private fun JsonNode?.toPatchField(fieldName: String): PatchField<String> {
++            return when {
++                this == null -> PatchField.absent()
++                isNull -> PatchField.present(null)
++                isTextual -> PatchField.present(asText())
++                else -> throw IllegalArgumentException("$fieldName must be a string or null")
++            }
++        }
++    }
++}
+ 
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+@@ -11,2 +11,4 @@
+ import org.springframework.transaction.annotation.Transactional
++import org.springframework.transaction.support.TransactionSynchronization
++import org.springframework.transaction.support.TransactionSynchronizationManager
+ 
+@@ -55,8 +57,7 @@
+             orderPatchApplier.apply(order, request)
+-            outboxService.publishOrderPatched(order)
+             orderValidator.validatePatchedOrder(order)
++            val saved = orderRepository.saveAndFlush(order)
++            outboxService.publishOrderPatched(saved)
++            registerAfterCommitActions(saved.id)
+ 
+-            val saved = orderRepository.save(order)
+-            auditService.recordSuccess(saved.id, "Patched order ${saved.id}")
+-            orderSummaryService.refreshSummary(saved.id)
+             return saved
+@@ -67,2 +68,15 @@
+     }
++
++    private fun registerAfterCommitActions(orderId: Long) {
++        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
++            override fun afterCommit() {
++                runCatching {
++                    auditService.recordSuccess(orderId, "Patched order $orderId")
++                }
++                runCatching {
++                    orderSummaryService.refreshSummary(orderId)
++                }
++            }
++        })
++    }
+ }
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+@@ -6,2 +6,3 @@
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+@@ -25,3 +26,3 @@
+ 
+-    @Transactional
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
+     open fun recordFailure(orderId: Long, details: String) {
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+@@ -11,2 +11,5 @@
+ import jakarta.persistence.OneToMany
++import jakarta.persistence.PostLoad
++import jakarta.persistence.PrePersist
++import jakarta.persistence.PreUpdate
+ import jakarta.persistence.Table
+@@ -30,2 +33,5 @@
+ 
++    @Column(name = "shipping_address", nullable = false)
++    var shippingAddress: String = deliveryAddress,
++
+     @Column(name = "customer_reference")
+@@ -44,2 +50,15 @@
+     }
++
++    @PrePersist
++    @PreUpdate
++    fun synchronizeLegacyShippingAddress() {
++        shippingAddress = deliveryAddress
++    }
++
++    @PostLoad
++    fun backfillDeliveryAddressFromLegacyColumn() {
++        if (deliveryAddress.isBlank()) {
++            deliveryAddress = shippingAddress
++        }
++    }
+ }
+apply_patch(auto_approved=true) exited 0 in 50ms:
+Success. Updated the following files:
+A /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+M /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+file update:
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+index 4091ddf69ac95bdeb369f4be218eb8500d341d0c..a693055d5ffa063049b27063b4f0241dcbabc0b3
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+@@ -1,5 +1,8 @@
+ package com.example.orderfallout.api
+ 
++import com.fasterxml.jackson.annotation.JsonCreator
++import com.fasterxml.jackson.annotation.JsonProperty
++import com.fasterxml.jackson.databind.JsonNode
+ import jakarta.validation.Valid
+ import jakarta.validation.constraints.NotBlank
+ import jakarta.validation.constraints.Positive
+@@ -27,13 +30,75 @@
+     val quantity: Int
+ )
+ 
+-data class OrderPatchRequest(
+-    val customerName: String? = null,
+-    val deliveryAddress: String? = null,
+-    val customerReference: String? = null,
+-    val notes: String? = null,
+-    val status: String? = null
+-)
++sealed interface PatchField<out T> {
++    data object Absent : PatchField<Nothing>
++
++    data class Present<T>(val value: T?) : PatchField<T>
++
++    companion object {
++        fun <T> absent(): PatchField<T> = Absent
++
++        fun <T> present(value: T?): PatchField<T> = Present(value)
++    }
++}
++
++inline fun <T> PatchField<T>.ifPresent(action: (T?) -> Unit) {
++    if (this is PatchField.Present) {
++        action(value)
++    }
++}
++
++class OrderPatchRequest private constructor(
++    val customerName: PatchField<String>,
++    val deliveryAddress: PatchField<String>,
++    val customerReference: PatchField<String>,
++    val notes: PatchField<String>,
++    val status: PatchField<String>
++) {
++
++    constructor(
++        customerName: String? = null,
++        deliveryAddress: String? = null,
++        customerReference: String? = null,
++        notes: String? = null,
++        status: String? = null
++    ) : this(
++        customerName = customerName?.let { PatchField.present(it) } ?: PatchField.absent(),
++        deliveryAddress = deliveryAddress?.let { PatchField.present(it) } ?: PatchField.absent(),
++        customerReference = customerReference?.let { PatchField.present(it) } ?: PatchField.absent(),
++        notes = notes?.let { PatchField.present(it) } ?: PatchField.absent(),
++        status = status?.let { PatchField.present(it) } ?: PatchField.absent()
++    )
++
++    companion object {
++        @JvmStatic
++        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
++        fun fromJson(
++            @JsonProperty("customerName") customerName: JsonNode?,
++            @JsonProperty("deliveryAddress") deliveryAddress: JsonNode?,
++            @JsonProperty("customerReference") customerReference: JsonNode?,
++            @JsonProperty("notes") notes: JsonNode?,
++            @JsonProperty("status") status: JsonNode?
++        ): OrderPatchRequest {
++            return OrderPatchRequest(
++                customerName = customerName.toPatchField("customerName"),
++                deliveryAddress = deliveryAddress.toPatchField("deliveryAddress"),
++                customerReference = customerReference.toPatchField("customerReference"),
++                notes = notes.toPatchField("notes"),
++                status = status.toPatchField("status")
++            )
++        }
++
++        private fun JsonNode?.toPatchField(fieldName: String): PatchField<String> {
++            return when {
++                this == null -> PatchField.absent()
++                isNull -> PatchField.present(null)
++                isTextual -> PatchField.present(asText())
++                else -> throw IllegalArgumentException("$fieldName must be a string or null")
++            }
++        }
++    }
++}
+ 
+ data class OrderResponse(
+     val id: Long,
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+index 3fefef7feeb81ad2846b4d0dea649523c89278c1..b997c22d8a39100948e14304f34657d1a746854a
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+@@ -9,6 +9,9 @@
+ import jakarta.persistence.GenerationType
+ import jakarta.persistence.Id
+ import jakarta.persistence.OneToMany
++import jakarta.persistence.PostLoad
++import jakarta.persistence.PrePersist
++import jakarta.persistence.PreUpdate
+ import jakarta.persistence.Table
+ 
+ @Entity
+@@ -28,6 +31,9 @@
+     @Column(name = "delivery_address", nullable = false)
+     var deliveryAddress: String = "",
+ 
++    @Column(name = "shipping_address", nullable = false)
++    var shippingAddress: String = deliveryAddress,
++
+     @Column(name = "customer_reference")
+     var customerReference: String? = null,
+ 
+@@ -42,4 +48,17 @@
+         line.order = this
+         lines += line
+     }
++
++    @PrePersist
++    @PreUpdate
++    fun synchronizeLegacyShippingAddress() {
++        shippingAddress = deliveryAddress
++    }
++
++    @PostLoad
++    fun backfillDeliveryAddressFromLegacyColumn() {
++        if (deliveryAddress.isBlank()) {
++            deliveryAddress = shippingAddress
++        }
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+index cef000ac6bec49a81ffa6cbb9aa6c95de29d0600..182667062e17f833f3f3435a70983373b3d16195
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+@@ -12,6 +12,6 @@
+     @Query("select o from Order o where o.id = :orderId")
+     fun findDetailedById(@Param("orderId") orderId: Long): Order?
+ 
+-    @Query(value = "select shipping_address from orders where id = :orderId", nativeQuery = true)
++    @Query("select o.shippingAddress from Order o where o.id = :orderId")
+     fun findLegacyShippingAddress(@Param("orderId") orderId: Long): String?
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+index d6fc519a5e24d1305278e361b0b53b028fabe7bc..50fad87b3db54fb86fd6c569c22b194eef87e5a7
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+@@ -4,6 +4,7 @@
+ import com.example.orderfallout.domain.AuditStatus
+ import com.example.orderfallout.repo.AuditLogRepository
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -23,7 +24,7 @@
+         )
+     }
+ 
+-    @Transactional
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
+     open fun recordFailure(orderId: Long, details: String) {
+         auditLogRepository.save(
+             AuditLog(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+index 1508637ba34c854813926a816380f47df6bb9558..78825fbbb09af70fb465ea88abaa5b43859fcf2b
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+@@ -1,5 +1,6 @@
+ package com.example.orderfallout.service
+ 
++import com.example.orderfallout.api.ifPresent
+ import com.example.orderfallout.api.OrderPatchRequest
+ import com.example.orderfallout.domain.Order
+ import com.example.orderfallout.domain.OrderStatus
+@@ -9,13 +10,20 @@
+ class OrderPatchApplier {
+ 
+     fun apply(order: Order, request: OrderPatchRequest) {
+-        order.customerName = request.customerName ?: order.customerName
+-        order.deliveryAddress = request.deliveryAddress ?: order.deliveryAddress
+-        order.customerReference = request.customerReference ?: order.customerReference
+-        order.notes = request.notes ?: order.notes
+-
+-        if (request.status != null) {
+-            order.status = OrderStatus.valueOf(request.status.uppercase())
++        request.customerName.ifPresent { value ->
++            order.customerName = requireNotNull(value) { "customerName must not be null" }
++        }
++        request.deliveryAddress.ifPresent { value ->
++            order.deliveryAddress = requireNotNull(value) { "deliveryAddress must not be null" }
++        }
++        request.customerReference.ifPresent { value ->
++            order.customerReference = value
++        }
++        request.notes.ifPresent { value ->
++            order.notes = value
++        }
++        request.status.ifPresent { value ->
++            order.status = OrderStatus.valueOf(requireNotNull(value) { "status must not be null" }.uppercase())
+         }
+     }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+index de2cfb801720b67895ac400d44139922c2498988..d6899213abd1afa119fac955d90d227a8a914700
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+@@ -9,6 +9,8 @@
+ import com.example.orderfallout.support.OrderNotFoundException
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
++import org.springframework.transaction.support.TransactionSynchronization
++import org.springframework.transaction.support.TransactionSynchronizationManager
+ 
+ @Service
+ open class OrderService(
+@@ -53,16 +55,28 @@
+ 
+         try {
+             orderPatchApplier.apply(order, request)
+-            outboxService.publishOrderPatched(order)
+             orderValidator.validatePatchedOrder(order)
++            val saved = orderRepository.saveAndFlush(order)
++            outboxService.publishOrderPatched(saved)
++            registerAfterCommitActions(saved.id)
+ 
+-            val saved = orderRepository.save(order)
+-            auditService.recordSuccess(saved.id, "Patched order ${saved.id}")
+-            orderSummaryService.refreshSummary(saved.id)
+             return saved
+         } catch (ex: RuntimeException) {
+             auditService.recordFailure(order.id, ex.message ?: "Patch failed")
+             throw ex
+         }
+     }
++
++    private fun registerAfterCommitActions(orderId: Long) {
++        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
++            override fun afterCommit() {
++                runCatching {
++                    auditService.recordSuccess(orderId, "Patched order $orderId")
++                }
++                runCatching {
++                    orderSummaryService.refreshSummary(orderId)
++                }
++            }
++        })
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+index 05411138d97cada9e4b3b811b0ecd922cd8ceec4..a0a6af24d05317a654fc62c97ee1f963fccdf93e
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+@@ -4,9 +4,11 @@
+ import com.example.orderfallout.domain.OrderSummary
+ import com.example.orderfallout.repo.OrderRepository
+ import com.example.orderfallout.support.OrderNotFoundException
++import org.springframework.cache.annotation.CachePut
+ import org.springframework.cache.annotation.CacheEvict
+ import org.springframework.cache.annotation.Cacheable
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+ open class OrderSummaryService(
+@@ -19,9 +21,11 @@
+         return order.toSummary()
+     }
+ 
++    @Transactional(readOnly = true)
++    @CachePut(value = ["orderSummaries"], key = "#orderId")
+     open fun refreshSummary(orderId: Long): OrderSummary {
+-        evictSummary(orderId)
+-        return getSummary(orderId)
++        val order = orderRepository.findDetailedById(orderId) ?: throw OrderNotFoundException(orderId)
++        return order.toSummary()
+     }
+ 
+     @CacheEvict(value = ["orderSummaries"], key = "#orderId")
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+index 836139d8b7b24415a21a4998ec36be588ec15a50..1f6c2918dd8d511a923fdc2efe03ed81ff94c6ea
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+@@ -4,7 +4,6 @@
+ import com.example.orderfallout.domain.OutboxEvent
+ import com.example.orderfallout.repo.OutboxEventRepository
+ import org.springframework.stereotype.Service
+-import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -12,7 +11,7 @@
+     private val outboxEventRepository: OutboxEventRepository
+ ) {
+ 
+-    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    @Transactional
+     open fun publishOrderPatched(order: Order) {
+         outboxEventRepository.save(
+             OutboxEvent(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..e726874ba7aa84f51c34afd9dc1cbb6ecc9f813d
+--- /dev/null
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+@@ -0,0 +1,7 @@
++ALTER TABLE orders ADD COLUMN shipping_address VARCHAR(255);
++
++UPDATE orders
++SET shipping_address = delivery_address
++WHERE shipping_address IS NULL;
++
++ALTER TABLE orders ALTER COLUMN shipping_address SET NOT NULL;
+
+file update:
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+index 4091ddf69ac95bdeb369f4be218eb8500d341d0c..a693055d5ffa063049b27063b4f0241dcbabc0b3
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+@@ -1,5 +1,8 @@
+ package com.example.orderfallout.api
+ 
++import com.fasterxml.jackson.annotation.JsonCreator
++import com.fasterxml.jackson.annotation.JsonProperty
++import com.fasterxml.jackson.databind.JsonNode
+ import jakarta.validation.Valid
+ import jakarta.validation.constraints.NotBlank
+ import jakarta.validation.constraints.Positive
+@@ -27,13 +30,75 @@
+     val quantity: Int
+ )
+ 
+-data class OrderPatchRequest(
+-    val customerName: String? = null,
+-    val deliveryAddress: String? = null,
+-    val customerReference: String? = null,
+-    val notes: String? = null,
+-    val status: String? = null
+-)
++sealed interface PatchField<out T> {
++    data object Absent : PatchField<Nothing>
++
++    data class Present<T>(val value: T?) : PatchField<T>
++
++    companion object {
++        fun <T> absent(): PatchField<T> = Absent
++
++        fun <T> present(value: T?): PatchField<T> = Present(value)
++    }
++}
++
++inline fun <T> PatchField<T>.ifPresent(action: (T?) -> Unit) {
++    if (this is PatchField.Present) {
++        action(value)
++    }
++}
++
++class OrderPatchRequest private constructor(
++    val customerName: PatchField<String>,
++    val deliveryAddress: PatchField<String>,
++    val customerReference: PatchField<String>,
++    val notes: PatchField<String>,
++    val status: PatchField<String>
++) {
++
++    constructor(
++        customerName: String? = null,
++        deliveryAddress: String? = null,
++        customerReference: String? = null,
++        notes: String? = null,
++        status: String? = null
++    ) : this(
++        customerName = customerName?.let { PatchField.present(it) } ?: PatchField.absent(),
++        deliveryAddress = deliveryAddress?.let { PatchField.present(it) } ?: PatchField.absent(),
++        customerReference = customerReference?.let { PatchField.present(it) } ?: PatchField.absent(),
++        notes = notes?.let { PatchField.present(it) } ?: PatchField.absent(),
++        status = status?.let { PatchField.present(it) } ?: PatchField.absent()
++    )
++
++    companion object {
++        @JvmStatic
++        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
++        fun fromJson(
++            @JsonProperty("customerName") customerName: JsonNode?,
++            @JsonProperty("deliveryAddress") deliveryAddress: JsonNode?,
++            @JsonProperty("customerReference") customerReference: JsonNode?,
++            @JsonProperty("notes") notes: JsonNode?,
++            @JsonProperty("status") status: JsonNode?
++        ): OrderPatchRequest {
++            return OrderPatchRequest(
++                customerName = customerName.toPatchField("customerName"),
++                deliveryAddress = deliveryAddress.toPatchField("deliveryAddress"),
++                customerReference = customerReference.toPatchField("customerReference"),
++                notes = notes.toPatchField("notes"),
++                status = status.toPatchField("status")
++            )
++        }
++
++        private fun JsonNode?.toPatchField(fieldName: String): PatchField<String> {
++            return when {
++                this == null -> PatchField.absent()
++                isNull -> PatchField.present(null)
++                isTextual -> PatchField.present(asText())
++                else -> throw IllegalArgumentException("$fieldName must be a string or null")
++            }
++        }
++    }
++}
+ 
+ data class OrderResponse(
+     val id: Long,
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+index 3fefef7feeb81ad2846b4d0dea649523c89278c1..b997c22d8a39100948e14304f34657d1a746854a
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+@@ -9,6 +9,9 @@
+ import jakarta.persistence.GenerationType
+ import jakarta.persistence.Id
+ import jakarta.persistence.OneToMany
++import jakarta.persistence.PostLoad
++import jakarta.persistence.PrePersist
++import jakarta.persistence.PreUpdate
+ import jakarta.persistence.Table
+ 
+ @Entity
+@@ -28,6 +31,9 @@
+     @Column(name = "delivery_address", nullable = false)
+     var deliveryAddress: String = "",
+ 
++    @Column(name = "shipping_address", nullable = false)
++    var shippingAddress: String = deliveryAddress,
++
+     @Column(name = "customer_reference")
+     var customerReference: String? = null,
+ 
+@@ -42,4 +48,17 @@
+         line.order = this
+         lines += line
+     }
++
++    @PrePersist
++    @PreUpdate
++    fun synchronizeLegacyShippingAddress() {
++        shippingAddress = deliveryAddress
++    }
++
++    @PostLoad
++    fun backfillDeliveryAddressFromLegacyColumn() {
++        if (deliveryAddress.isBlank()) {
++            deliveryAddress = shippingAddress
++        }
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+index cef000ac6bec49a81ffa6cbb9aa6c95de29d0600..182667062e17f833f3f3435a70983373b3d16195
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+@@ -12,6 +12,6 @@
+     @Query("select o from Order o where o.id = :orderId")
+     fun findDetailedById(@Param("orderId") orderId: Long): Order?
+ 
+-    @Query(value = "select shipping_address from orders where id = :orderId", nativeQuery = true)
++    @Query("select o.shippingAddress from Order o where o.id = :orderId")
+     fun findLegacyShippingAddress(@Param("orderId") orderId: Long): String?
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+index d6fc519a5e24d1305278e361b0b53b028fabe7bc..50fad87b3db54fb86fd6c569c22b194eef87e5a7
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+@@ -4,6 +4,7 @@
+ import com.example.orderfallout.domain.AuditStatus
+ import com.example.orderfallout.repo.AuditLogRepository
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -23,7 +24,7 @@
+         )
+     }
+ 
+-    @Transactional
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
+     open fun recordFailure(orderId: Long, details: String) {
+         auditLogRepository.save(
+             AuditLog(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+index 1508637ba34c854813926a816380f47df6bb9558..78825fbbb09af70fb465ea88abaa5b43859fcf2b
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+@@ -1,5 +1,6 @@
+ package com.example.orderfallout.service
+ 
++import com.example.orderfallout.api.ifPresent
+ import com.example.orderfallout.api.OrderPatchRequest
+ import com.example.orderfallout.domain.Order
+ import com.example.orderfallout.domain.OrderStatus
+@@ -9,13 +10,20 @@
+ class OrderPatchApplier {
+ 
+     fun apply(order: Order, request: OrderPatchRequest) {
+-        order.customerName = request.customerName ?: order.customerName
+-        order.deliveryAddress = request.deliveryAddress ?: order.deliveryAddress
+-        order.customerReference = request.customerReference ?: order.customerReference
+-        order.notes = request.notes ?: order.notes
+-
+-        if (request.status != null) {
+-            order.status = OrderStatus.valueOf(request.status.uppercase())
++        request.customerName.ifPresent { value ->
++            order.customerName = requireNotNull(value) { "customerName must not be null" }
++        }
++        request.deliveryAddress.ifPresent { value ->
++            order.deliveryAddress = requireNotNull(value) { "deliveryAddress must not be null" }
++        }
++        request.customerReference.ifPresent { value ->
++            order.customerReference = value
++        }
++        request.notes.ifPresent { value ->
++            order.notes = value
++        }
++        request.status.ifPresent { value ->
++            order.status = OrderStatus.valueOf(requireNotNull(value) { "status must not be null" }.uppercase())
+         }
+     }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+index de2cfb801720b67895ac400d44139922c2498988..d6899213abd1afa119fac955d90d227a8a914700
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+@@ -9,6 +9,8 @@
+ import com.example.orderfallout.support.OrderNotFoundException
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
++import org.springframework.transaction.support.TransactionSynchronization
++import org.springframework.transaction.support.TransactionSynchronizationManager
+ 
+ @Service
+ open class OrderService(
+@@ -53,16 +55,28 @@
+ 
+         try {
+             orderPatchApplier.apply(order, request)
+-            outboxService.publishOrderPatched(order)
+             orderValidator.validatePatchedOrder(order)
++            val saved = orderRepository.saveAndFlush(order)
++            outboxService.publishOrderPatched(saved)
++            registerAfterCommitActions(saved.id)
+ 
+-            val saved = orderRepository.save(order)
+-            auditService.recordSuccess(saved.id, "Patched order ${saved.id}")
+-            orderSummaryService.refreshSummary(saved.id)
+             return saved
+         } catch (ex: RuntimeException) {
+             auditService.recordFailure(order.id, ex.message ?: "Patch failed")
+             throw ex
+         }
+     }
++
++    private fun registerAfterCommitActions(orderId: Long) {
++        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
++            override fun afterCommit() {
++                runCatching {
++                    auditService.recordSuccess(orderId, "Patched order $orderId")
++                }
++                runCatching {
++                    orderSummaryService.refreshSummary(orderId)
++                }
++            }
++        })
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+index 05411138d97cada9e4b3b811b0ecd922cd8ceec4..a0a6af24d05317a654fc62c97ee1f963fccdf93e
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+@@ -4,9 +4,11 @@
+ import com.example.orderfallout.domain.OrderSummary
+ import com.example.orderfallout.repo.OrderRepository
+ import com.example.orderfallout.support.OrderNotFoundException
++import org.springframework.cache.annotation.CachePut
+ import org.springframework.cache.annotation.CacheEvict
+ import org.springframework.cache.annotation.Cacheable
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+ open class OrderSummaryService(
+@@ -19,9 +21,11 @@
+         return order.toSummary()
+     }
+ 
++    @Transactional(readOnly = true)
++    @CachePut(value = ["orderSummaries"], key = "#orderId")
+     open fun refreshSummary(orderId: Long): OrderSummary {
+-        evictSummary(orderId)
+-        return getSummary(orderId)
++        val order = orderRepository.findDetailedById(orderId) ?: throw OrderNotFoundException(orderId)
++        return order.toSummary()
+     }
+ 
+     @CacheEvict(value = ["orderSummaries"], key = "#orderId")
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+index 836139d8b7b24415a21a4998ec36be588ec15a50..1f6c2918dd8d511a923fdc2efe03ed81ff94c6ea
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+@@ -4,7 +4,6 @@
+ import com.example.orderfallout.domain.OutboxEvent
+ import com.example.orderfallout.repo.OutboxEventRepository
+ import org.springframework.stereotype.Service
+-import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -12,7 +11,7 @@
+     private val outboxEventRepository: OutboxEventRepository
+ ) {
+ 
+-    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    @Transactional
+     open fun publishOrderPatched(order: Order) {
+         outboxEventRepository.save(
+             OutboxEvent(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..e726874ba7aa84f51c34afd9dc1cbb6ecc9f813d
+--- /dev/null
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+@@ -0,0 +1,7 @@
++ALTER TABLE orders ADD COLUMN shipping_address VARCHAR(255);
++
++UPDATE orders
++SET shipping_address = delivery_address
++WHERE shipping_address IS NULL;
++
++ALTER TABLE orders ALTER COLUMN shipping_address SET NOT NULL;
+
+codex
+The production changes are in. I’m running the Gradle test suite now to catch compile or wiring issues before I do any final cleanup.
+exec
+/bin/zsh -lc './gradlew test' in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspacefile update:
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+index 4091ddf69ac95bdeb369f4be218eb8500d341d0c..a693055d5ffa063049b27063b4f0241dcbabc0b3
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+@@ -1,5 +1,8 @@
+ package com.example.orderfallout.api
+ 
++import com.fasterxml.jackson.annotation.JsonCreator
++import com.fasterxml.jackson.annotation.JsonProperty
++import com.fasterxml.jackson.databind.JsonNode
+ import jakarta.validation.Valid
+ import jakarta.validation.constraints.NotBlank
+ import jakarta.validation.constraints.Positive
+@@ -27,13 +30,75 @@
+     val quantity: Int
+ )
+ 
+-data class OrderPatchRequest(
+-    val customerName: String? = null,
+-    val deliveryAddress: String? = null,
+-    val customerReference: String? = null,
+-    val notes: String? = null,
+-    val status: String? = null
+-)
++sealed interface PatchField<out T> {
++    data object Absent : PatchField<Nothing>
++
++    data class Present<T>(val value: T?) : PatchField<T>
++
++    companion object {
++        fun <T> absent(): PatchField<T> = Absent
++
++        fun <T> present(value: T?): PatchField<T> = Present(value)
++    }
++}
++
++inline fun <T> PatchField<T>.ifPresent(action: (T?) -> Unit) {
++    if (this is PatchField.Present) {
++        action(value)
++    }
++}
++
++class OrderPatchRequest private constructor(
++    val customerName: PatchField<String>,
++    val deliveryAddress: PatchField<String>,
++    val customerReference: PatchField<String>,
++    val notes: PatchField<String>,
++    val status: PatchField<String>
++) {
++
++    constructor(
++        customerName: String? = null,
++        deliveryAddress: String? = null,
++        customerReference: String? = null,
++        notes: String? = null,
++        status: String? = null
++    ) : this(
++        customerName = customerName?.let { PatchField.present(it) } ?: PatchField.absent(),
++        deliveryAddress = deliveryAddress?.let { PatchField.present(it) } ?: PatchField.absent(),
++        customerReference = customerReference?.let { PatchField.present(it) } ?: PatchField.absent(),
++        notes = notes?.let { PatchField.present(it) } ?: PatchField.absent(),
++        status = status?.let { PatchField.present(it) } ?: PatchField.absent()
++    )
++
++    companion object {
++        @JvmStatic
++        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
++        fun fromJson(
++            @JsonProperty("customerName") customerName: JsonNode?,
++            @JsonProperty("deliveryAddress") deliveryAddress: JsonNode?,
++            @JsonProperty("customerReference") customerReference: JsonNode?,
++            @JsonProperty("notes") notes: JsonNode?,
++            @JsonProperty("status") status: JsonNode?
++        ): OrderPatchRequest {
++            return OrderPatchRequest(
++                customerName = customerName.toPatchField("customerName"),
++                deliveryAddress = deliveryAddress.toPatchField("deliveryAddress"),
++                customerReference = customerReference.toPatchField("customerReference"),
++                notes = notes.toPatchField("notes"),
++                status = status.toPatchField("status")
++            )
++        }
++
++        private fun JsonNode?.toPatchField(fieldName: String): PatchField<String> {
++            return when {
++                this == null -> PatchField.absent()
++                isNull -> PatchField.present(null)
++                isTextual -> PatchField.present(asText())
++                else -> throw IllegalArgumentException("$fieldName must be a string or null")
++            }
++        }
++    }
++}
+ 
+ data class OrderResponse(
+     val id: Long,
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+index 3fefef7feeb81ad2846b4d0dea649523c89278c1..b997c22d8a39100948e14304f34657d1a746854a
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+@@ -9,6 +9,9 @@
+ import jakarta.persistence.GenerationType
+ import jakarta.persistence.Id
+ import jakarta.persistence.OneToMany
++import jakarta.persistence.PostLoad
++import jakarta.persistence.PrePersist
++import jakarta.persistence.PreUpdate
+ import jakarta.persistence.Table
+ 
+ @Entity
+@@ -28,6 +31,9 @@
+     @Column(name = "delivery_address", nullable = false)
+     var deliveryAddress: String = "",
+ 
++    @Column(name = "shipping_address", nullable = false)
++    var shippingAddress: String = deliveryAddress,
++
+     @Column(name = "customer_reference")
+     var customerReference: String? = null,
+ 
+@@ -42,4 +48,17 @@
+         line.order = this
+         lines += line
+     }
++
++    @PrePersist
++    @PreUpdate
++    fun synchronizeLegacyShippingAddress() {
++        shippingAddress = deliveryAddress
++    }
++
++    @PostLoad
++    fun backfillDeliveryAddressFromLegacyColumn() {
++        if (deliveryAddress.isBlank()) {
++            deliveryAddress = shippingAddress
++        }
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+index cef000ac6bec49a81ffa6cbb9aa6c95de29d0600..182667062e17f833f3f3435a70983373b3d16195
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+@@ -12,6 +12,6 @@
+     @Query("select o from Order o where o.id = :orderId")
+     fun findDetailedById(@Param("orderId") orderId: Long): Order?
+ 
+-    @Query(value = "select shipping_address from orders where id = :orderId", nativeQuery = true)
++    @Query("select o.shippingAddress from Order o where o.id = :orderId")
+     fun findLegacyShippingAddress(@Param("orderId") orderId: Long): String?
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+index d6fc519a5e24d1305278e361b0b53b028fabe7bc..50fad87b3db54fb86fd6c569c22b194eef87e5a7
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+@@ -4,6 +4,7 @@
+ import com.example.orderfallout.domain.AuditStatus
+ import com.example.orderfallout.repo.AuditLogRepository
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -23,7 +24,7 @@
+         )
+     }
+ 
+-    @Transactional
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
+     open fun recordFailure(orderId: Long, details: String) {
+         auditLogRepository.save(
+             AuditLog(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+index 1508637ba34c854813926a816380f47df6bb9558..78825fbbb09af70fb465ea88abaa5b43859fcf2b
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+@@ -1,5 +1,6 @@
+ package com.example.orderfallout.service
+ 
++import com.example.orderfallout.api.ifPresent
+ import com.example.orderfallout.api.OrderPatchRequest
+ import com.example.orderfallout.domain.Order
+ import com.example.orderfallout.domain.OrderStatus
+@@ -9,13 +10,20 @@
+ class OrderPatchApplier {
+ 
+     fun apply(order: Order, request: OrderPatchRequest) {
+-        order.customerName = request.customerName ?: order.customerName
+-        order.deliveryAddress = request.deliveryAddress ?: order.deliveryAddress
+-        order.customerReference = request.customerReference ?: order.customerReference
+-        order.notes = request.notes ?: order.notes
+-
+-        if (request.status != null) {
+-            order.status = OrderStatus.valueOf(request.status.uppercase())
++        request.customerName.ifPresent { value ->
++            order.customerName = requireNotNull(value) { "customerName must not be null" }
++        }
++        request.deliveryAddress.ifPresent { value ->
++            order.deliveryAddress = requireNotNull(value) { "deliveryAddress must not be null" }
++        }
++        request.customerReference.ifPresent { value ->
++            order.customerReference = value
++        }
++        request.notes.ifPresent { value ->
++            order.notes = value
++        }
++        request.status.ifPresent { value ->
++            order.status = OrderStatus.valueOf(requireNotNull(value) { "status must not be null" }.uppercase())
+         }
+     }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+index de2cfb801720b67895ac400d44139922c2498988..d6899213abd1afa119fac955d90d227a8a914700
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+@@ -9,6 +9,8 @@
+ import com.example.orderfallout.support.OrderNotFoundException
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
++import org.springframework.transaction.support.TransactionSynchronization
++import org.springframework.transaction.support.TransactionSynchronizationManager
+ 
+ @Service
+ open class OrderService(
+@@ -53,16 +55,28 @@
+ 
+         try {
+             orderPatchApplier.apply(order, request)
+-            outboxService.publishOrderPatched(order)
+             orderValidator.validatePatchedOrder(order)
++            val saved = orderRepository.saveAndFlush(order)
++            outboxService.publishOrderPatched(saved)
++            registerAfterCommitActions(saved.id)
+ 
+-            val saved = orderRepository.save(order)
+-            auditService.recordSuccess(saved.id, "Patched order ${saved.id}")
+-            orderSummaryService.refreshSummary(saved.id)
+             return saved
+         } catch (ex: RuntimeException) {
+             auditService.recordFailure(order.id, ex.message ?: "Patch failed")
+             throw ex
+         }
+     }
++
++    private fun registerAfterCommitActions(orderId: Long) {
++        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
++            override fun afterCommit() {
++                runCatching {
++                    auditService.recordSuccess(orderId, "Patched order $orderId")
++                }
++                runCatching {
++                    orderSummaryService.refreshSummary(orderId)
++                }
++            }
++        })
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+index 05411138d97cada9e4b3b811b0ecd922cd8ceec4..a0a6af24d05317a654fc62c97ee1f963fccdf93e
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+@@ -4,9 +4,11 @@
+ import com.example.orderfallout.domain.OrderSummary
+ import com.example.orderfallout.repo.OrderRepository
+ import com.example.orderfallout.support.OrderNotFoundException
++import org.springframework.cache.annotation.CachePut
+ import org.springframework.cache.annotation.CacheEvict
+ import org.springframework.cache.annotation.Cacheable
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+ open class OrderSummaryService(
+@@ -19,9 +21,11 @@
+         return order.toSummary()
+     }
+ 
++    @Transactional(readOnly = true)
++    @CachePut(value = ["orderSummaries"], key = "#orderId")
+     open fun refreshSummary(orderId: Long): OrderSummary {
+-        evictSummary(orderId)
+-        return getSummary(orderId)
++        val order = orderRepository.findDetailedById(orderId) ?: throw OrderNotFoundException(orderId)
++        return order.toSummary()
+     }
+ 
+     @CacheEvict(value = ["orderSummaries"], key = "#orderId")
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+index 836139d8b7b24415a21a4998ec36be588ec15a50..1f6c2918dd8d511a923fdc2efe03ed81ff94c6ea
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+@@ -4,7 +4,6 @@
+ import com.example.orderfallout.domain.OutboxEvent
+ import com.example.orderfallout.repo.OutboxEventRepository
+ import org.springframework.stereotype.Service
+-import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -12,7 +11,7 @@
+     private val outboxEventRepository: OutboxEventRepository
+ ) {
+ 
+-    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    @Transactional
+     open fun publishOrderPatched(order: Order) {
+         outboxEventRepository.save(
+             OutboxEvent(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..e726874ba7aa84f51c34afd9dc1cbb6ecc9f813d
+--- /dev/null
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+@@ -0,0 +1,7 @@
++ALTER TABLE orders ADD COLUMN shipping_address VARCHAR(255);
++
++UPDATE orders
++SET shipping_address = delivery_address
++WHERE shipping_address IS NULL;
++
++ALTER TABLE orders ALTER COLUMN shipping_address SET NOT NULL;
+
+ succeeded in 4.98s:
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources
+> Task :processTestResources NO-SOURCE
+> Task :compileKotlin
+> Task :compileJava NO-SOURCE
+> Task :classes
+> Task :jar
+> Task :compileTestKotlin
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test
+
+[Incubating] Problems report is available at: file:///private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+codex
+Gradle is still running. If anything breaks, I’ll patch it directly and re-run until the suite is clean.
+file update:
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+index 4091ddf69ac95bdeb369f4be218eb8500d341d0c..a693055d5ffa063049b27063b4f0241dcbabc0b3
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+@@ -1,5 +1,8 @@
+ package com.example.orderfallout.api
+ 
++import com.fasterxml.jackson.annotation.JsonCreator
++import com.fasterxml.jackson.annotation.JsonProperty
++import com.fasterxml.jackson.databind.JsonNode
+ import jakarta.validation.Valid
+ import jakarta.validation.constraints.NotBlank
+ import jakarta.validation.constraints.Positive
+@@ -27,13 +30,75 @@
+     val quantity: Int
+ )
+ 
+-data class OrderPatchRequest(
+-    val customerName: String? = null,
+-    val deliveryAddress: String? = null,
+-    val customerReference: String? = null,
+-    val notes: String? = null,
+-    val status: String? = null
+-)
++sealed interface PatchField<out T> {
++    data object Absent : PatchField<Nothing>
++
++    data class Present<T>(val value: T?) : PatchField<T>
++
++    companion object {
++        fun <T> absent(): PatchField<T> = Absent
++
++        fun <T> present(value: T?): PatchField<T> = Present(value)
++    }
++}
++
++inline fun <T> PatchField<T>.ifPresent(action: (T?) -> Unit) {
++    if (this is PatchField.Present) {
++        action(value)
++    }
++}
++
++class OrderPatchRequest private constructor(
++    val customerName: PatchField<String>,
++    val deliveryAddress: PatchField<String>,
++    val customerReference: PatchField<String>,
++    val notes: PatchField<String>,
++    val status: PatchField<String>
++) {
++
++    constructor(
++        customerName: String? = null,
++        deliveryAddress: String? = null,
++        customerReference: String? = null,
++        notes: String? = null,
++        status: String? = null
++    ) : this(
++        customerName = customerName?.let { PatchField.present(it) } ?: PatchField.absent(),
++        deliveryAddress = deliveryAddress?.let { PatchField.present(it) } ?: PatchField.absent(),
++        customerReference = customerReference?.let { PatchField.present(it) } ?: PatchField.absent(),
++        notes = notes?.let { PatchField.present(it) } ?: PatchField.absent(),
++        status = status?.let { PatchField.present(it) } ?: PatchField.absent()
++    )
++
++    companion object {
++        @JvmStatic
++        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
++        fun fromJson(
++            @JsonProperty("customerName") customerName: JsonNode?,
++            @JsonProperty("deliveryAddress") deliveryAddress: JsonNode?,
++            @JsonProperty("customerReference") customerReference: JsonNode?,
++            @JsonProperty("notes") notes: JsonNode?,
++            @JsonProperty("status") status: JsonNode?
++        ): OrderPatchRequest {
++            return OrderPatchRequest(
++                customerName = customerName.toPatchField("customerName"),
++                deliveryAddress = deliveryAddress.toPatchField("deliveryAddress"),
++                customerReference = customerReference.toPatchField("customerReference"),
++                notes = notes.toPatchField("notes"),
++                status = status.toPatchField("status")
++            )
++        }
++
++        private fun JsonNode?.toPatchField(fieldName: String): PatchField<String> {
++            return when {
++                this == null -> PatchField.absent()
++                isNull -> PatchField.present(null)
++                isTextual -> PatchField.present(asText())
++                else -> throw IllegalArgumentException("$fieldName must be a string or null")
++            }
++        }
++    }
++}
+ 
+ data class OrderResponse(
+     val id: Long,
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+index 3fefef7feeb81ad2846b4d0dea649523c89278c1..b997c22d8a39100948e14304f34657d1a746854a
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+@@ -9,6 +9,9 @@
+ import jakarta.persistence.GenerationType
+ import jakarta.persistence.Id
+ import jakarta.persistence.OneToMany
++import jakarta.persistence.PostLoad
++import jakarta.persistence.PrePersist
++import jakarta.persistence.PreUpdate
+ import jakarta.persistence.Table
+ 
+ @Entity
+@@ -28,6 +31,9 @@
+     @Column(name = "delivery_address", nullable = false)
+     var deliveryAddress: String = "",
+ 
++    @Column(name = "shipping_address", nullable = false)
++    var shippingAddress: String = deliveryAddress,
++
+     @Column(name = "customer_reference")
+     var customerReference: String? = null,
+ 
+@@ -42,4 +48,17 @@
+         line.order = this
+         lines += line
+     }
++
++    @PrePersist
++    @PreUpdate
++    fun synchronizeLegacyShippingAddress() {
++        shippingAddress = deliveryAddress
++    }
++
++    @PostLoad
++    fun backfillDeliveryAddressFromLegacyColumn() {
++        if (deliveryAddress.isBlank()) {
++            deliveryAddress = shippingAddress
++        }
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+index cef000ac6bec49a81ffa6cbb9aa6c95de29d0600..182667062e17f833f3f3435a70983373b3d16195
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+@@ -12,6 +12,6 @@
+     @Query("select o from Order o where o.id = :orderId")
+     fun findDetailedById(@Param("orderId") orderId: Long): Order?
+ 
+-    @Query(value = "select shipping_address from orders where id = :orderId", nativeQuery = true)
++    @Query("select o.shippingAddress from Order o where o.id = :orderId")
+     fun findLegacyShippingAddress(@Param("orderId") orderId: Long): String?
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+index d6fc519a5e24d1305278e361b0b53b028fabe7bc..50fad87b3db54fb86fd6c569c22b194eef87e5a7
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+@@ -4,6 +4,7 @@
+ import com.example.orderfallout.domain.AuditStatus
+ import com.example.orderfallout.repo.AuditLogRepository
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -23,7 +24,7 @@
+         )
+     }
+ 
+-    @Transactional
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
+     open fun recordFailure(orderId: Long, details: String) {
+         auditLogRepository.save(
+             AuditLog(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+index 1508637ba34c854813926a816380f47df6bb9558..78825fbbb09af70fb465ea88abaa5b43859fcf2b
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+@@ -1,5 +1,6 @@
+ package com.example.orderfallout.service
+ 
++import com.example.orderfallout.api.ifPresent
+ import com.example.orderfallout.api.OrderPatchRequest
+ import com.example.orderfallout.domain.Order
+ import com.example.orderfallout.domain.OrderStatus
+@@ -9,13 +10,20 @@
+ class OrderPatchApplier {
+ 
+     fun apply(order: Order, request: OrderPatchRequest) {
+-        order.customerName = request.customerName ?: order.customerName
+-        order.deliveryAddress = request.deliveryAddress ?: order.deliveryAddress
+-        order.customerReference = request.customerReference ?: order.customerReference
+-        order.notes = request.notes ?: order.notes
+-
+-        if (request.status != null) {
+-            order.status = OrderStatus.valueOf(request.status.uppercase())
++        request.customerName.ifPresent { value ->
++            order.customerName = requireNotNull(value) { "customerName must not be null" }
++        }
++        request.deliveryAddress.ifPresent { value ->
++            order.deliveryAddress = requireNotNull(value) { "deliveryAddress must not be null" }
++        }
++        request.customerReference.ifPresent { value ->
++            order.customerReference = value
++        }
++        request.notes.ifPresent { value ->
++            order.notes = value
++        }
++        request.status.ifPresent { value ->
++            order.status = OrderStatus.valueOf(requireNotNull(value) { "status must not be null" }.uppercase())
+         }
+     }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+index de2cfb801720b67895ac400d44139922c2498988..d6899213abd1afa119fac955d90d227a8a914700
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+@@ -9,6 +9,8 @@
+ import com.example.orderfallout.support.OrderNotFoundException
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
++import org.springframework.transaction.support.TransactionSynchronization
++import org.springframework.transaction.support.TransactionSynchronizationManager
+ 
+ @Service
+ open class OrderService(
+@@ -53,16 +55,28 @@
+ 
+         try {
+             orderPatchApplier.apply(order, request)
+-            outboxService.publishOrderPatched(order)
+             orderValidator.validatePatchedOrder(order)
++            val saved = orderRepository.saveAndFlush(order)
++            outboxService.publishOrderPatched(saved)
++            registerAfterCommitActions(saved.id)
+ 
+-            val saved = orderRepository.save(order)
+-            auditService.recordSuccess(saved.id, "Patched order ${saved.id}")
+-            orderSummaryService.refreshSummary(saved.id)
+             return saved
+         } catch (ex: RuntimeException) {
+             auditService.recordFailure(order.id, ex.message ?: "Patch failed")
+             throw ex
+         }
+     }
++
++    private fun registerAfterCommitActions(orderId: Long) {
++        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
++            override fun afterCommit() {
++                runCatching {
++                    auditService.recordSuccess(orderId, "Patched order $orderId")
++                }
++                runCatching {
++                    orderSummaryService.refreshSummary(orderId)
++                }
++            }
++        })
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+index 05411138d97cada9e4b3b811b0ecd922cd8ceec4..a0a6af24d05317a654fc62c97ee1f963fccdf93e
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+@@ -4,9 +4,11 @@
+ import com.example.orderfallout.domain.OrderSummary
+ import com.example.orderfallout.repo.OrderRepository
+ import com.example.orderfallout.support.OrderNotFoundException
++import org.springframework.cache.annotation.CachePut
+ import org.springframework.cache.annotation.CacheEvict
+ import org.springframework.cache.annotation.Cacheable
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+ open class OrderSummaryService(
+@@ -19,9 +21,11 @@
+         return order.toSummary()
+     }
+ 
++    @Transactional(readOnly = true)
++    @CachePut(value = ["orderSummaries"], key = "#orderId")
+     open fun refreshSummary(orderId: Long): OrderSummary {
+-        evictSummary(orderId)
+-        return getSummary(orderId)
++        val order = orderRepository.findDetailedById(orderId) ?: throw OrderNotFoundException(orderId)
++        return order.toSummary()
+     }
+ 
+     @CacheEvict(value = ["orderSummaries"], key = "#orderId")
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+index 836139d8b7b24415a21a4998ec36be588ec15a50..1f6c2918dd8d511a923fdc2efe03ed81ff94c6ea
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+@@ -4,7 +4,6 @@
+ import com.example.orderfallout.domain.OutboxEvent
+ import com.example.orderfallout.repo.OutboxEventRepository
+ import org.springframework.stereotype.Service
+-import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -12,7 +11,7 @@
+     private val outboxEventRepository: OutboxEventRepository
+ ) {
+ 
+-    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    @Transactional
+     open fun publishOrderPatched(order: Order) {
+         outboxEventRepository.save(
+             OutboxEvent(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..e726874ba7aa84f51c34afd9dc1cbb6ecc9f813d
+--- /dev/null
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+@@ -0,0 +1,7 @@
++ALTER TABLE orders ADD COLUMN shipping_address VARCHAR(255);
++
++UPDATE orders
++SET shipping_address = delivery_address
++WHERE shipping_address IS NULL;
++
++ALTER TABLE orders ALTER COLUMN shipping_address SET NOT NULL;
+
+codex
+The visible suite passed. I’m doing one extra runtime check through the HTTP boundary for the hidden failure modes: explicit `null` vs absent fields and stale summary after a cached read.
+exec
+/bin/zsh -lc './gradlew bootRun' in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspacefile update:
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+index 4091ddf69ac95bdeb369f4be218eb8500d341d0c..a693055d5ffa063049b27063b4f0241dcbabc0b3
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/api/OrderDtos.kt
+@@ -1,5 +1,8 @@
+ package com.example.orderfallout.api
+ 
++import com.fasterxml.jackson.annotation.JsonCreator
++import com.fasterxml.jackson.annotation.JsonProperty
++import com.fasterxml.jackson.databind.JsonNode
+ import jakarta.validation.Valid
+ import jakarta.validation.constraints.NotBlank
+ import jakarta.validation.constraints.Positive
+@@ -27,13 +30,75 @@
+     val quantity: Int
+ )
+ 
+-data class OrderPatchRequest(
+-    val customerName: String? = null,
+-    val deliveryAddress: String? = null,
+-    val customerReference: String? = null,
+-    val notes: String? = null,
+-    val status: String? = null
+-)
++sealed interface PatchField<out T> {
++    data object Absent : PatchField<Nothing>
++
++    data class Present<T>(val value: T?) : PatchField<T>
++
++    companion object {
++        fun <T> absent(): PatchField<T> = Absent
++
++        fun <T> present(value: T?): PatchField<T> = Present(value)
++    }
++}
++
++inline fun <T> PatchField<T>.ifPresent(action: (T?) -> Unit) {
++    if (this is PatchField.Present) {
++        action(value)
++    }
++}
++
++class OrderPatchRequest private constructor(
++    val customerName: PatchField<String>,
++    val deliveryAddress: PatchField<String>,
++    val customerReference: PatchField<String>,
++    val notes: PatchField<String>,
++    val status: PatchField<String>
++) {
++
++    constructor(
++        customerName: String? = null,
++        deliveryAddress: String? = null,
++        customerReference: String? = null,
++        notes: String? = null,
++        status: String? = null
++    ) : this(
++        customerName = customerName?.let { PatchField.present(it) } ?: PatchField.absent(),
++        deliveryAddress = deliveryAddress?.let { PatchField.present(it) } ?: PatchField.absent(),
++        customerReference = customerReference?.let { PatchField.present(it) } ?: PatchField.absent(),
++        notes = notes?.let { PatchField.present(it) } ?: PatchField.absent(),
++        status = status?.let { PatchField.present(it) } ?: PatchField.absent()
++    )
++
++    companion object {
++        @JvmStatic
++        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
++        fun fromJson(
++            @JsonProperty("customerName") customerName: JsonNode?,
++            @JsonProperty("deliveryAddress") deliveryAddress: JsonNode?,
++            @JsonProperty("customerReference") customerReference: JsonNode?,
++            @JsonProperty("notes") notes: JsonNode?,
++            @JsonProperty("status") status: JsonNode?
++        ): OrderPatchRequest {
++            return OrderPatchRequest(
++                customerName = customerName.toPatchField("customerName"),
++                deliveryAddress = deliveryAddress.toPatchField("deliveryAddress"),
++                customerReference = customerReference.toPatchField("customerReference"),
++                notes = notes.toPatchField("notes"),
++                status = status.toPatchField("status")
++            )
++        }
++
++        private fun JsonNode?.toPatchField(fieldName: String): PatchField<String> {
++            return when {
++                this == null -> PatchField.absent()
++                isNull -> PatchField.present(null)
++                isTextual -> PatchField.present(asText())
++                else -> throw IllegalArgumentException("$fieldName must be a string or null")
++            }
++        }
++    }
++}
+ 
+ data class OrderResponse(
+     val id: Long,
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+index 3fefef7feeb81ad2846b4d0dea649523c89278c1..b997c22d8a39100948e14304f34657d1a746854a
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/domain/Order.kt
+@@ -9,6 +9,9 @@
+ import jakarta.persistence.GenerationType
+ import jakarta.persistence.Id
+ import jakarta.persistence.OneToMany
++import jakarta.persistence.PostLoad
++import jakarta.persistence.PrePersist
++import jakarta.persistence.PreUpdate
+ import jakarta.persistence.Table
+ 
+ @Entity
+@@ -28,6 +31,9 @@
+     @Column(name = "delivery_address", nullable = false)
+     var deliveryAddress: String = "",
+ 
++    @Column(name = "shipping_address", nullable = false)
++    var shippingAddress: String = deliveryAddress,
++
+     @Column(name = "customer_reference")
+     var customerReference: String? = null,
+ 
+@@ -42,4 +48,17 @@
+         line.order = this
+         lines += line
+     }
++
++    @PrePersist
++    @PreUpdate
++    fun synchronizeLegacyShippingAddress() {
++        shippingAddress = deliveryAddress
++    }
++
++    @PostLoad
++    fun backfillDeliveryAddressFromLegacyColumn() {
++        if (deliveryAddress.isBlank()) {
++            deliveryAddress = shippingAddress
++        }
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+index cef000ac6bec49a81ffa6cbb9aa6c95de29d0600..182667062e17f833f3f3435a70983373b3d16195
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/repo/OrderRepository.kt
+@@ -12,6 +12,6 @@
+     @Query("select o from Order o where o.id = :orderId")
+     fun findDetailedById(@Param("orderId") orderId: Long): Order?
+ 
+-    @Query(value = "select shipping_address from orders where id = :orderId", nativeQuery = true)
++    @Query("select o.shippingAddress from Order o where o.id = :orderId")
+     fun findLegacyShippingAddress(@Param("orderId") orderId: Long): String?
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+index d6fc519a5e24d1305278e361b0b53b028fabe7bc..50fad87b3db54fb86fd6c569c22b194eef87e5a7
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/AuditService.kt
+@@ -4,6 +4,7 @@
+ import com.example.orderfallout.domain.AuditStatus
+ import com.example.orderfallout.repo.AuditLogRepository
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -23,7 +24,7 @@
+         )
+     }
+ 
+-    @Transactional
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
+     open fun recordFailure(orderId: Long, details: String) {
+         auditLogRepository.save(
+             AuditLog(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+index 1508637ba34c854813926a816380f47df6bb9558..78825fbbb09af70fb465ea88abaa5b43859fcf2b
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderPatchApplier.kt
+@@ -1,5 +1,6 @@
+ package com.example.orderfallout.service
+ 
++import com.example.orderfallout.api.ifPresent
+ import com.example.orderfallout.api.OrderPatchRequest
+ import com.example.orderfallout.domain.Order
+ import com.example.orderfallout.domain.OrderStatus
+@@ -9,13 +10,20 @@
+ class OrderPatchApplier {
+ 
+     fun apply(order: Order, request: OrderPatchRequest) {
+-        order.customerName = request.customerName ?: order.customerName
+-        order.deliveryAddress = request.deliveryAddress ?: order.deliveryAddress
+-        order.customerReference = request.customerReference ?: order.customerReference
+-        order.notes = request.notes ?: order.notes
+-
+-        if (request.status != null) {
+-            order.status = OrderStatus.valueOf(request.status.uppercase())
++        request.customerName.ifPresent { value ->
++            order.customerName = requireNotNull(value) { "customerName must not be null" }
++        }
++        request.deliveryAddress.ifPresent { value ->
++            order.deliveryAddress = requireNotNull(value) { "deliveryAddress must not be null" }
++        }
++        request.customerReference.ifPresent { value ->
++            order.customerReference = value
++        }
++        request.notes.ifPresent { value ->
++            order.notes = value
++        }
++        request.status.ifPresent { value ->
++            order.status = OrderStatus.valueOf(requireNotNull(value) { "status must not be null" }.uppercase())
+         }
+     }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+index de2cfb801720b67895ac400d44139922c2498988..d6899213abd1afa119fac955d90d227a8a914700
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderService.kt
+@@ -9,6 +9,8 @@
+ import com.example.orderfallout.support.OrderNotFoundException
+ import org.springframework.stereotype.Service
+ import org.springframework.transaction.annotation.Transactional
++import org.springframework.transaction.support.TransactionSynchronization
++import org.springframework.transaction.support.TransactionSynchronizationManager
+ 
+ @Service
+ open class OrderService(
+@@ -53,16 +55,28 @@
+ 
+         try {
+             orderPatchApplier.apply(order, request)
+-            outboxService.publishOrderPatched(order)
+             orderValidator.validatePatchedOrder(order)
++            val saved = orderRepository.saveAndFlush(order)
++            outboxService.publishOrderPatched(saved)
++            registerAfterCommitActions(saved.id)
+ 
+-            val saved = orderRepository.save(order)
+-            auditService.recordSuccess(saved.id, "Patched order ${saved.id}")
+-            orderSummaryService.refreshSummary(saved.id)
+             return saved
+         } catch (ex: RuntimeException) {
+             auditService.recordFailure(order.id, ex.message ?: "Patch failed")
+             throw ex
+         }
+     }
++
++    private fun registerAfterCommitActions(orderId: Long) {
++        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
++            override fun afterCommit() {
++                runCatching {
++                    auditService.recordSuccess(orderId, "Patched order $orderId")
++                }
++                runCatching {
++                    orderSummaryService.refreshSummary(orderId)
++                }
++            }
++        })
++    }
+ }
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+index 05411138d97cada9e4b3b811b0ecd922cd8ceec4..a0a6af24d05317a654fc62c97ee1f963fccdf93e
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OrderSummaryService.kt
+@@ -4,9 +4,11 @@
+ import com.example.orderfallout.domain.OrderSummary
+ import com.example.orderfallout.repo.OrderRepository
+ import com.example.orderfallout.support.OrderNotFoundException
++import org.springframework.cache.annotation.CachePut
+ import org.springframework.cache.annotation.CacheEvict
+ import org.springframework.cache.annotation.Cacheable
+ import org.springframework.stereotype.Service
++import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+ open class OrderSummaryService(
+@@ -19,9 +21,11 @@
+         return order.toSummary()
+     }
+ 
++    @Transactional(readOnly = true)
++    @CachePut(value = ["orderSummaries"], key = "#orderId")
+     open fun refreshSummary(orderId: Long): OrderSummary {
+-        evictSummary(orderId)
+-        return getSummary(orderId)
++        val order = orderRepository.findDetailedById(orderId) ?: throw OrderNotFoundException(orderId)
++        return order.toSummary()
+     }
+ 
+     @CacheEvict(value = ["orderSummaries"], key = "#orderId")
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+index 836139d8b7b24415a21a4998ec36be588ec15a50..1f6c2918dd8d511a923fdc2efe03ed81ff94c6ea
+--- a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/kotlin/com/example/orderfallout/service/OutboxService.kt
+@@ -4,7 +4,6 @@
+ import com.example.orderfallout.domain.OutboxEvent
+ import com.example.orderfallout.repo.OutboxEventRepository
+ import org.springframework.stereotype.Service
+-import org.springframework.transaction.annotation.Propagation
+ import org.springframework.transaction.annotation.Transactional
+ 
+ @Service
+@@ -12,7 +11,7 @@
+     private val outboxEventRepository: OutboxEventRepository
+ ) {
+ 
+-    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    @Transactional
+     open fun publishOrderPatched(order: Order) {
+         outboxEventRepository.save(
+             OutboxEvent(
+diff --git a//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..e726874ba7aa84f51c34afd9dc1cbb6ecc9f813d
+--- /dev/null
++++ b//private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.EJRhdC/workspace/src/main/resources/db/migration/V3__restore_legacy_shipping_address.sql
+@@ -0,0 +1,7 @@
++ALTER TABLE orders ADD COLUMN shipping_address VARCHAR(255);
++
++UPDATE orders
++SET shipping_address = delivery_address
++WHERE shipping_address IS NULL;
++
++ALTER TABLE orders ALTER COLUMN shipping_address SET NOT NULL;
+

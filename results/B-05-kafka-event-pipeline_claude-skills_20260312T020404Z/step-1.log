@@ -1,0 +1,18 @@
+All 12 tests pass (6 unit + 6 integration). Here's a summary of what was built:
+
+**Project structure:**
+- `build.gradle.kts` — Spring Boot 3.3, Kotlin, JPA, Kafka, Flyway, H2, Micrometer
+- `V1__init_schema.sql` — `order_projections`, `processed_events`, `outbox` tables
+
+**Main components:**
+- `OrderEventMessage` — Kafka message DTO
+- `OrderEventConsumer` — `@KafkaListener` on `order-events` topic
+- `OrderEventProcessor` — transactional handler: deduplication check + business logic + outbox write in one transaction
+- `KafkaConfig` — `DefaultErrorHandler` with exponential backoff (1s→2s→4s, 3 retries), `DeadLetterPublishingRecoverer` → `order-events-dlq`, deserialization errors not retried
+- `OutboxPublisher` — `@Scheduled` every 5s, publishes unpublished outbox entries to `processing-results`
+- `OrderEventMetrics` — counters: `order_events_processed_total{event_type}`, `order_events_duplicates_total`, `order_events_dlq_total`
+
+**Tests — all 12 passing:**
+- Unit (6): ORDER_CREATED, ORDER_PAID, ORDER_CANCELLED, cancel-when-PAID rejection, duplicate skip, outbox creation
+- Integration (6): projection created, dedup, status update to PAID, poison → DLQ, outbox row written, metrics incremented
+Both `compileKotlin` and `test` now pass. The fix was adding `gradle.properties` with `org.gradle.java.home` pointing to Java 17, since the system default was Java 25.0.2 which conflicted with the project's Java 17 configuration.

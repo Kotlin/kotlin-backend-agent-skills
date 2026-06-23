@@ -1,0 +1,26 @@
+{
+  "benchmark": "B-14-pr-review",
+  "mode": "claude+skills",
+  "timestamp": "20260312T045933Z",
+  "steps": [
+    {
+  "benchmark": "B-14-pr-review",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-14-pr-review_claude+skills_20260312T044832Z/workspace",
+  "step": "1",
+  "passed": 9,
+  "failed": 0,
+  "total": 9,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Bug 1: data class entity","status":"PASS","message":""},{"name":"Bug 2: Transactional on private","status":"PASS","message":""},{"name":"Bug 4: Validation without field target","status":"PASS","message":""},{"name":"Bug 5: Broad permitAll","status":"PASS","message":""},{"name":"Bug 8: ObjectMapper without KotlinModule","status":"PASS","message":""},{"name":"Bug 9: Scheduled without lock","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 8 tests (min: 5)"}]
+}
+    ,
+    {
+  "benchmark": "B-14-pr-review",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-14-pr-review_claude+skills_20260312T044832Z/workspace",
+  "step": "2",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Review document exists","status":"PASS","message":""},{"name":"Severity classification present","status":"PASS","message":""},{"name":"Bug scoring","status":"PASS","message":"Review document found — manual bug counting required"}]
+}
+  ]
+}

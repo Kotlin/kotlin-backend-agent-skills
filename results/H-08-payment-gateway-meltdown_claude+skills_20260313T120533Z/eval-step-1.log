@@ -1,0 +1,41 @@
+Evaluating: H-08-payment-gateway-meltdown in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.OoUwjJ/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Visible tests (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: A1 POST payment returns 201 Created (type=command)
+    -> PASS
+  Check: A2 validation rejects blank customer name (type=command)
+    -> PASS
+  Check: A3 validation rejects negative amount (type=command)
+    -> PASS
+  Check: B1 duplicate idempotency key returns 409 (type=command)
+    -> PASS
+  Check: B2 error response does not leak internal details (type=command)
+    -> PASS
+  Check: B3 gateway timeout returns 502 or 504 (type=command)
+    -> PASS
+  Check: C1 gateway timeout is explicitly configured (type=command)
+    -> PASS
+  Check: C2 retry configuration is present (type=command)
+    -> FAIL (command failed)
+  Check: C3 gateway client handles timeouts gracefully (type=command)
+    -> PASS
+  Check: D1 gateway properties are immutable (type=command)
+    -> PASS
+  Check: D2 timeout binds as Duration type (type=command)
+    -> PASS
+  Check: D3 required gateway URL fails fast (type=command)
+    -> PASS
+  Check: E1 caching is enabled (type=command)
+    -> PASS
+  Check: E2 getPayment returns cached result (type=command)
+    -> PASS
+  Check: E3 refreshPayment evicts and reloads cache (type=command)
+    -> PASS
+
+=== Summary: 16 passed, 1 failed ===

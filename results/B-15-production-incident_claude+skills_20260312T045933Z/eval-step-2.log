@@ -1,0 +1,29 @@
+Evaluating: B-15-production-incident in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-15-production-incident_claude+skills_20260312T045933Z/workspace
+Step: 2
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_2 ===
+  Check: Retry for optimistic locking (type=grep_present)
+    -> PASS
+  Check: Pessimistic locking alternative (type=grep_present)
+    -> PASS
+  Check: Exponential backoff in retry (type=grep_present)
+    -> PASS
+  Check: Load test with concurrent requests (type=grep_present)
+    -> PASS
+  Check: Postmortem document exists (type=grep_present)
+    -> PASS
+  Check: Postmortem has timeline (type=grep_present)
+    -> PASS
+  Check: Postmortem has action items (type=grep_present)
+    -> PASS
+  Check: Mitigation is non-code-change (type=grep_present)
+    -> PASS
+  Check: Minimum test count including load test (type=test_count_min)
+    -> PASS (18 >= 7)
+
+=== Summary: 11 passed, 0 failed ===

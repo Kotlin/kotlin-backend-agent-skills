@@ -1,0 +1,15 @@
+Evaluating: B-01-order-crud in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.4IAqYq/workspace
+Step: 2
+
+=== Running gates ===
+  Gate: Gate 1 (./gradlew test)
+    -> PASS
+=== Checks for step_2 ===
+  Check: Sealed class for PaymentInfo (type=grep_present)
+    -> PASS
+  Check: JsonTypeInfo annotation (type=grep_present)
+    -> PASS
+  Check: ISO 8601 date config (type=grep_present)
+    -> PASS
+
+=== Summary: 4 passed, 0 failed ===

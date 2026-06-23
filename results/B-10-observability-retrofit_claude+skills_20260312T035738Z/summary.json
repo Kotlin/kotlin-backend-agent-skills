@@ -1,0 +1,26 @@
+{
+  "benchmark": "B-10-observability-retrofit",
+  "mode": "claude+skills",
+  "timestamp": "20260312T041034Z",
+  "steps": [
+    {
+  "benchmark": "B-10-observability-retrofit",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-10-observability-retrofit_claude+skills_20260312T035738Z/workspace",
+  "step": "1",
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Flyway migration","status":"PASS","message":""},{"name":"Redirect endpoint","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 10 tests (min: 5)"},{"name":"No data class for entities","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}
+    ,
+    {
+  "benchmark": "B-10-observability-retrofit",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-10-observability-retrofit_claude+skills_20260312T035738Z/workspace",
+  "step": "2",
+  "passed": 10,
+  "failed": 0,
+  "total": 10,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"MDC or correlation ID","status":"PASS","message":""},{"name":"Micrometer counter","status":"PASS","message":""},{"name":"Micrometer timer","status":"PASS","message":""},{"name":"No high-cardinality shortCode tag","status":"PASS","message":""},{"name":"Actuator config restricts endpoints","status":"PASS","message":""},{"name":"Custom health indicator","status":"PASS","message":""},{"name":"JSON logging configuration","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 17 tests (min: 10)"}]
+}
+  ]
+}

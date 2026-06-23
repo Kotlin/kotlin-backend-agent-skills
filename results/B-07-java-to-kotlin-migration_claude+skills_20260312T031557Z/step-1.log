@@ -1,0 +1,9 @@
+Both `./gradlew compileJava` and `./gradlew test` pass successfully.
+
+The service is complete with:
+- **Entity**: `Product` with Lombok `@Data`, `@Entity`, `@Builder`, `@NoArgsConstructor`, `@AllArgsConstructor`, `Category` enum
+- **Service**: `ProductService` with `findAll()`, `findById()` (`@Cacheable`), `create()` and `deactivate()` (`@Transactional`)
+- **Controller**: REST endpoints at `/api/products` (GET, POST, GET `/{id}`, DELETE `/{id}`)
+- **Exception handling**: `ProductNotFoundException` + `GlobalExceptionHandler`
+- **Tests**: Mockito unit tests for `ProductService` + `@WebMvcTest` for `ProductController`
+- **Build**: Gradle Kotlin DSL with Lombok annotation processor, Spring Boot 3.2.3, H2 in-memory DB

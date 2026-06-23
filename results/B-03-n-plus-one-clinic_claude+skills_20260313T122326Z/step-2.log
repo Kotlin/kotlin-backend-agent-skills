@@ -1,0 +1,38 @@
+All 9 tests pass (6 existing + 3 new). Here's a summary of what was done:
+
+---
+
+## N+1 Diagnosis Report
+
+### The Problem
+
+`Course` has two `@OneToMany(fetch = LAZY)` relationships — `lessons` and `enrollments`. A naive `listCourses()` that calls `findAll()` and then accesses `course.lessons.size` / `course.enrollments.size` would trigger:
+
+| Query | Count |
+|---|---|
+| `SELECT * FROM courses` | 1 |
+| `SELECT * FROM lessons WHERE course_id = ?` | 50 (one per course) |
+| `SELECT * FROM enrollments WHERE course_id = ?` | 50 (one per course) |
+| **Total** | **101** |
+
+### Root Cause
+
+Lazy collections are initialized on first access. Accessing `.size` after the initial `findAll()` fires Hibernate proxy-triggered SELECTs for every course — once for `lessons`, once for `enrollments`.
+
+### Fix Approaches
+
+**Approach 1 — Single aggregation JPQL query (selected, current implementation)**
+- 1 SQL query with `LEFT JOIN … LEFT JOIN … GROUP BY … COUNT(DISTINCT)` via `findAllSummaries()`
+- `CourseSummaryProjection` holds only scalar values — lazy collections are never touched
+- Trade-off: cross-join between two `@OneToMany` creates N×M intermediate rows (200/course → 10 000 total); `COUNT(DISTINCT)` keeps counts correct
+
+**Approach 2 — Three separate batch aggregate queries**
+- Query 1: `findAll()` for courses; Query 2: `GROUP BY` count for lessons; Query 3: `GROUP BY` count for enrollments; merge in service
+- No Cartesian product; better for very large lesson/enrollment sets per course
+- Trade-off: 3 queries instead of 1; loads full `Course` entities
+
+### Implementation
+
+- `application.properties` — Hibernate SQL logging enabled (`show-sql`, `format_sql`, `DEBUG` level)
+- `SqlStatementCounter` — Hibernate `StatementInspector` that counts SQL statements; contains the full diagnosis in Javadoc
+- `N1QueryDiagnosticTest` — Three tests: ≤5 gate check, exact-1 assertion, and correctness verification; all confirm the current single-query implementation is correct

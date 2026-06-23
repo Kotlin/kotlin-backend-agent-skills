@@ -1,0 +1,26 @@
+{
+  "benchmark": "B-01-order-crud",
+  "mode": "codex-skills",
+  "timestamp": "20260312T061809Z",
+  "steps": [
+    {
+  "benchmark": "B-01-order-crud",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-01-order-crud_codex-skills_20260312T055612Z/workspace",
+  "step": "1",
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"No data class for entities","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"Field validation targets","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 14 tests (min: 8)"}]
+}
+    ,
+    {
+  "benchmark": "B-01-order-crud",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-01-order-crud_codex-skills_20260312T055612Z/workspace",
+  "step": "2",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Sealed class for PaymentInfo","status":"PASS","message":""},{"name":"JsonTypeInfo annotation","status":"PASS","message":""},{"name":"ISO 8601 date config","status":"PASS","message":""}]
+}
+  ]
+}

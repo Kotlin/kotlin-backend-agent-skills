@@ -1,0 +1,13 @@
+All tests pass. Here's a summary of all 6 fixes applied:
+
+1. **Concurrent stock reservation** (`StockLevel.kt`): Added `@Version` to the `version` field, enabling JPA optimistic locking. Concurrent transactions will now throw `OptimisticLockException` instead of silently overselling.
+
+2. **Admin write-off access control** (`SecurityConfig.kt`): Added `@EnableMethodSecurity` annotation. Without it, `@PreAuthorize("hasRole('ADMIN')")` on `StockAdjustmentService.writeOff()` was silently ignored, allowing any user to call write-offs via `POST /api/stock-adjustments` with `type=WRITE_OFF`.
+
+3. **N+1 query problem** (`ProductRepository.kt`, `InventoryService.kt`): Added `findAllWithVariants()` and `findByIdWithVariants()` with `LEFT JOIN FETCH` JPQL queries. Also fixed `getProductStockSummary()` to batch-load all variant stock levels with `findByVariantIdIn()` instead of one query per variant.
+
+4. **Batch CSV atomicity** (`BatchImportService.kt`): Added `@Transactional` to `importBatch()` and removed `Propagation.REQUIRES_NEW` from `importRow()`. Now all rows run in a single transaction — if any row fails, the entire batch rolls back.
+
+5. **Configuration safety** (`PricingProperties.kt`): Added `@Validated` and changed `apiKey` to `lateinit var` with `@NotBlank`, and `timeout` to `@Min(1)`. Application now fails fast at startup if required pricing config is missing.
+
+6. **Input validation** (DTOs + `BatchImportController.kt`): Added `@field:` prefix to all Bean Validation annotations in Kotlin data classes (without it, annotations target constructor parameters, not fields, so validation doesn't fire). Also added `@Valid` to `BatchImportController.importBatch()`.

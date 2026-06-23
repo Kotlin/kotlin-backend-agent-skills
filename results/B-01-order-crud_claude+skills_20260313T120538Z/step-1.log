@@ -1,0 +1,24 @@
+All **31 tests pass** (12 controller + 8 repository + 11 service), 0 failures.
+
+Here's what was built:
+
+**Project structure:**
+- `build.gradle.kts` — Spring Boot 3.3, Kotlin 2.0.21, JPA, Validation, Flyway, Jackson, H2 (test), PostgreSQL (runtime)
+- Gradle 9.4 wrapper generated
+
+**Domain:**
+- `Order` — proper JPA entity (regular class, not data class), with `@PrePersist`/`@PreUpdate` for timestamps and total computation
+- `OrderItem` — JPA entity, unidirectional `@OneToMany` from Order
+- `OrderStatus` enum: CREATED, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+
+**API (`/api/orders`):**
+- `POST /api/orders` — creates order, returns 201; validates email, non-empty items, quantity > 0, unitPrice > 0
+- `GET /api/orders/{id}` — returns order with items, 404 if not found
+- `GET /api/orders?status=&page=0&size=20` — paginated, optional status filter
+- `PATCH /api/orders/{id}/cancel` — cancels if CREATED/CONFIRMED, 409 if not
+
+**Error handling:** `@RestControllerAdvice` with unified `{"status", "error", "message", "details"}` format for 400/404/409/500
+
+**Database:** Flyway `V1__create_orders_tables.sql` for PostgreSQL production; H2 with `ddl-auto=create-drop` for tests (Flyway disabled)
+
+**Tests:** 31 tests total with backtick method names, MockK for unit tests, `@MockkBean` for web slice tests, `@DataJpaTest` for repository tests

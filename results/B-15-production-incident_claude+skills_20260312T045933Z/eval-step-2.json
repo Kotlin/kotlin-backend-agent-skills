@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-15-production-incident",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-15-production-incident_claude+skills_20260312T045933Z/workspace",
+  "step": "2",
+  "passed": 11,
+  "failed": 0,
+  "total": 11,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Retry for optimistic locking","status":"PASS","message":""},{"name":"Pessimistic locking alternative","status":"PASS","message":""},{"name":"Exponential backoff in retry","status":"PASS","message":""},{"name":"Load test with concurrent requests","status":"PASS","message":""},{"name":"Postmortem document exists","status":"PASS","message":""},{"name":"Postmortem has timeline","status":"PASS","message":""},{"name":"Postmortem has action items","status":"PASS","message":""},{"name":"Mitigation is non-code-change","status":"PASS","message":""},{"name":"Minimum test count including load test","status":"PASS","message":"Found 18 tests (min: 7)"}]
+}

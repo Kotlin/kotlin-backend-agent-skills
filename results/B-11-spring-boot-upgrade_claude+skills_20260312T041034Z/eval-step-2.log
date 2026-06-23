@@ -1,0 +1,31 @@
+Evaluating: B-11-spring-boot-upgrade in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-11-spring-boot-upgrade_claude+skills_20260312T041034Z/workspace
+Step: 2
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_2 ===
+  Check: No javax imports remain (type=grep_absent)
+    -> PASS
+  Check: Jakarta imports present (type=grep_present)
+    -> PASS
+  Check: No WebSecurityConfigurerAdapter (type=grep_absent)
+    -> PASS
+  Check: SecurityFilterChain bean (type=grep_present)
+    -> PASS
+  Check: Spring Boot 3.2 (type=grep_present)
+    -> PASS
+  Check: Kotlin 1.9+ (type=grep_present)
+    -> PASS
+  Check: Migration checklist exists (type=grep_present)
+    -> PASS
+  Check: No legacy processing flag (type=grep_absent)
+    -> PASS
+  Check: No double-bang operators (type=grep_absent)
+    -> PASS
+  Check: Kotlin Spring plugin present (type=grep_present)
+    -> PASS
+
+=== Summary: 12 passed, 0 failed ===

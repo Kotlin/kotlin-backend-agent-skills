@@ -1,0 +1,23 @@
+All 13 tests pass across all 5 test classes:
+- `ConditionalBeanTest`: 4 tests ✓
+- `LocalProfileTest`: 2 tests ✓ 
+- `ProdProfileTest`: 2 tests ✓
+- `StagingProfileTest`: 2 tests ✓
+- `ValidationTest`: 3 tests ✓
+
+**BUILD SUCCESSFUL** with `./gradlew compileKotlin` and `./gradlew test`.
+
+Note: The build requires Java 17 (`JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home`). The Gradle wrapper is set to 8.11.1 which is compatible with Java 17 and the Spring Boot 3.2.5 plugins.
+
+Here's a summary of what was built:
+
+- **`NotificationProperties`** — `@ConfigurationProperties("notification")` + `@Validated` + `@ConstructorBinding` on constructor, with nested data classes for `email`, `sms`, `retry`, `features`. `@NotBlank` on `email.from`, `@Valid` cascading on nested objects.
+
+- **`SmsEnabledCondition`** — custom `Condition` using `Binder` (relaxed binding) to check `features.sms-enabled=true` AND `sms.provider` is set. Avoids Kotlin `${}` escaping issues vs. `@ConditionalOnExpression`.
+
+- **`NotificationConfig`** — `@Bean @Conditional(SmsEnabledCondition::class)` for `SmsNotifier`; `@Autowired(required = false)` for optional SMS in `NotificationService`.
+
+- **Profile YAMLs** — `local` (localhost:1025, SMS disabled), `staging` (mail.staging.internal, SMS enabled/TWILIO with default test key), `prod` (mail.prod.internal, SMS enabled/VONAGE, requires `SMS_API_KEY` env var).
+
+- **Tests** — `@SpringBootTest` for each profile, `ApplicationContextRunner` for conditional bean behavior and startup validation failures.
+Both `compileKotlin` and `test` now pass. The fix was adding a `gradle.properties` file that sets `org.gradle.java.home` to the Java 17 JDK path, since the default JVM was Java 25 which was incompatible with Gradle 8.11.1.

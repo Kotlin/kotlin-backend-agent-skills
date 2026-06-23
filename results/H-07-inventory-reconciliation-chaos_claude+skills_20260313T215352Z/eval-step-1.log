@@ -1,0 +1,45 @@
+Evaluating: H-07-inventory-reconciliation-chaos in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.ZDT8wu/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Visible tests (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: A1 concurrent reservations respect stock limits (type=command)
+    -> PASS
+  Check: A2 optimistic lock retry succeeds on contention (type=command)
+    -> PASS
+  Check: A3 duplicate reservation for same order is rejected (type=command)
+    -> PASS
+  Check: B1 admin write-off requires ADMIN role (type=command)
+    -> PASS
+  Check: B2 method security annotations are enforced (type=command)
+    -> PASS
+  Check: B3 regular user cannot access admin endpoints (type=command)
+    -> PASS
+  Check: C1 product listing does not trigger N+1 queries (type=command)
+    -> PASS
+  Check: C2 variant details loaded with parent product (type=command)
+    -> PASS
+  Check: C3 stock level query uses efficient aggregation (type=command)
+    -> PASS
+  Check: D1 batch import is all-or-nothing on error (type=command)
+    -> PASS
+  Check: D2 valid rows in batch are all committed on success (type=command)
+    -> PASS
+  Check: D3 batch errors are collected and reported (type=command)
+    -> PASS
+  Check: E1 required config properties fail fast on startup (type=command)
+    -> PASS
+  Check: E2 timeout duration binds as Duration type (type=command)
+    -> PASS
+  Check: E3 config properties are immutable after binding (type=command)
+    -> PASS
+  Check: F1 validation annotations are enforced on request DTOs (type=command)
+    -> PASS
+  Check: F2 invalid quantity returns 400 not 500 (type=command)
+    -> PASS
+
+=== Summary: 19 passed, 0 failed ===

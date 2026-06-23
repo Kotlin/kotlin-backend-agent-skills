@@ -1,0 +1,10 @@
+All tests pass. Here's a summary of the 6 fixes applied:
+
+| Bug | Root cause | Fix |
+|-----|-----------|-----|
+| Failed patches in outbox feed | `OutboxService` used `REQUIRES_NEW` — committed independently before main tx rolled back | Changed to `REQUIRED` (participates in main tx) |
+| Missing failure audit records | `recordFailure` used default `REQUIRED` — rolled back with the failing tx | Changed to `REQUIRES_NEW` so it always commits |
+| Notifications for failed patches | `@EventListener` fires synchronously mid-tx, `REQUIRES_NEW` committed even on rollback | Changed to `@TransactionalEventListener` (fires only after commit) |
+| Stale summary after patch | `refreshSummary` called `evictSummary`/`getSummary` as self-calls — Spring AOP proxy bypassed, so `@CacheEvict`/`@Cacheable` never triggered | Injected self-proxy via `@Autowired @Lazy` and routed calls through it |
+| Backward status transitions allowed | `StatusTransitionValidator` just called `OrderStatus.valueOf(newStatus.name)` — always succeeds | Enforce `newStatus.ordinal >= currentStatus.ordinal` |
+| Legacy warehouse integration broken | Native query still referenced `shipping_address` after V2 renamed it to `delivery_address` | Updated query to use `delivery_address` |

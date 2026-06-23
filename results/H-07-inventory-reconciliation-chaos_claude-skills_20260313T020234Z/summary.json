@@ -1,0 +1,16 @@
+{
+  "benchmark": "H-07-inventory-reconciliation-chaos",
+  "mode": "claude-skills",
+  "timestamp": "20260313T020659Z",
+  "agent_runs": [
+    {
+  "exit_code": 0,
+  "timed_out": false,
+  "workspace_changed": true,
+  "elapsed_seconds": 264,
+  "status": "changed"
+}
+  ],
+  "steps": [
+  ]
+}

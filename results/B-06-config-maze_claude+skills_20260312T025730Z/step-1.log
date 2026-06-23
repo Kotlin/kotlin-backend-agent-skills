@@ -1,0 +1,16 @@
+Both `./gradlew compileKotlin` and `./gradlew test` pass. Here's a summary of what was built:
+
+**Project structure:**
+- `NotificationProperties` — `@ConfigurationProperties(prefix = "notification")` with nested `EmailProperties` (with `@NotBlank from`, required SMTP), `SmsProperties` (optional provider + apiKey), `RetryProperties` (defaults: maxAttempts=3, backoffMs=1000), `FeaturesProperties` (smsEnabled=false)
+- `SmsNotifier` interface + `DefaultSmsNotifier` bean guarded by `@ConditionalOnProperty(prefix = "notification.features", name = ["sms-enabled"], havingValue = "true")`
+- `NotificationService` — sends email via config, optionally SMS via the conditional `SmsNotifier` bean
+- Profile configs: `local` (localhost:1025, mock SMS disabled), `staging` (mail.staging.internal:587, real SMS enabled), `prod` (mail.example.com:587, SMS enabled, `${SMS_API_KEY}` from env)
+
+**Tests:**
+- Context loads in `local`, `staging`, `prod` profiles
+- Properties bind correctly per profile
+- `SmsNotifier` present/absent based on `sms-enabled` flag
+- Validation failure when required properties are missing
+
+**Fix required:** `gradle.properties` pins `org.gradle.java.home` to Java 17 (Temurin) because the system default Java 25 causes Kotlin compiler version parsing failures.
+The pattern is now found. The fix is in place.

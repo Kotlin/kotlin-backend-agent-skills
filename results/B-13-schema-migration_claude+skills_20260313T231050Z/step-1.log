@@ -1,0 +1,14 @@
+All 10 tests pass with 0 failures. The service is complete:
+
+- `compileKotlin` — **BUILD SUCCESSFUL**
+- `test` — **10/10 tests passed**
+
+**What was built:**
+
+- `UserProfile` entity with proper JPA setup (no `data class`, ID-based `equals`/`hashCode`)
+- Flyway V1 migration creating `user_profiles` table with `user_name`, `email_address`, `bio`, `created_at` columns
+- `UserProfileRepository` with `findByUserName` and `existsByUserName`
+- `UserProfileService` with create/read/update operations
+- REST controller with all 4 endpoints: `POST /api/profiles`, `GET /api/profiles/{id}`, `GET /api/profiles?username=`, `PUT /api/profiles/{id}`
+- `@RestControllerAdvice` mapping duplicates → 409, not found → 404, validation failures → 400
+- Integration tests covering CRUD, 409 for duplicate userName, 404 for missing resources

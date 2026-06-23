@@ -1,0 +1,15 @@
+Evaluating: B-06-config-maze in /Users/Anton.Yalyshev_1/Downloads/skills/results/B-06-config-maze_claude+skills_20260312T025730Z/workspace
+Step: 2
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Tests pass (./gradlew test)
+    -> PASS
+=== Checks for step_2 ===
+  Check: Nullability fix for optional SMS (type=grep_present)
+    -> PASS
+  Check: Binding tests for all profiles (type=test_count_min)
+    -> PASS (23 >= 8)
+
+=== Summary: 4 passed, 0 failed ===

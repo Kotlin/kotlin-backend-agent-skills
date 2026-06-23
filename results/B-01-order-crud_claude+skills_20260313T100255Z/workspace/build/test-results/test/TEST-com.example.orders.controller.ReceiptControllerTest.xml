@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.orders.controller.ReceiptControllerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-03-13T10:20:08" hostname="NVC01113" time="0.05">
+  <properties/>
+  <testcase name="should return receipt with credit card payment info()" classname="com.example.orders.controller.ReceiptControllerTest" time="0.028"/>
+  <testcase name="should return receipt with no payment info()" classname="com.example.orders.controller.ReceiptControllerTest" time="0.004"/>
+  <testcase name="should return receipt with bank transfer payment info()" classname="com.example.orders.controller.ReceiptControllerTest" time="0.005"/>
+  <testcase name="receipt calculation with discount should reflect in lineTotal()" classname="com.example.orders.controller.ReceiptControllerTest" time="0.004"/>
+  <testcase name="should return 404 when order not found for receipt()" classname="com.example.orders.controller.ReceiptControllerTest" time="0.003"/>
+  <testcase name="issuedAt should be serialized as ISO 8601 UTC string()" classname="com.example.orders.controller.ReceiptControllerTest" time="0.003"/>
+  <system-out><![CDATA[2026-03-13T11:20:08.319+01:00  INFO 37415 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.orders.controller.ReceiptControllerTest]: ReceiptControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-03-13T11:20:08.323+01:00  INFO 37415 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.orders.OrderManagementApplication for test class com.example.orders.controller.ReceiptControllerTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

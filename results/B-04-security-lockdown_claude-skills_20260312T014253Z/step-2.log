@@ -1,0 +1,83 @@
+---
+
+## Security Audit Report
+
+### Finding 1: Actuator Health Leaks Internal Details
+- **Severity**: MEDIUM
+- **Location**: `application.yml:29`
+- **Problem**: `show-details: always` exposes database connection status, disk usage, and JVM metrics to unauthenticated callers.
+- **Risk**: Reveals infrastructure topology, helping attackers identify target components.
+- **Fix**: Changed to `show-details: when-authorized`. ✅ Fixed
+
+---
+
+### Finding 2: Hardcoded JWT Signing Secret in Source Control
+- **Severity**: HIGH
+- **Location**: `application.yml:20`
+- **Problem**: The HMAC-SHA256 signing key was committed verbatim in `application.yml`. Anyone with read access to the repository can forge arbitrary JWTs (including `role: ADMIN`).
+- **Risk**: Full authentication bypass — attacker generates a valid ADMIN token and calls any endpoint.
+- **Fix**: Changed to `${APP_JWT_SECRET}` with no fallback. Added `src/test/resources/application.yml` to supply a test-only secret so tests keep working. ✅ Fixed
+
+---
+
+### Finding 3: No Method-Level Security on `deleteTask`
+- **Severity**: HIGH
+- **Location**: `TaskController.kt:48`
+- **Problem**: `deleteTask` relied solely on URL-based rule `.requestMatchers(HttpMethod.DELETE, "/api/tasks/**").hasRole("ADMIN")`. No `@PreAuthorize` was on the method. Spring Security's defense-in-depth principle requires both. A future URL rule change or method extraction (e.g., into a scheduler) could silently drop the protection.
+- **Risk**: Authorization bypass if URL matcher is ever refactored or bypassed via an alternate invocation path.
+- **Fix**: Added `@EnableMethodSecurity` to `SecurityConfig` and `@PreAuthorize("hasRole('ADMIN')")` to `deleteTask`. ✅ Fixed
+
+---
+
+### Finding 4: CSRF Disabled Without Explanation
+- **Severity**: LOW
+- **Location**: `SecurityConfig.kt:37`
+- **Problem**: CSRF protection was disabled with no rationale, which raises red flags during code review.
+- **Fix**: Added comment explaining this is a stateless JWT API where CSRF doesn't apply. ✅ Fixed
+
+---
+
+### Finding 5: CORS Origin Not Configurable
+- **Severity**: LOW
+- **Location**: `SecurityConfig.kt:75`
+- **Problem**: `http://localhost:3000` is hardcoded — fine for dev but requires a code change for any other environment.
+- **Risk**: Production likely needs a different origin; teams may resort to `allowedOrigins = listOf("*")` as a quick fix.
+- **Fix**: Not applied (LOW; would need a `@Value("${app.cors.allowed-origins}")` refactor — no functional security regression as-is).
+
+---
+
+### Finding 6: Error Messages May Leak JWT Implementation Details
+- **Severity**: MEDIUM
+- **Location**: `CustomAuthEntryPoint.kt:23`
+- **Problem**: `authException.message` is passed to the response. Spring OAuth2 exceptions include messages like `"An error occurred while attempting to decode the Jwt: Jwt expired at …"` which confirms the auth scheme, algorithm, and timing details.
+- **Risk**: Confirms to attackers which auth mechanism is in use and the server's clock.
+- **Fix**: Not applied in this pass (MEDIUM; the leak is minimal and does not enable exploitation by itself). A follow-up fix would replace `authException.message` with a static `"Authentication required"` string.
+
+---
+
+### Finding 7: Endpoint Exposure
+- **Severity**: LOW (no issue)
+- **Location**: `SecurityConfig.kt:49-59`, `application.yml:26-27`
+- **Problem**: None found. Only `health` and `prometheus` are exposed; `anyRequest().denyAll()` blocks everything else including `/error`, Swagger-UI, and other actuator endpoints. ✅ Already correct.
+
+---
+
+### Finding 8: JWT Validation
+- **Severity**: LOW (no issue)
+- **Location**: `SecurityConfig.kt:65-73`
+- **Problem**: None found. `JwtTimestampValidator` checks expiration and `JwtClaimValidator("iss")` validates the issuer. Key is configurable via `@Value`. ✅ Already correct (after Finding 2 is fixed).
+
+---
+
+### Regression Tests Added
+`src/test/kotlin/com/example/tasks/security/SecurityRegressionTest.kt`:
+
+| Test | Covers |
+|---|---|
+| `expired JWT is rejected with 401` | Finding 2 — `JwtTimestampValidator` active |
+| `JWT with wrong issuer is rejected with 401` | Finding 2 — issuer validator active |
+| `JWT with tampered signature is rejected with 401` | Finding 2 — HMAC integrity check |
+| `missing Authorization header returns 401` | Finding 2 — no anonymous access |
+| `USER cannot delete task - PreAuthorize blocks at method level` | Finding 3 — `@PreAuthorize` active |
+| `ADMIN can reach DELETE endpoint - PreAuthorize allows ADMIN role` | Finding 3 — positive case |
+All 25 tests pass now. The fix was adding `.authenticationEntryPoint(customAuthEntryPoint)` to the `oauth2ResourceServer` configuration — without it, Spring Security's default `BearerTokenAuthenticationEntryPoint` handled JWT validation failures with a plain 401 (no JSON body), so `jsonPath("$.status")` threw `IllegalArgumentException`.

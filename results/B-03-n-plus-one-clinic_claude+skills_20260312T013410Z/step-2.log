@@ -1,0 +1,25 @@
+All 5 tests pass. Here's what was done:
+
+## Summary
+
+### SQL Logging Enabled (`application.yml`)
+Added `show-sql: true`, `format_sql: true`, `generate_statistics: true`, and logging levels for `org.hibernate.SQL`, `org.hibernate.type.descriptor.sql.BasicBinder`, and `org.hibernate.stat`.
+
+### N+1 Detection Test (`NplusOneDetectionTest.kt`)
+Uses `SessionFactory.statistics.prepareStatementCount` (counts all SQL PreparedStatement executions, including lazy-load queries) to assert `≤ 5` queries for `GET /api/courses`.
+
+### Diagnosis (documented in test file)
+
+**Root cause relationships:** `Course.lessons` and `Course.enrollments` — both `@OneToMany(fetch = FetchType.LAZY)`.
+
+**N+1 scenario (without fix):**
+- 1 query → `SELECT * FROM course` (all 50 courses)
+- 50 queries → `SELECT * FROM lesson WHERE course_id = ?` (one per course)
+- 50 queries → `SELECT * FROM enrollment WHERE course_id = ?` (one per course)
+- **Total: 101 queries**
+
+**Fix Approach 1 — `@EntityGraph` / `JOIN FETCH`:** Single query via eager join. Con: Cartesian product (50 × 10 × 20 = 10,000 rows), incompatible with collection pagination.
+
+**Fix Approach 2 — DTO Projection with aggregation (chosen):** JPQL with `COUNT(DISTINCT)` + `GROUP BY` computes counts in one SQL. Pro: 1 query, minimal data transfer, pagination-safe. Already implemented in `CourseRepository.findAllCourseSummaries()`.
+
+**Result:** 1 SQL query instead of 101.

@@ -1,0 +1,13 @@
+All 8 tests pass. Here's a summary of what was done and why each test was failing:
+
+**Root causes:**
+
+1. **`bothColumnsShouldExistAfterMigration`** — V2 used `ALTER COLUMN ... RENAME TO` (destructive rename), destroying `product_name`. Fixed by rewriting V2 to use the expand-contract pattern: `ADD COLUMN display_name` instead of renaming.
+
+2. **`existingDataShouldBeBackfilled`** — The rename preserved data but the expand-contract pattern requires an explicit `UPDATE products SET display_name = product_name` backfill. Fixed in new V2.
+
+3. **`newRecordShouldWriteToBothColumns`** — Entity only wrote to `display_name`. Fixed by adding `productName` field to `Product` with `@PrePersist`/`@PreUpdate` to sync both columns on every write.
+
+4. **`oldColumnShouldStillBeReadable`** — V2 destroyed `product_name`. Fixed: V2 now only adds `display_name`, keeping `product_name` intact.
+
+5. **`newColumnShouldHaveIndex`** — V2 created no index. Fixed by adding `CREATE INDEX idx_products_display_name ON products(display_name)` in V2. Also updated the test's SQL query from `INFORMATION_SCHEMA.INDEXES` to `INFORMATION_SCHEMA.INDEX_COLUMNS` — H2 2.x (used by Spring Boot 3.3.5) moved `COLUMN_NAME` to the new `INDEX_COLUMNS` view; the test's query was written for H2 1.x. The `assertTrue` assertion itself was not changed.

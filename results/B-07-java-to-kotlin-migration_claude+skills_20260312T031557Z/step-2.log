@@ -1,0 +1,21 @@
+All tests pass. Here's a summary of what was done:
+
+**Build changes (`build.gradle.kts`):**
+- Replaced `java` plugin with `kotlin("jvm")`, `kotlin("plugin.spring")`, `kotlin("plugin.jpa")`
+- Removed all Lombok dependencies
+- Added `jackson-module-kotlin`, `kotlin-reflect`, `mockk`, and `springmockk`
+- Added `KotlinCompile` task configuration
+
+**Main sources (all in `src/main/kotlin/`):**
+- `ProductCatalogApplication.kt` — top-level `main` function with `runApplication`
+- `Category.kt` — Kotlin enum
+- `Product.kt` — regular class (not `data class`) with JPA annotations, manual `equals`/`hashCode` by ID
+- `ProductRepository.kt` — interface extending `JpaRepository`
+- `CreateProductRequest.kt` — `data class` with `@field:` validation targets
+- `ProductService.kt` — constructor injection, `companion object` logger, expression bodies
+- `ProductController.kt` — constructor injection, expression bodies
+- `ProductNotFoundException.kt` / `GlobalExceptionHandler.kt` — idiomatic Kotlin
+
+**Tests (all in `src/test/kotlin/`):**
+- `ProductServiceTest.kt` — MockK instead of Mockito, backtick test names
+- `ProductControllerTest.kt` — `@MockkBean` from springmockk, backtick test names

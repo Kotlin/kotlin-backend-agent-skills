@@ -1,0 +1,41 @@
+All 8 tests pass with 0 failures. Both `./gradlew compileKotlin` and `./gradlew test` succeed.
+
+Here's a summary of the project structure and each planted bug:
+
+---
+
+## Project created successfully
+
+8/8 tests pass. Here's what was built:
+
+### Files
+```
+settings.gradle.kts / build.gradle.kts / gradle.properties
+src/main/kotlin/com/example/payments/
+  PaymentApplication.kt
+  entity/Payment.kt          ← Bug #1
+  entity/AuditLog.kt
+  dto/PaymentRequest.kt      ← Bug #4
+  dto/PaymentSummary.kt
+  repository/{Payment,AuditLog}Repository.kt
+  service/PaymentService.kt  ← Bugs #2, #3, #6, #7, #9, #10
+  controller/PaymentController.kt
+  config/SecurityConfig.kt   ← Bug #5
+  config/JacksonConfig.kt    ← Bug #8
+src/test/kotlin/.../service/PaymentServiceTest.kt (8 tests)
+```
+
+### Bugs planted (natural-looking, no comments)
+
+| # | Location | Bug |
+|---|----------|-----|
+| 1 | `Payment.kt` | `data class Payment` — JPA entity breaks `equals`/`hashCode` via generated all-fields impl; proxy subclasses won't match |
+| 2 | `PaymentService.processInternal()` | `@Transactional` on `private fun` — Spring's CGLIB proxy can't intercept private methods |
+| 3 | `PaymentService.processPayment()` | `this.saveAuditLog(...)` — self-invocation bypasses the proxy, so `REQUIRES_NEW` never creates a separate transaction |
+| 4 | `PaymentRequest.kt` | `@NotBlank` / `@Positive` without `@field:` target — Jakarta Validation doesn't fire on Kotlin constructor parameters |
+| 5 | `SecurityConfig.kt` | `.requestMatchers("/api/**").permitAll()` — too broad; exposes all API endpoints including admin ones |
+| 6 | `PaymentService.findById()` | `@Cacheable("payments")` returns the mutable `Payment` entity — callers can mutate the cached object |
+| 7 | `PaymentService.reconcilePayments()` | `System.getenv("PAYMENT_REGION")` assigned to `String` (non-null) — platform type NPE if env var not set |
+| 8 | `JacksonConfig.kt` | `ObjectMapper()` registered without `KotlinModule` — Kotlin data class DTOs fail to deserialize over HTTP |
+| 9 | `PaymentService.reconcilePayments()` | `@Scheduled(fixedRate = 60000)` with no distributed lock — runs on every cluster node simultaneously |
+| 10 | `PaymentService.getPaymentSummaries()` | `findByOrderId()` called per orderId inside `.map {}` — classic N+1 query pattern |

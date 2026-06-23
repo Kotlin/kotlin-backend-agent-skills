@@ -1,0 +1,21 @@
+All checks pass. Here's a summary of the diagnosis and fixes:
+
+---
+
+## Root Cause Analysis
+
+### Bug 1: Failed transfer log not persisted
+
+**Mechanism**: `@Transactional` on `transfer()` + default `REQUIRED` propagation on log save would roll back the FAILED log with the failed transfer.
+
+**Fix**: `TransferLogService.save()` uses `Propagation.REQUIRES_NEW` — this suspends the outer transaction and commits the FAILED log in its own independent transaction. Even when the parent transaction rolls back (insufficient funds), the log is already committed.
+
+**Location**: `TransferLogService.kt:17` — `@Transactional(propagation = Propagation.REQUIRES_NEW)`
+
+### Bug 2: Batch transfers sharing a transaction
+
+**Mechanism**: **Self-invocation** — `batchTransfer()` calling `transfer()` on `this` bypasses the Spring AOP proxy, so `@Transactional` on `transfer()` is never applied. If `batchTransfer()` had its own `@Transactional`, all three transfers would share one transaction and a failure would roll back all of them.
+
+**Fix**: Added `@Autowired @Lazy private lateinit var self: TransferService` and changed `batchTransfer()` to call `self.transfer(...)` — this routes the call through the Spring proxy, ensuring `@Transactional` on `transfer()` is properly applied per-call.
+
+**Location**: `TransferService.kt:69-108` — `batchTransfer()` calling `transfer()` via self-invocation

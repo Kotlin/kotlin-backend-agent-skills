@@ -1,0 +1,30 @@
+All 22 tests pass (6 + 6 + 10), zero failures.
+
+---
+
+Here's a summary of everything delivered:
+
+## What was implemented
+
+### V2 migration — Expand (`V2__expand_email_column.sql`)
+1. Adds `email` column (nullable)
+2. Backfills all existing rows: `UPDATE user_profiles SET email = email_address`
+3. Adds `NOT NULL` to `email` (all rows now have a value)
+4. Drops `NOT NULL` from `email_address` — this is the key that lets new-version app instances insert rows without writing to the legacy column, enabling zero-downtime coexistence
+
+### V3 migration — Contract (`V3__contract_drop_email_address.sql`)
+- Drops `email_address` column (safe once all instances run the new code)
+
+### Entity (`UserProfile.kt`)
+- **Final state**: `var email: String` mapped to `@Column(name = "email")`
+- **Dual-write phase entity** documented as a comment block — shows `emailAddress` dual-write field + `@PrePersist/@PreUpdate` sync method that would be used between V2 and V3 deploy
+
+### API contract unchanged
+DTOs keep `emailAddress` as the JSON field name — the service bridges `request.emailAddress → entity.email` and `entity.email → response.emailAddress`.
+
+### Tests
+| Class | Tests | What's verified |
+|---|---|---|
+| `ExpandMigrationTest` (flyway.target=2, isolated DB) | 6 | Both columns exist; V2 backfill produced matching values for seeded rows; app reads/writes `email` correctly |
+| `ContractMigrationTest` (full migration, isolated DB) | 6 | `email_address` column is gone; create/read/update all work with only `email` |
+| `UserProfileIntegrationTest` (unchanged) | 10 | All existing API behaviour still works |

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.orderfallout.OrderServiceSmokeTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-03-13T22:53:59.638Z" hostname="NVC01113" time="0.402">
+  <properties/>
+  <testcase name="createOrder should persist lines and nullable fields()" classname="com.example.orderfallout.OrderServiceSmokeTest" time="0.046"/>
+  <testcase name="patchOrder should update explicit values()" classname="com.example.orderfallout.OrderServiceSmokeTest" time="0.01"/>
+  <system-out><![CDATA[2026-03-13T23:53:59.640+01:00  INFO 5434 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.orderfallout.OrderServiceSmokeTest]: OrderServiceSmokeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-03-13T23:53:59.640+01:00  INFO 5434 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.orderfallout.OrderFalloutApplication for test class com.example.orderfallout.OrderServiceSmokeTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-03-13T23:53:59.649+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : Starting OrderServiceSmokeTest using Java 17.0.5 with PID 5434 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.3oXxo7/workspace)
+2026-03-13T23:53:59.649+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : No active profile set, falling back to 1 default profile: "default"
+2026-03-13T23:53:59.687+01:00  INFO 5434 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-13T23:53:59.690+01:00  INFO 5434 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 4 JPA repository interfaces.
+2026-03-13T23:53:59.715+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-03-13T23:53:59.715+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn15: url=jdbc:h2:mem:orderfallout user=SA
+2026-03-13T23:53:59.715+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-03-13T23:53:59.716+01:00  INFO 5434 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:orderfallout (H2 2.2)
+2026-03-13T23:53:59.716+01:00  WARN 5434 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-13T23:53:59.718+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.001s)
+2026-03-13T23:53:59.719+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-13T23:53:59.719+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-13T23:53:59.725+01:00  INFO 5434 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-13T23:53:59.726+01:00  INFO 5434 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-13T23:53:59.729+01:00  INFO 5434 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-13T23:53:59.752+01:00  INFO 5434 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-13T23:53:59.753+01:00  INFO 5434 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T23:53:59.819+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : Started OrderServiceSmokeTest in 0.177 seconds (process running for 2.953)
+2026-03-13T23:53:59.830+01:00  INFO 5434 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T23:53:59.830+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-03-13T23:53:59.866+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-03-13T23:53:59.874+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : Starting OrderServiceSmokeTest using Java 17.0.5 with PID 5434 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.3oXxo7/workspace)
+2026-03-13T23:53:59.874+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : No active profile set, falling back to 1 default profile: "default"
+2026-03-13T23:53:59.908+01:00  INFO 5434 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-13T23:53:59.912+01:00  INFO 5434 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 4 JPA repository interfaces.
+2026-03-13T23:53:59.938+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-03-13T23:53:59.939+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection conn18: url=jdbc:h2:mem:orderfallout user=SA
+2026-03-13T23:53:59.939+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-03-13T23:53:59.940+01:00  INFO 5434 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:orderfallout (H2 2.2)
+2026-03-13T23:53:59.940+01:00  WARN 5434 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-13T23:53:59.942+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.001s)
+2026-03-13T23:53:59.943+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-03-13T23:53:59.943+01:00  INFO 5434 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-03-13T23:53:59.948+01:00  INFO 5434 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-13T23:53:59.949+01:00  INFO 5434 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-13T23:53:59.952+01:00  INFO 5434 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-13T23:53:59.977+01:00  INFO 5434 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-13T23:53:59.977+01:00  INFO 5434 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T23:54:00.030+01:00  INFO 5434 --- [    Test worker] c.e.orderfallout.OrderServiceSmokeTest   : Started OrderServiceSmokeTest in 0.163 seconds (process running for 3.164)
+2026-03-13T23:54:00.041+01:00  INFO 5434 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T23:54:00.041+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown initiated...
+2026-03-13T23:54:00.041+01:00  INFO 5434 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown completed.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

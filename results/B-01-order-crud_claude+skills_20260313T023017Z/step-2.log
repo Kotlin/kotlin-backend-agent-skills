@@ -1,0 +1,22 @@
+All 45 tests pass (15 controller + 8 repository + 13 serialization + 9 service), zero failures.
+
+Here's a summary of what was implemented:
+
+**1. Nullable vs. Absent Field (`discount`)**
+- Added `discount: BigDecimal? = null` to `OrderItem` entity
+- `CreateOrderItemRequest.discount` uses `Optional<BigDecimal>?` with a custom `OptionalBigDecimalDeserializer`: absent JSON → `null`, `"discount": null` → `Optional.empty()`, `"discount": 2.00` → `Optional.of(2.00)`
+- Service maps `Optional` to `BigDecimal?` via `orElse(null)` before storing
+
+**2. Polymorphic Payment Info**
+- `PaymentInfo` sealed class with `@JsonTypeInfo`/`@JsonSubTypes` using `"type"` discriminator (`"credit_card"`, `"bank_transfer"`)
+- `PaymentInfoConverter` stores it as JSON TEXT in the DB
+- Added `paymentInfo: PaymentInfo? = null` to `Order` entity and `CreateOrderRequest`/`OrderResponse` DTOs
+
+**3. Receipt Endpoint**
+- `GET /api/orders/{id}/receipt` in `OrderController`, served by `OrderService.getReceipt()`
+- `ReceiptItemResponse` computes `lineTotal = unitPrice * quantity - (discount ?: 0)`
+- `ReceiptResponse` includes `subtotal`, `total`, `paymentInfo`, and `issuedAt`
+
+**4. Date/Time**: All `Instant` fields serialize as ISO 8601 UTC (configured via `JacksonConfig` with `WRITE_DATES_AS_TIMESTAMPS` disabled)
+
+**5. Tests**: 13 new serialization tests + 4 new controller tests covering all required scenarios

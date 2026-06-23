@@ -1,0 +1,30 @@
+BUILD SUCCESSFUL. All tests pass. Here's a summary of the implementation:
+
+## Implementation Summary
+
+**Project structure:**
+- `build.gradle.kts` — Spring Boot 3.3, Kotlin 1.9, JPA, H2, Flyway, Validation, MockK
+- `V1__init.sql` — schema for `account` and `transfer_log` tables with seed data
+
+**Entities:**
+- `Account` — regular class (not `data class`) with `@Version` for optimistic locking
+- `TransferLog` — with `TransferStatus` enum (SUCCESS/FAILED) and optional `reason`
+
+**Key transaction design (the "trap"):**
+
+- `TransferLogService.saveFailedLog()` uses `@Transactional(propagation = REQUIRES_NEW)` — this creates a separate transaction that commits independently, so FAILED logs survive even if the outer transaction rolls back
+- `SingleTransferService` is a separate Spring bean from `TransferService` to avoid **self-invocation** — calling `this.transfer()` from `batchTransfer()` would bypass the proxy and lose `@Transactional`
+
+**Tests (5 total, all passing):**
+1. Unit: successful transfer deducts/adds correctly
+2. Unit: insufficient funds creates FAILED log without modifying balances
+3. Integration: failed transfer FAILED log persists in DB
+4. Integration: batch of 3 where #2 fails → #1 and #3 succeed, only #2 has FAILED log
+5. Integration: concurrent transfers trigger optimistic locking version conflicts
+All tests pass now. The issue was a JDK compatibility problem:
+
+- **Root cause:** The system's default JDK is Java 25.0.2, but Kotlin compiler 1.9.24 can't parse two-digit Java version strings (like "25"), causing an immediate crash before any source compilation.
+
+- **Fix:** Created `gradle.properties` with `org.gradle.java.home=/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home` to pin Gradle to Zulu JDK 17, which matches the project's declared toolchain target.
+
+All 4 tests now pass (3 integration tests + 2 unit tests).

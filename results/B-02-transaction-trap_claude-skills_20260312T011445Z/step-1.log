@@ -1,0 +1,24 @@
+All 7 tests pass. Here's a summary of what was built:
+
+## Money Transfer Service
+
+**Key design decisions:**
+
+1. **Transaction trap solved** — `TransferLogService.save()` uses `@Transactional(propagation = REQUIRES_NEW)`, so FAILED logs are committed in their own transaction and survive when the outer transfer transaction rolls back on insufficient funds.
+
+2. **Batch isolation** — `batchTransfer()` is NOT annotated with `@Transactional` itself; it calls `transfer()` per item, each in its own `@Transactional` context. Caught exceptions prevent failure propagation.
+
+3. **Optimistic locking** — `Account` has `@Version var version: Long`, triggering `ObjectOptimisticLockingFailureException` on concurrent writes to the same row.
+
+4. **JPA entity correctness** — `Account` and `TransferLog` are regular classes (not `data class`) with manual `equals`/`hashCode` by `id`, avoiding Hibernate proxy issues.
+
+**Files created:**
+- `build.gradle.kts` — Spring Boot 3.3, Kotlin, JPA, Flyway, H2, validation, MockK
+- `entity/Account.kt`, `entity/TransferLog.kt`
+- `repository/AccountRepository.kt`, `repository/TransferLogRepository.kt`
+- `service/TransferLogService.kt` — isolated log persistence with `REQUIRES_NEW`
+- `service/TransferService.kt` — transfer logic with transaction trap handling
+- `controller/TransferController.kt` — REST endpoints
+- `db/migration/V1__init.sql` — schema + seed data
+- 3 test files: unit tests, integration tests (FAILED log persistence + batch isolation), optimistic locking test
+Both checks pass now. The issue was a Java version mismatch — the system defaulted to JDK 25 but the project requires JDK 17. Added `gradle.properties` with `org.gradle.java.home` pointing to the installed Zulu JDK 17.

@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-13-schema-migration",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-13-schema-migration_claude-skills_20260312T034610Z/workspace",
+  "step": "1",
+  "passed": 9,
+  "failed": 0,
+  "total": 9,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"V1 migration creates table","status":"PASS","message":""},{"name":"email_address column in V1","status":"PASS","message":""},{"name":"Entity is NOT data class","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 6 tests (min: 4)"},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}

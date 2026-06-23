@@ -1,0 +1,15 @@
+All tests pass. Here's a summary of the 7 bugs fixed:
+
+1. **Legacy warehouse query** (`OrderRepository.kt`): Changed native query from `shipping_address` to `delivery_address` to match the V2 migration rename.
+
+2. **Status transition validation** (`StatusTransitionValidator.kt`): Implemented actual backward-transition check using enum ordinals — any transition where `newStatus.ordinal < currentStatus.ordinal` throws, preventing CONFIRMED→DRAFT, FULFILLING→CONFIRMED, etc. Forward and same-status transitions remain allowed.
+
+3. **Outbox published before validation/save** (`OrderService.kt`): Reordered operations to `validate → save → outboxPublish → eventPublish → auditSuccess → refreshCache`, so events only fire after the order is successfully saved.
+
+4. **Outbox with REQUIRES_NEW** (`OutboxService.kt`): Changed to `REQUIRED` so the outbox event is in the same transaction as the order save — if the order rolls back, the outbox event rolls back too.
+
+5. **Notification with REQUIRES_NEW** (`NotificationService.kt`): Changed to `REQUIRED` for the same reason — notifications now commit/rollback atomically with the order.
+
+6. **Failure audit records missing** (`AuditService.kt`): Changed `recordFailure` to `REQUIRES_NEW` so it commits in its own transaction even when the outer transaction is rolling back.
+
+7. **Stale summary cache after PATCH** (`OrderSummaryService.kt`): Fixed the self-invocation proxy bypass by moving `@CacheEvict` directly onto `refreshSummary` and inlining the DB fetch, so the cache eviction actually fires when called from `OrderService`.

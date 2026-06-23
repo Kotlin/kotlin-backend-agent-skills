@@ -1,0 +1,16 @@
+All **21 tests** pass (8 controller + 7 service + 6 DTO/result tests), up from the original 13 tests in step 2. Here's what was implemented:
+
+## Summary
+
+**New files created:**
+- `dto/ProductId.kt` — `@JvmInline value class ProductId(val value: Long)`
+- `dto/ProductResult.kt` — `sealed class` with `Success`, `NotFound`, `AlreadyInactive`
+- `dto/ProductResponse.kt` — response DTO + `Product.toResponse()` extension function
+- `dto/Mappers.kt` — `CreateProductRequest.toEntity()` extension function
+- `test/dto/ProductResultAndIdTest.kt` — 6 new tests
+
+**Modified files:**
+- `ProductService.kt` — returns `ProductResult` sealed class, uses `ProductId`, uses `?.let {}` scope function, adds `AlreadyInactive` check, uses `toEntity()` extension
+- `ProductController.kt` — `when` expressions mapping sealed results to `ResponseEntity`, returns `ProductResponse` instead of `Product`, new 409 Conflict for `AlreadyInactive`
+- `ProductServiceTest.kt` — updated for new return types (7 tests, added `AlreadyInactive` case)
+- `ProductControllerTest.kt` — updated mocks for `ProductResult`, added 409 test (8 tests)

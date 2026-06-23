@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-13-schema-migration",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-13-schema-migration_claude-skills_20260312T034610Z/workspace",
+  "step": "2",
+  "passed": 6,
+  "failed": 0,
+  "total": 6,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"V2 migration adds email column","status":"PASS","message":""},{"name":"V2 migration backfills data","status":"PASS","message":""},{"name":"V3 migration drops old column","status":"PASS","message":""},{"name":"Minimum test count after migration","status":"PASS","message":"Found 12 tests (min: 6)"}]
+}

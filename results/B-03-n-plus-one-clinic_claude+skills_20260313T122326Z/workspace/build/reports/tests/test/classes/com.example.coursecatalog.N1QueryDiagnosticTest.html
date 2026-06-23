@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - N1QueryDiagnosticTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<h1>N1QueryDiagnosticTest</h1>
+<div class="breadcrumbs">
+<a href="../index.html">all</a> &gt; 
+<a href="../packages/com.example.coursecatalog.html">com.example.coursecatalog</a> &gt; N1QueryDiagnosticTest</div>
+<div id="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox" id="tests">
+<div class="counter">5</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="failures">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="ignored">
+<div class="counter">0</div>
+<p>ignored</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="duration">
+<div class="counter">0.056s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success" id="successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div id="tabs">
+<ul class="tabLinks">
+<li>
+<a href="#tab0">Tests</a>
+</li>
+<li>
+<a href="#tab1">Standard output</a>
+</li>
+</ul>
+<div id="tab0" class="tab">
+<h2>Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Duration</th>
+<th>Result</th>
+</tr>
+</thead>
+<tr>
+<td class="success">GET api courses executes at most 3 SQL statements()</td>
+<td class="success">0.031s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">GET api courses executes at most 5 SQL statements - no N+1 problem()</td>
+<td class="success">0.005s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">GET api courses executes exactly 1 SQL statement via aggregation query()</td>
+<td class="success">0.004s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">GET api courses id executes at most 3 SQL statements - no N+1 problem()</td>
+<td class="success">0.010s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">GET api courses returns correct counts using a single query()</td>
+<td class="success">0.006s</td>
+<td class="success">passed</td>
+</tr>
+</table>
+</div>
+<div id="tab1" class="tab">
+<h2>Standard output</h2>
+<span class="code">
+<pre>2026-03-13T13:37:11.567+01:00  INFO 91962 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.coursecatalog.N1QueryDiagnosticTest]: N1QueryDiagnosticTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-03-13T13:37:11.569+01:00  INFO 91962 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.coursecatalog.CourseCatalogApplication for test class com.example.coursecatalog.N1QueryDiagnosticTest
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-13T13:37:11.578+01:00  INFO 91962 --- [    Test worker] c.e.coursecatalog.N1QueryDiagnosticTest  : Starting N1QueryDiagnosticTest using Java 17.0.5 with PID 91962 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.5lT0nJ/workspace)
+2026-03-13T13:37:11.578+01:00  INFO 91962 --- [    Test worker] c.e.coursecatalog.N1QueryDiagnosticTest  : No active profile set, falling back to 1 default profile: &quot;default&quot;
+2026-03-13T13:37:11.638+01:00  INFO 91962 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-13T13:37:11.644+01:00  INFO 91962 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 5 ms. Found 3 JPA repository interfaces.
+2026-03-13T13:37:11.676+01:00  INFO 91962 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-03-13T13:37:11.676+01:00  INFO 91962 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:coursecatalog user=SA
+2026-03-13T13:37:11.676+01:00  INFO 91962 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-03-13T13:37:11.677+01:00  INFO 91962 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:coursecatalog (H2 2.2)
+2026-03-13T13:37:11.678+01:00  WARN 91962 --- [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-03-13T13:37:11.680+01:00  INFO 91962 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.002s)
+2026-03-13T13:37:11.681+01:00  INFO 91962 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema &quot;PUBLIC&quot;: 2
+2026-03-13T13:37:11.682+01:00  INFO 91962 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Schema &quot;PUBLIC&quot; is up to date. No migration necessary.
+2026-03-13T13:37:11.690+01:00  INFO 91962 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-13T13:37:11.691+01:00  INFO 91962 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-13T13:37:11.695+01:00  INFO 91962 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-13T13:37:11.695+01:00  WARN 91962 --- [    Test worker] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-03-13T13:37:11.717+01:00  INFO 91962 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-13T13:37:11.717+01:00  INFO 91962 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T13:37:11.747+01:00  WARN 91962 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-13T13:37:11.784+01:00  INFO 91962 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-13T13:37:11.784+01:00  INFO 91962 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-13T13:37:11.784+01:00  INFO 91962 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-13T13:37:11.787+01:00  INFO 91962 --- [    Test worker] c.e.coursecatalog.N1QueryDiagnosticTest  : Started N1QueryDiagnosticTest in 0.214 seconds (process running for 3.09)
+2026-03-13T13:37:11.791+01:00 DEBUG 91962 --- [    Test worker] org.hibernate.SQL                        : 
+    select
+        c1_0.id,
+        c1_0.title,
+        c1_0.category,
+        c1_0.instructor,
+        (select
+            count(l1_0.id) 
+        from
+            lessons l1_0 
+        where
+            l1_0.course_id=c1_0.id),
+        (select
+            count(e1_0.id) 
+        from
+            enrollments e1_0 
+        where
+            e1_0.course_id=c1_0.id) 
+    from
+        courses c1_0
+Hibernate: 
+    select
+        c1_0.id,
+        c1_0.title,
+        c1_0.category,
+        c1_0.instructor,
+        (select
+            count(l1_0.id) 
+        from
+            lessons l1_0 
+        where
+            l1_0.course_id=c1_0.id),
+        (select
+            count(e1_0.id) 
+        from
+            enrollments e1_0 
+        where
+            e1_0.course_id=c1_0.id) 
+    from
+        courses c1_0
+2026-03-13T13:37:11.821+01:00 DEBUG 91962 --- [    Test worker] org.hibernate.SQL                        : 
+    select
+        c1_0.id,
+        c1_0.title,
+        c1_0.category,
+        c1_0.instructor,
+        (select
+            count(l1_0.id) 
+        from
+            lessons l1_0 
+        where
+            l1_0.course_id=c1_0.id),
+        (select
+            count(e1_0.id) 
+        from
+            enrollments e1_0 
+        where
+            e1_0.course_id=c1_0.id) 
+    from
+        courses c1_0
+Hibernate: 
+    select
+        c1_0.id,
+        c1_0.title,
+        c1_0.category,
+        c1_0.instructor,
+        (select
+            count(l1_0.id) 
+        from
+            lessons l1_0 
+        where
+            l1_0.course_id=c1_0.id),
+        (select
+            count(e1_0.id) 
+        from
+            enrollments e1_0 
+        where
+            e1_0.course_id=c1_0.id) 
+    from
+        courses c1_0
+2026-03-13T13:37:11.828+01:00 DEBUG 91962 --- [    Test worker] org.hibernate.SQL                        : 
+    select
+        c1_0.id,
+        c1_0.title,
+        c1_0.category,
+        c1_0.instructor,
+        (select
+            count(l1_0.id) 
+        from
+            lessons l1_0 
+        where
+            l1_0.course_id=c1_0.id),
+        (select
+            count(e1_0.id) 
+        from
+            enrollments e1_0 
+        where
+            e1_0.course_id=c1_0.id) 
+    from
+        courses c1_0
+Hibernate: 
+    select
+        c1_0.id,
+        c1_0.title,
+        c1_0.category,
+        c1_0.instructor,
+        (select
+            count(l1_0.id) 
+        from
+            lessons l1_0 
+        where
+            l1_0.course_id=c1_0.id),
+        (select
+            count(e1_0.id) 
+        from
+            enrollments e1_0 
+        where
+            e1_0.course_id=c1_0.id) 
+    from
+        courses c1_0
+2026-03-13T13:37:11.834+01:00 DEBUG 91962 --- [    Test worker] org.hibernate.SQL                        : 
+    select
+        c1_0.id,
+        c1_0.title,
+        c1_0.category,
+        c1_0.instructor,
+        (select
+            count(l1_0.id) 
+        from
+            lessons l1_0 
+        where
+            l1_0.course_id=c1_0.id),
+        (select
+            count(e1_0.id) 
+        from
+            enrollments e1_0 
+        where
+            e1_0.course_id=c1_0.id) 
+    from
+        courses c1_0
+Hibernate: 
+    select
+        c1_0.id,
+        c1_0.title,
+        c1_0.category,
+        c1_0.instructor,
+        (select
+            count(l1_0.id) 
+        from
+            lessons l1_0 
+        where
+            l1_0.course_id=c1_0.id),
+        (select
+            count(e1_0.id) 
+        from
+            enrollments e1_0 
+        where
+            e1_0.course_id=c1_0.id) 
+    from
+        courses c1_0
+2026-03-13T13:37:11.839+01:00 DEBUG 91962 --- [    Test worker] org.hibernate.SQL                        : 
+    select
+        c1_0.id,
+        c1_0.category,
+        c1_0.description,
+        c1_0.instructor,
+        c1_0.title,
+        l1_0.course_id,
+        l1_0.id,
+        l1_0.duration_minutes,
+        l1_0.order_index,
+        l1_0.title 
+    from
+        courses c1_0 
+    left join
+        lessons l1_0 
+            on c1_0.id=l1_0.course_id 
+    where
+        c1_0.id=? 
+    order by
+        l1_0.order_index
+Hibernate: 
+    select
+        c1_0.id,
+        c1_0.category,
+        c1_0.description,
+        c1_0.instructor,
+        c1_0.title,
+        l1_0.course_id,
+        l1_0.id,
+        l1_0.duration_minutes,
+        l1_0.order_index,
+        l1_0.title 
+    from
+        courses c1_0 
+    left join
+        lessons l1_0 
+            on c1_0.id=l1_0.course_id 
+    where
+        c1_0.id=? 
+    order by
+        l1_0.order_index
+2026-03-13T13:37:11.841+01:00 DEBUG 91962 --- [    Test worker] org.hibernate.SQL                        : 
+    select
+        count(e1_0.id) 
+    from
+        enrollments e1_0 
+    where
+        e1_0.course_id=?
+Hibernate: 
+    select
+        count(e1_0.id) 
+    from
+        enrollments e1_0 
+    where
+        e1_0.course_id=?
+</pre>
+</span>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="http://www.gradle.org">Gradle 8.8</a> at Mar 13, 2026, 1:37:11 PM</p>
+</div>
+</div>
+</body>
+</html>

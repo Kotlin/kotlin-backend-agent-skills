@@ -1,0 +1,16 @@
+{
+  "benchmark": "B-05-kafka-event-pipeline",
+  "mode": "claude-skills",
+  "timestamp": "20260312T021028Z",
+  "steps": [
+    {
+  "benchmark": "B-05-kafka-event-pipeline",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-05-kafka-event-pipeline_claude-skills_20260312T020404Z/workspace",
+  "step": "1",
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Kafka listener present","status":"PASS","message":""},{"name":"Deduplication table","status":"PASS","message":""},{"name":"Outbox table","status":"PASS","message":""},{"name":"DLQ configuration","status":"PASS","message":""},{"name":"Micrometer counter","status":"PASS","message":""},{"name":"Retry configuration","status":"PASS","message":""},{"name":"No data class for entities","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}
+  ]
+}

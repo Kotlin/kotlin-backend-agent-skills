@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-10-observability-retrofit",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-10-observability-retrofit_codex-skills_20260312T084125Z/workspace",
+  "step": "2",
+  "passed": 10,
+  "failed": 0,
+  "total": 10,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"MDC or correlation ID","status":"PASS","message":""},{"name":"Micrometer counter","status":"PASS","message":""},{"name":"Micrometer timer","status":"PASS","message":""},{"name":"No high-cardinality shortCode tag","status":"PASS","message":""},{"name":"Actuator config restricts endpoints","status":"PASS","message":""},{"name":"Custom health indicator","status":"PASS","message":""},{"name":"JSON logging configuration","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 10 tests (min: 10)"}]
+}

@@ -1,0 +1,37 @@
+All 19 tests pass (13 original + 6 new security regression tests). Here's a summary of what was done:
+
+---
+
+## Summary of Fixes
+
+### Finding 1 — HIGH: Hardcoded JWT secret
+**`SecurityConfig.kt`** — Removed `companion object { const val JWT_SECRET }`. Now injected via `@Value("${app.jwt.secret}")`. The secret was already in `application.yml` but was never read.
+
+### Finding 2 — HIGH: JWT issuer not validated  
+**`SecurityConfig.kt`** — Added `decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(jwtIssuer))`. Tokens from other services sharing the same key are now rejected. Regression test: `JWT with wrong issuer gets 401`.
+
+### Finding 3 — MEDIUM: No method-level `@PreAuthorize` on DELETE  
+**`TaskController.kt`** — Added `@PreAuthorize("hasRole('ADMIN')")` to `deleteTask`. Two independent guards now protect the delete endpoint.
+
+### Finding 4 — MEDIUM: Actuator health exposes details unauthenticated  
+**`application.yml`** — Changed `show-details: always` → `show-details: when-authorized`. Unauthenticated callers only see `{"status": "UP"}`.
+
+### Finding 5 — MEDIUM: Security headers not explicitly configured  
+**`SecurityConfig.kt`** — Added `.headers { }` block explicitly setting `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and HSTS with 1-year max-age + `includeSubDomains`.
+
+### Finding 6 — LOW: CSRF disabled without comment  
+**`SecurityConfig.kt`** — Added detailed comment explaining stateless JWT context.
+
+### Finding 7 — LOW: CORS allows all headers  
+**`SecurityConfig.kt`** — Changed `listOf("*")` → `listOf("Authorization", "Content-Type")`.
+
+### Finding 8 — LOW: `ResponseStatusException.message` leaks Spring internals  
+**`GlobalExceptionHandler.kt`** — Changed `ex.reason ?: ex.message` → `ex.reason ?: "An error occurred"`.
+
+### New Regression Tests (6 added)
+- `expired JWT token gets 401`
+- `JWT with wrong issuer gets 401`
+- `401 response does not leak stack trace or class names`
+- `403 response does not leak stack trace or class names`
+- `security headers are present in authenticated response`
+- `DELETE with USER role blocked by method-level PreAuthorize`

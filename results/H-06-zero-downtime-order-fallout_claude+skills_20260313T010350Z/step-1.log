@@ -1,0 +1,19 @@
+All tests pass. Here's a summary of all fixes applied:
+
+### Fixes Applied
+
+1. **V2 Migration** — Changed from destructive `ALTER COLUMN RENAME TO` to expand-contract: adds `delivery_address` and copies data from `shipping_address`, keeping `shipping_address` intact for the legacy warehouse reader.
+
+2. **Order entity** — Added `shippingAddress` field mapped to `shipping_address` with `@PrePersist`/`@PreUpdate` hooks that dual-write `shippingAddress = deliveryAddress`, so new orders also populate the legacy column.
+
+3. **StatusTransitionValidator** — Now rejects backward transitions by comparing enum ordinals (`newStatus.ordinal < currentStatus.ordinal` throws), preventing CONFIRMED→DRAFT etc.
+
+4. **OutboxService** — Changed `REQUIRES_NEW` → `REQUIRED` so outbox events are committed in the same transaction as the order. Failed patches no longer leave orphaned outbox events.
+
+5. **NotificationService** — Changed `@EventListener` → `@TransactionalEventListener(phase = AFTER_COMMIT)`. Notifications are now only created after the patch transaction commits, not for failed patches.
+
+6. **AuditService** — Changed `recordFailure` to `REQUIRES_NEW` so failure audit records are persisted in their own independent transaction, even when the outer transaction rolls back.
+
+7. **OrderSummaryService** — Fixed self-invocation proxy bypass: replaced `refreshSummary`'s internal `evictSummary()`+`getSummary()` calls (which bypassed Spring AOP) with `@CachePut` that directly populates the cache.
+
+8. **OrderPatchRequest / OrderPatchApplier** — Implemented tri-state PATCH semantics using a sentinel string (`PATCH_FIELD_ABSENT`). Absent fields get the sentinel default (no change applied); explicit `null` in JSON becomes Kotlin `null` (clears nullable fields). Non-nullable fields (`customerName`, `deliveryAddress`) ignore explicit null safely.

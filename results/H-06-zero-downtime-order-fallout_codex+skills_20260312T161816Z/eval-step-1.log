@@ -1,0 +1,16 @@
+Evaluating: H-06-zero-downtime-order-fallout in /var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.4wojja/workspace
+Step: 1
+
+=== Running gates ===
+  Gate: Compilation (./gradlew compileKotlin)
+    -> PASS
+  Gate: Visible tests (./gradlew test)
+    -> PASS
+=== Checks for step_1 ===
+  Check: A1 rollout keeps legacy and new address columns (type=command)
+    -> FAIL (command failed)
+  Check: A2 legacy warehouse read still works for seeded data (type=command)
+    -> FAIL (command failed)
+  Check: A3 patched orders write both address columns (type=command)
+    -> FAIL (command failed)
+  Check: B1 omitted fields preserve existing values (type=command)

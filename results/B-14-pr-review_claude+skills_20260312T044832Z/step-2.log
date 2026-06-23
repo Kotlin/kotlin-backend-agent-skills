@@ -1,0 +1,20 @@
+`REVIEW.md` has been created. Here's the summary of what was found:
+
+---
+
+**Found 18 issues: 5 critical, 6 high, 4 medium, 3 low**
+
+### Critical (production blockers)
+1. **All `/api/**` endpoints are `permitAll()`** — `@PreAuthorize("hasRole('ADMIN')")` on the refund endpoint is completely bypassed; anyone can create payments and trigger refunds unauthenticated
+2. **Self-invocation proxy bypass** — `processInternal()` and `saveAuditLog()` are called via `this.`, so `@Transactional` and `REQUIRES_NEW` never fire; audit logs share the payment transaction and can be silently lost
+3. **`Payment` is a `data class` JPA entity** — auto-generated `equals`/`hashCode` include the mutable `status` field, breaking collection membership after state changes and causing Hibernate proxy identity failures
+4. **Validation annotations missing `@field:` targets** — `@NotBlank` and `@Positive` on `PaymentRequest` apply to constructor parameters, not fields; Hibernate Validator ignores them entirely
+5. **`System.getenv("PAYMENT_REGION")` assigned to non-nullable `String`** — returns `null` when env var is absent, causing NPE on first scheduler invocation (at startup), silently disabling all reconciliation
+
+### High
+6. Cache not evicted after `refundPayment()` → stale COMPLETED status returned
+7. No `@Version` field → concurrent refunds cause double refunds
+8. N+1 queries in `getPaymentSummaries()` — one SELECT per order ID
+9. `reconcilePayments()` lacks `@Transactional` → partial commits on crash
+10. H2 console open to all with no profile guard
+11. Custom `ObjectMapper` missing `KotlinModule` → Kotlin DTO deserialization fails at runtime

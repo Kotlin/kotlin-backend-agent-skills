@@ -1,0 +1,20 @@
+All **32 tests pass** (11 controller + 9 integration + 12 service), 0 failures.
+
+Here's a summary of what was built:
+
+**Project structure:**
+- `Wallet` and `Transaction` JPA entities (regular classes with manual equals/hashCode, not data classes)
+- Flyway migration `V1__create_wallet_and_transaction.sql`
+- Service with full idempotency, optimistic locking, and atomic transfers
+- REST controller with Problem Details (RFC 7807) error responses
+- `GlobalExceptionHandler` covering all business exceptions + validation + message parsing
+
+**Key technical decisions:**
+- `TransferRequest` uses `Long?` nullable IDs so `@NotNull` validation works correctly when fields are absent from JSON
+- Transfer locks wallets in consistent ID order to prevent deadlocks
+- `gradle.properties` sets `org.gradle.java.home` to Zulu JDK 17 to work around Kotlin DSL incompatibility with Java 25 (the Gradle 8.5 embedded Kotlin DSL parser fails to parse `"25.0.2"` version strings)
+
+**Tests (32 total):**
+- 12 unit tests: service logic for all operations + idempotency
+- 11 slice tests: `@WebMvcTest` covering validation and error responses
+- 9 integration tests: full flow, idempotency, transfer atomicity, optimistic locking, audit trail, pagination

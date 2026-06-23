@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-01-order-crud",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.4IAqYq/workspace",
+  "step": "2",
+  "passed": 4,
+  "failed": 0,
+  "total": 4,
+  "results": [{"name":"GATE: Gate 1","status":"PASS","message":""},{"name":"Sealed class for PaymentInfo","status":"PASS","message":""},{"name":"JsonTypeInfo annotation","status":"PASS","message":""},{"name":"ISO 8601 date config","status":"PASS","message":""}]
+}

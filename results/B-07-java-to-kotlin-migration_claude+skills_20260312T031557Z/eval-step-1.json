@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-07-java-to-kotlin-migration",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-07-java-to-kotlin-migration_claude+skills_20260312T031557Z/workspace",
+  "step": "1",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Lombok present","status":"PASS","message":""},{"name":"Java source files exist","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 13 tests (min: 5)"}]
+}

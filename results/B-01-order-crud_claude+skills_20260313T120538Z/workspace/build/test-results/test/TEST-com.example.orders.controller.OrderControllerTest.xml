@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.orders.controller.OrderControllerTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-03-13T12:23:57.172Z" hostname="NVC01113" time="1.131">
+  <properties/>
+  <testcase name="should return receipt with issuedAt in ISO 8601 format()" classname="com.example.orders.controller.OrderControllerTest" time="0.137"/>
+  <testcase name="should return receipt with credit card payment info()" classname="com.example.orders.controller.OrderControllerTest" time="0.005"/>
+  <testcase name="should return 400 when creating order with empty items()" classname="com.example.orders.controller.OrderControllerTest" time="0.078"/>
+  <testcase name="should cancel order and return updated order()" classname="com.example.orders.controller.OrderControllerTest" time="0.099"/>
+  <testcase name="should return 400 when creating order with zero quantity()" classname="com.example.orders.controller.OrderControllerTest" time="0.006"/>
+  <testcase name="should return 409 when cancelling non-cancellable order()" classname="com.example.orders.controller.OrderControllerTest" time="0.078"/>
+  <testcase name="should create order and return 201()" classname="com.example.orders.controller.OrderControllerTest" time="0.005"/>
+  <testcase name="should return 400 when creating order with zero unit price()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return 400 when creating order with invalid email()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return order when found by id()" classname="com.example.orders.controller.OrderControllerTest" time="0.002"/>
+  <testcase name="should create order with discount included in item()" classname="com.example.orders.controller.OrderControllerTest" time="0.002"/>
+  <testcase name="should return receipt with correct calculation()" classname="com.example.orders.controller.OrderControllerTest" time="0.004"/>
+  <testcase name="should return paginated orders without status filter()" classname="com.example.orders.controller.OrderControllerTest" time="0.143"/>
+  <testcase name="should return 404 when getting receipt for non-existent order()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return receipt with bank transfer payment info()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return paginated orders filtered by status()" classname="com.example.orders.controller.OrderControllerTest" time="0.004"/>
+  <testcase name="should create order with explicit null discount()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return receipt with null discount for item without discount()" classname="com.example.orders.controller.OrderControllerTest" time="0.002"/>
+  <testcase name="should create order with absent discount field()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <testcase name="should return 404 when order not found()" classname="com.example.orders.controller.OrderControllerTest" time="0.002"/>
+  <testcase name="should return 404 when cancelling non-existent order()" classname="com.example.orders.controller.OrderControllerTest" time="0.003"/>
+  <system-out><![CDATA[2026-03-13T13:23:57.175+01:00  INFO 86309 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.orders.controller.OrderControllerTest]: OrderControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-03-13T13:23:57.185+01:00  INFO 86309 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.orders.OrdersApplication for test class com.example.orders.controller.OrderControllerTest
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-03-13T13:23:57.205+01:00  INFO 86309 --- [    Test worker] c.e.o.controller.OrderControllerTest     : Starting OrderControllerTest using Java 17.0.5 with PID 86309 (started by Anton.Yalyshev in /private/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T/benchmark-agent-work/agent-run.4IAqYq/workspace)
+2026-03-13T13:23:57.205+01:00  INFO 86309 --- [    Test worker] c.e.o.controller.OrderControllerTest     : No active profile set, falling back to 1 default profile: "default"
+2026-03-13T13:23:57.689+01:00  INFO 86309 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-03-13T13:23:57.689+01:00  INFO 86309 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-03-13T13:23:57.692+01:00  INFO 86309 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-03-13T13:23:57.700+01:00  INFO 86309 --- [    Test worker] c.e.o.controller.OrderControllerTest     : Started OrderControllerTest in 0.506 seconds (process running for 1.809)
+2026-03-13T13:23:58.257+01:00  WARN 86309 --- [    Test worker] PageModule$PlainPageSerializationWarning : Serializing PageImpl instances as-is is not supported, meaning that there is no guarantee about the stability of the resulting JSON structure!
+	For a stable JSON structure, please use Spring Data's PagedModel (globally via @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO))
+	or Spring HATEOAS and Spring Data's PagedResourcesAssembler as documented in https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web.pageables.
+
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

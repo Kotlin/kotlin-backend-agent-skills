@@ -1,0 +1,13 @@
+All tests pass. Here's a summary of all the fixes applied:
+
+| Issue | Fix |
+|-------|-----|
+| `POST /api/payments` returns 200 instead of 201 | Changed `ResponseEntity.ok()` to `ResponseEntity.status(HttpStatus.CREATED).body()` |
+| Validation annotations ignored | Added `@field:` prefix to `@NotBlank` and `@Positive` in `CreatePaymentRequest` |
+| Duplicate idempotency key returns 500 with SQL leak | Added `findByIdempotencyKey` check throwing `DuplicatePaymentException`; `GlobalExceptionHandler` maps it to 409 |
+| Gateway timeout hangs 30s with wrong error format | Added `SimpleClientHttpRequestFactory` with connect/read timeouts; `GlobalExceptionHandler` maps `GatewayTimeoutException` → 504, `GatewayException` → 502 |
+| Gateway exceptions swallowed, no retry | Rethrow `GatewayTimeoutException`/`GatewayException` after saving FAILED status; `@Transactional(noRollbackFor=[...])` ensures state persists; `@Retryable` on `charge()` for transient failures |
+| `@Cacheable` silently not working | Added `@EnableCaching` to `AppConfig` |
+| `@Retryable` silently not working | Added `@EnableRetry` to `AppConfig` |
+| Gateway URL silently defaults, wrong URL in prod | Converted `GatewayProperties` to immutable `data class` with constructor binding — `baseUrl` is now required with no default, failing at startup if missing |
+| Self-invocation bypasses cache proxy | `refreshPayment` now calls through `self` (injected lazily via `@Lazy @Autowired`) |

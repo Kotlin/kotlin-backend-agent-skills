@@ -1,0 +1,9 @@
+{
+  "benchmark": "B-02-transaction-trap",
+  "solution_dir": "/var/folders/wx/8p__5vrs0wn6b6mjk4116y840000gn/T//benchmark-agent-work/agent-run.zK38GZ/workspace",
+  "step": "1",
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "results": [{"name":"GATE: Gate 1","status":"PASS","message":""},{"name":"REQUIRES_NEW propagation used","status":"PASS","message":""},{"name":"No self-invocation in batch","status":"PASS","message":""},{"name":"Optimistic locking annotation","status":"PASS","message":""},{"name":"No data class for entities","status":"PASS","message":""},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"Kotlin JPA plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}

@@ -1,0 +1,5 @@
+All 9 tests pass. Two fixes were applied:
+
+1. **`TransferIntegrationTest.kt`**: Removed the `companion object` with its `@Bean` factory method from `OuterTransactionalCaller`. The `@TestConfiguration` annotation already registers the class as a Spring bean — the companion object's `@Bean` created a duplicate, causing `NoUniqueBeanDefinitionException`.
+
+2. **`TransferExecutor.kt`**: Changed `execute()` from `@Transactional` (REQUIRED) to `@Transactional(propagation = Propagation.REQUIRES_NEW)`. With REQUIRED, `execute()` joins any outer transaction — which gets marked rollback-only on failure, rolling back SUCCESS logs from other batch transfers. With REQUIRES_NEW, each transfer runs in its own independent transaction, so SUCCESS logs from transfers 1 and 3 are committed even when transfer 2 fails and even when called from within an outer `@Transactional` context.

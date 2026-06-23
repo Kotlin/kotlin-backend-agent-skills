@@ -1,0 +1,16 @@
+{
+  "benchmark": "B-08-jackson-gauntlet",
+  "mode": "claude+skills",
+  "timestamp": "20260312T034934Z",
+  "steps": [
+    {
+  "benchmark": "B-08-jackson-gauntlet",
+  "solution_dir": "/Users/Anton.Yalyshev_1/Downloads/skills/results/B-08-jackson-gauntlet_claude+skills_20260312T032942Z/workspace",
+  "step": "1",
+  "passed": 11,
+  "failed": 0,
+  "total": 11,
+  "results": [{"name":"GATE: Compilation","status":"PASS","message":""},{"name":"GATE: Tests pass","status":"PASS","message":""},{"name":"Sealed class for EventPayload","status":"PASS","message":""},{"name":"Value class for EventId","status":"PASS","message":""},{"name":"JsonTypeInfo for polymorphism","status":"PASS","message":""},{"name":"KotlinModule registered","status":"PASS","message":""},{"name":"Strict unknown properties","status":"PASS","message":""},{"name":"ISO date format","status":"PASS","message":""},{"name":"Minimum test count","status":"PASS","message":"Found 26 tests (min: 7)"},{"name":"Kotlin Spring plugin present","status":"PASS","message":""},{"name":"No double-bang operators","status":"PASS","message":""}]
+}
+  ]
+}
